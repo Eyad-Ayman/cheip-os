@@ -42,12 +42,23 @@ cp "$DEVICE_DIR/kernel/"* "$KDIR/"
 pmbootstrap config device samsung-gtaxllte
 pmbootstrap config ui console
 pmbootstrap config hostname gtaxllte
+# openrc: its initramfs is far smaller than systemd's, and boot.img must fit BOOT
+pmbootstrap config service_manager openrc
 
 pmbootstrap install --password "$PMOS_PASSWORD"
 pmbootstrap export /tmp/pmos-export
 
 mkdir -p "$CHEIP_OUT"
 cp -L /tmp/pmos-export/boot.img "$CHEIP_OUT/boot.img"
+
+# The tablet's BOOT partition (mmcblk0p9) is 32 MiB: never ship a bigger boot.img
+BOOT_MAX=33554432
+BOOT_SIZE=$(stat -c %s "$CHEIP_OUT/boot.img")
+echo "boot.img: $BOOT_SIZE bytes (BOOT partition: $BOOT_MAX)"
+if [ "$BOOT_SIZE" -gt "$BOOT_MAX" ]; then
+	echo "ERROR: boot.img is bigger than the BOOT partition" >&2
+	exit 1
+fi
 zstd -19 -T0 -f -o "$CHEIP_OUT/samsung-gtaxllte.img.zst" /tmp/pmos-export/samsung-gtaxllte.img
 cd "$CHEIP_OUT" && sha256sum boot.img samsung-gtaxllte.img.zst > SHA256SUMS
 ls -l "$CHEIP_OUT"
