@@ -244,9 +244,9 @@
 
 	status = "okay";
 
-	/* STMicro FTS1A096, the stock fts_touch driver's chip (stmfts speaks its protocol) */
+	/* STMicro FTS1A096 (FTS D3): stmfts with 0001-Input-stmfts-support-FTS-D3-controllers.patch */
 	touchscreen@49 {
-		compatible = "st,stmfts";
+		compatible = "st,fts1a096", "st,stmfts";
 		reg = <0x49>;
 		interrupt-parent = <&gpa0>;
 		interrupts = <4 IRQ_TYPE_LEVEL_LOW>;
