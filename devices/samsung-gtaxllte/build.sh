@@ -31,12 +31,13 @@ fi
 yes '' | pmbootstrap init >/dev/null
 APORTS="$(pmbootstrap config aports)"
 
-rm -rf "$APORTS/device/testing/device-samsung-gtaxllte" \
-       "$APORTS/device/testing/linux-cheip-gtaxllte" \
-       "$APORTS/device/testing/linux-postmarketos-exynos7870"
+# pmbootstrap wants the folder named like the package: our kernel replaces
+# pmaports' linux-postmarketos-exynos7870 folder
+KDIR="$APORTS/device/testing/linux-postmarketos-exynos7870"
+rm -rf "$APORTS/device/testing/device-samsung-gtaxllte" "$KDIR"
 cp -r "$DEVICE_DIR/pmaports/device-samsung-gtaxllte" "$APORTS/device/testing/"
-mkdir -p "$APORTS/device/testing/linux-cheip-gtaxllte"
-cp "$DEVICE_DIR/kernel/"* "$APORTS/device/testing/linux-cheip-gtaxllte/"
+mkdir -p "$KDIR"
+cp "$DEVICE_DIR/kernel/"* "$KDIR/"
 
 pmbootstrap config device samsung-gtaxllte
 pmbootstrap config ui console
