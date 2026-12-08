@@ -1,11 +1,13 @@
 #!/bin/sh
-# Build plain postmarketOS (console UI) for the Galaxy Tab A 10.1 LTE
-# (samsung-gtaxllte) with this folder's kernel and device packages.
+# Build postmarketOS for the Galaxy Tab A 10.1 LTE (samsung-gtaxllte) with
+# this folder's kernel and device packages: plain console, or Cheip OS.
 # Runs in GitHub Actions (.github/workflows/gtaxllte.yml) or on any Linux PC.
 #
 # Inputs:
 #   CHEIP_OUT       where to put the results (default: <repo>/out-gtaxllte)
 #   PMOS_PASSWORD   password of the "user" account on the tablet
+#   CHEIP_UI        console (default) or cheip: the Cheip OS shell, from
+#                   <repo>/prebuilt/cheip-shell-aarch64 (build-shell.sh)
 #
 # Output in $CHEIP_OUT:
 #   boot.img                  kernel + initramfs + DT image, for the BOOT partition
@@ -18,6 +20,7 @@ REPO_ROOT="$(cd "$DEVICE_DIR/../.." && pwd)"
 CHEIP_OUT="${CHEIP_OUT:-$REPO_ROOT/out-gtaxllte}"
 : "${PMOS_PASSWORD:?set PMOS_PASSWORD}"
 PMB_VERSION="${PMB_VERSION:-3.13.0}"
+CHEIP_UI="${CHEIP_UI:-console}"
 
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v pmbootstrap >/dev/null; then
@@ -40,7 +43,24 @@ mkdir -p "$KDIR"
 cp "$DEVICE_DIR/kernel/"* "$KDIR/"
 
 pmbootstrap config device samsung-gtaxllte
-pmbootstrap config ui console
+if [ "$CHEIP_UI" = cheip ]; then
+	# The Cheip OS packages as the release builds them, with the aarch64 shell
+	# cross-compiled beforehand (the APKBUILD installs prebuilt/cheip-shell-$CARCH)
+	test -x "$REPO_ROOT/prebuilt/cheip-shell-aarch64" || { echo "run build-shell.sh first" >&2; exit 1; }
+	VER="$(tr -d ' \n' < "$REPO_ROOT/RELEASE")"
+	rm -rf "$APORTS/cheip"; mkdir -p "$APORTS/cheip"
+	cp -r "$REPO_ROOT/packaging/cheip-shell" "$REPO_ROOT/packaging/postmarketos-ui-cheip" "$APORTS/cheip/"
+	sed -i "s/^pkgver=.*/pkgver=$VER/" "$APORTS/cheip/cheip-shell/APKBUILD" "$APORTS/cheip/postmarketos-ui-cheip/APKBUILD"
+	# --add-file takes the last --prefix before it plus the file's basename
+	(cd "$REPO_ROOT" && git archive --format=tar.gz \
+		--prefix="cheip-os-$VER/prebuilt/" --add-file=prebuilt/cheip-shell-aarch64 \
+		--prefix="cheip-os-$VER/" -o "$APORTS/cheip/cheip-shell/cheip-os-$VER.tar.gz" HEAD)
+	cp "$REPO_ROOT/keys/cheip-os.rsa.pub" "$APORTS/cheip/postmarketos-ui-cheip/"
+	pmbootstrap checksum cheip-shell postmarketos-ui-cheip
+	pmbootstrap config ui cheip
+else
+	pmbootstrap config ui console
+fi
 pmbootstrap config hostname gtaxllte
 # openrc: its initramfs is far smaller than systemd's, and boot.img must fit BOOT
 pmbootstrap config service_manager openrc
