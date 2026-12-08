@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=1
+pkgrel=2
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -19,6 +19,7 @@ makedepends="devicepkg-dev"
 source="
 	deviceinfo
 	kernel-cmdline.conf
+	cheip-shell.env
 "
 
 build() {
@@ -27,9 +28,14 @@ build() {
 
 package() {
 	devicepkg_package $startdir $pkgname
+
+	# Cheip OS: keep its renderer choice away from the Lumia display code
+	install -Dm644 "$srcdir"/cheip-shell.env "$pkgdir"/var/lib/cheip/shell.env
+	touch "$pkgdir"/var/lib/cheip/gpu-ui-off
 }
 
 sha512sums="
 9e896b3a37d934694f9b1d28a15ddcf7c30d2c6f01e52cb99ddd92c3364930dbb4e632dda5e945771acfecf84751d1e5bdbc0ed700626986dccf06d6980942b1  deviceinfo
 98fd0c41cb78d24561318fab58a04f2ce8efb55ee8c45af06522d35c35327c799c315d4d8d9b7c8194b0b05830bf4aa217dd2e649ea3959d2c4512271ffef770  kernel-cmdline.conf
+d23133449bc702420b448c14a5b36021f9e386e6f86669a0f1372c56fce10d8a98b28e454d1dde97f92a8d2e8c1b13f4c1441d38aaa219440ceaa2a14873209e  cheip-shell.env
 "

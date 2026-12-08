@@ -3,7 +3,7 @@
  * Samsung Galaxy Tab A 10.1 (2016) LTE, SM-T585 (gtaxllte) device tree source
  *
  * First bring-up: only what is needed to boot and log in over USB.
- * Screen = the bootloader's framebuffer, eMMC, USB, buttons, PMIC.
+ * Screen = DECON + DSI + HX8279D panel, GPU, eMMC, USB, buttons, PMIC, touch.
  * Touch (stmfts), then Wi-Fi, SD card, battery, sound and modem come later, one per boot.
  *
  * Hardware facts from the vendor (GPL) device tree exynos7870-gtaxl_common.dtsi
@@ -41,16 +41,6 @@
 		ranges;
 
 		stdout-path = &serial2;
-
-		/* Left set up by the bootloader (vendor bootloader_fb) */
-		framebuffer@67000000 {
-			compatible = "simple-framebuffer";
-			reg = <0x0 0x67000000 (1200 * 1920 * 4)>;
-			width = <1200>;
-			height = <1920>;
-			stride = <(1200 * 4)>;
-			format = "a8r8g8b8";
-		};
 	};
 
 	gpio-keys {
@@ -124,8 +114,10 @@
 			pmsg-size = <0x4000>;
 		};
 
-		framebuffer@67000000 {
+		/* left on screen by the bootloader, scanned out until DECON starts */
+		cont_splash_mem: framebuffer@67000000 {
 			reg = <0x0 0x67000000 (1200 * 1920 * 4)>;
+			iommu-addresses = <&decon 0x67000000 (1200 * 1920 * 4)>;
 			no-map;
 		};
 
@@ -232,7 +224,50 @@
 				regulator-boot-on;
 				regulator-always-on;
 			};
+
+			/* LCD_1P8: panel logic supply (vendor board DT, LDO35) */
+			vdd_ldo35: ldo35 {
+				regulator-name = "vdd_lcd_1p8";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				regulator-ramp-delay = <12000>;
+				regulator-boot-on;
+				regulator-always-on;
+			};
 		};
+	};
+};
+
+&decon {
+	memory-region = <&cont_splash_mem>;
+
+	status = "okay";
+};
+
+/* Mali-T830 MP1 (panfrost) */
+&gpu {
+	status = "okay";
+};
+
+&dsi {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* vendor hx8279d_wuxga: timing,pms = <3 226 1>, 26 MHz in, ~980 MHz */
+	samsung,burst-clock-frequency = <980000000>;
+	samsung,esc-clock-frequency = <16000000>;
+	samsung,pll-clock-frequency = <26000000>;
+
+	status = "okay";
+
+	panel@0 {
+		compatible = "samsung,gtaxl-boe-hx8279d";
+		reg = <0>;
+
+		vdd-supply = <&vdd_ldo35>;
+		/* vendor decon_board: gpio_buck_en, gpio_lcd_rst */
+		enable-gpios = <&gpd3 4 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpd4 1 GPIO_ACTIVE_LOW>;
 	};
 };
 
