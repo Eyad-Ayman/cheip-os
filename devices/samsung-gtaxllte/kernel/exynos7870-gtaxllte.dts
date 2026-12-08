@@ -184,31 +184,31 @@
 				regulator-always-on;
 			};
 
-			/* usbdrd: vdd33 */
+			/* usbdrd: vdd33. Fixed at what stock runs (TWRP, 2026-12-08) */
 			vdd_ldo8: ldo8 {
 				regulator-name = "vdd_ldo8";
-				regulator-min-microvolt = <1800000>;
-				regulator-max-microvolt = <3375000>;
+				regulator-min-microvolt = <3000000>;
+				regulator-max-microvolt = <3000000>;
 				regulator-ramp-delay = <12000>;
 				regulator-boot-on;
 				regulator-always-on;
 			};
 
-			/* mmc0 (eMMC): vmmc */
+			/* mmc0 (eMMC): vmmc. Fixed at what stock runs */
 			vdd_ldo26: ldo26 {
 				regulator-name = "vemmc";
-				regulator-min-microvolt = <1800000>;
-				regulator-max-microvolt = <3375000>;
+				regulator-min-microvolt = <2850000>;
+				regulator-max-microvolt = <2850000>;
 				regulator-ramp-delay = <12000>;
 				regulator-boot-on;
 				regulator-always-on;
 			};
 
-			/* mmc0 (eMMC): vqmmc */
+			/* mmc0 (eMMC): vqmmc. Fixed at what stock runs */
 			vdd_ldo27: ldo27 {
 				regulator-name = "vqemmc";
-				regulator-min-microvolt = <800000>;
-				regulator-max-microvolt = <2375000>;
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
 				regulator-ramp-delay = <12000>;
 				regulator-boot-on;
 				regulator-always-on;

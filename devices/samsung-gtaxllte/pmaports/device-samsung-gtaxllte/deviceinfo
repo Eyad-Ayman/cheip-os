@@ -17,6 +17,9 @@ deviceinfo_screen_height="1920"
 deviceinfo_drm="true"
 
 # Bootloader related (Samsung S-Boot, Odin/Heimdall download mode)
+# lzma: boot.img must fit the 32 MiB BOOT partition (zstd:fast was 280 KB over)
+deviceinfo_initfs_compression="lzma"
+
 deviceinfo_flash_method="heimdall-bootimg"
 deviceinfo_generate_bootimg="true"
 deviceinfo_bootimg_qcdt="true"
