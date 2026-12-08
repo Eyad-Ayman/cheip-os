@@ -244,7 +244,7 @@
 
 	status = "okay";
 
-	/* STMicro FTS1A096 (FTS D3): stmfts with 0001-Input-stmfts-support-FTS-D3-controllers.patch */
+	/* STMicro FTS1A096 (FTS version 5): stmfts with 0001-Input-stmfts-support-FTS-version-5-controllers.patch */
 	touchscreen@49 {
 		compatible = "st,fts1a096", "st,stmfts";
 		reg = <0x49>;

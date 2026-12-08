@@ -1,55 +1,58 @@
 From: Cheip OS samsung-gtaxllte port
-Subject: [PATCH] Input: stmfts - support FTS D3 controllers (fts1a096)
+Subject: [PATCH] Input: stmfts - support FTS version 5 controllers (fts1a096)
 
 The fts1a096 in the Galaxy Tab A 10.1 (2016) takes the same commands and
-reports the same events as the FTS4 chips stmfts drives, but it is reset
-and has its interrupt enabled through registers (0xb6 0x00 <addr>), and
-it tells how many events are queued in register 0x23. Without that the
-probe times out waiting for an interrupt that never comes (-110).
+reports the same events as the chips stmfts drives, but it has no 0xa0
+reset command, keeps its interrupt line quiet until register 0x1c enables
+it, and tells how many events are queued in register 0x45 (all through
+0xb6 0x00 <addr>). Without that the probe times out (-110).
 
-Add the "st,fts1a096" compatible for it, following the vendor driver's
-start-up order: warm boot CRC, reset, poll for the ready event, clear the
-event stack, sense on, force calibration, interrupt enable.
+Add the "st,fts1a096" compatible for it, with the start-up order of the
+vendor fts7 driver for STM_VER5 chips: reset, poll for the ready event,
+sleep out, clear the event stack, sense on, force calibration, interrupt
+enable. Tested on the tablet: touches reach the input device.
 
 ---
 --- a/drivers/input/touchscreen/stmfts.c	2026-12-08 22:03:49.360793300 +0200
-+++ b/drivers/input/touchscreen/stmfts.c	2026-12-08 22:45:49.078532600 +0200
-@@ -13,6 +13,7 @@
++++ b/drivers/input/touchscreen/stmfts.c	2026-12-08 23:25:55.034382600 +0200
+@@ -13,7 +13,9 @@
  #include <linux/leds.h>
  #include <linux/module.h>
  #include <linux/pm_runtime.h>
 +#include <linux/property.h>
  #include <linux/regulator/consumer.h>
++#include <linux/unaligned.h>
  
  /* I2C commands */
-@@ -35,6 +36,13 @@
+ #define STMFTS_READ_INFO			0x80
+@@ -35,6 +37,13 @@
  #define STMFTS_MS_CX_TUNING			0xa3
  #define STMFTS_SS_CX_TUNING			0xa4
  
-+/* FTS D3 controllers (e.g. fts1a096): registers behind 0xb6 0x00 <addr> */
-+#define STMFTS_D3_REG				0xb6
-+#define STMFTS_D3_WARMBOOT_CRC			0x1e
-+#define STMFTS_D3_EVENT_COUNT			0x23
-+#define STMFTS_D3_SYSTEM_RESET			0x28
-+#define STMFTS_D3_INTERRUPT			0x2c
++/* FTS version 5 controllers (fts1a096): registers behind 0xb6 0x00 <addr> */
++#define STMFTS_V5_REG				0xb6
++#define STMFTS_V5_INTERRUPT			0x1c
++#define STMFTS_V5_INTERRUPT_ENABLE		0x41
++#define STMFTS_V5_SYSTEM_RESET			0x23
++#define STMFTS_V5_EVENT_COUNT			0x45
 +
  /* events */
  #define STMFTS_EV_NO_EVENT			0x00
  #define STMFTS_EV_MULTI_TOUCH_DETECTED		0x02
-@@ -101,6 +109,7 @@
+@@ -101,6 +110,7 @@
  	struct completion cmd_done;
  
  	bool use_key;
-+	bool fts_d3;
++	bool fts_v5;
  	bool led_status;
  	bool hover_enabled;
  	bool running;
-@@ -161,6 +170,38 @@
+@@ -161,6 +171,40 @@
  	};
  	int ret;
  
-+	if (sdata->fts_d3) {
-+		u8 reg[3] = { STMFTS_D3_REG, 0x00, STMFTS_D3_EVENT_COUNT };
++	if (sdata->fts_v5) {
++		u8 reg[3] = { STMFTS_V5_REG, 0x00, STMFTS_V5_EVENT_COUNT };
 +		u8 count[2];
 +		struct i2c_msg cmsgs[2] = {
 +			{
@@ -64,7 +67,7 @@ event stack, sense on, force calibration, interrupt enable.
 +				.buf	= count,
 +			},
 +		};
-+		u8 n;
++		unsigned int n;
 +
 +		ret = i2c_transfer(sdata->client->adapter, cmsgs, ARRAY_SIZE(cmsgs));
 +		if (ret < 0)
@@ -72,9 +75,11 @@ event stack, sense on, force calibration, interrupt enable.
 +		if (ret != ARRAY_SIZE(cmsgs))
 +			return -EIO;
 +
++		/* queued events: bits 15..10 of the little-endian count register */
++		n = min_t(unsigned int, get_unaligned_le16(count) >> 10,
++			  STMFTS_STACK_DEPTH);
 +		/* the parser stops at the first empty event */
 +		memset(sdata->data, 0, STMFTS_DATA_MAX_SIZE);
-+		n = min_t(u8, count[1] / 2, STMFTS_STACK_DEPTH);
 +		if (!n)
 +			return 0;
 +		msgs[1].len = n * STMFTS_EVENT_SIZE;
@@ -83,13 +88,13 @@ event stack, sense on, force calibration, interrupt enable.
  	ret = i2c_transfer(sdata->client->adapter, msgs, ARRAY_SIZE(msgs));
  	if (ret < 0)
  		return ret;
-@@ -519,6 +560,79 @@
+@@ -519,6 +563,77 @@
  };
  ATTRIBUTE_GROUPS(stmfts_sysfs);
  
-+static int stmfts_write_d3_reg(struct stmfts_data *sdata, u8 addr, u8 val)
++static int stmfts_write_v5_reg(struct stmfts_data *sdata, u8 addr, u8 val)
 +{
-+	u8 buf[4] = { STMFTS_D3_REG, 0x00, addr, val };
++	u8 buf[4] = { STMFTS_V5_REG, 0x00, addr, val };
 +	int ret;
 +
 +	ret = i2c_master_send(sdata->client, buf, sizeof(buf));
@@ -100,22 +105,17 @@ event stack, sense on, force calibration, interrupt enable.
 +}
 +
 +/*
-+ * FTS D3 controllers have no 0xa0 reset command and keep their interrupt
-+ * line quiet until it is enabled in a register: reset them through the
-+ * register, poll for the ready event, then start sensing and interrupts,
-+ * in the order of the vendor driver.
++ * FTS version 5 controllers have no 0xa0 reset command and keep their
++ * interrupt line quiet until it is enabled in a register: reset them
++ * through the register, poll for the ready event, then start sensing and
++ * interrupts, in the order of the vendor (fts7) driver.
 + */
-+static int stmfts_power_on_d3(struct stmfts_data *sdata)
++static int stmfts_power_on_v5(struct stmfts_data *sdata)
 +{
 +	u8 event[STMFTS_EVENT_SIZE];
 +	int err, i;
 +
-+	err = stmfts_write_d3_reg(sdata, STMFTS_D3_WARMBOOT_CRC, 0x20);
-+	if (err)
-+		return err;
-+	msleep(10);
-+
-+	err = stmfts_write_d3_reg(sdata, STMFTS_D3_SYSTEM_RESET, 0x80);
++	err = stmfts_write_v5_reg(sdata, STMFTS_V5_SYSTEM_RESET, 0x01);
 +	if (err)
 +		return err;
 +	msleep(10);
@@ -134,8 +134,10 @@ event stack, sense on, force calibration, interrupt enable.
 +		dev_err(&sdata->client->dev, "controller not ready\n");
 +		return -ETIMEDOUT;
 +	}
-+	dev_info(&sdata->client->dev, "controller ready after %d polls: %*ph\n",
-+		 i, (int)sizeof(event), event);
++
++	err = i2c_smbus_write_byte(sdata->client, STMFTS_SLEEP_OUT);
++	if (err)
++		return err;
 +
 +	err = i2c_smbus_write_byte(sdata->client, STMFTS_CLEAR_EVENT_STACK);
 +	if (err)
@@ -151,7 +153,8 @@ event stack, sense on, force calibration, interrupt enable.
 +		dev_warn(&sdata->client->dev,
 +			 "failed to calibrate: %d\n", err);
 +
-+	err = stmfts_write_d3_reg(sdata, STMFTS_D3_INTERRUPT, 0x48);
++	err = stmfts_write_v5_reg(sdata, STMFTS_V5_INTERRUPT,
++				  STMFTS_V5_INTERRUPT_ENABLE);
 +	if (err)
 +		return err;
 +
@@ -163,25 +166,25 @@ event stack, sense on, force calibration, interrupt enable.
  static int stmfts_power_on(struct stmfts_data *sdata)
  {
  	int err;
-@@ -535,6 +649,9 @@
+@@ -535,6 +650,9 @@
  	 */
  	msleep(20);
  
-+	if (sdata->fts_d3)
-+		return stmfts_power_on_d3(sdata);
++	if (sdata->fts_v5)
++		return stmfts_power_on_v5(sdata);
 +
  	err = i2c_smbus_read_i2c_block_data(sdata->client, STMFTS_READ_INFO,
  					    sizeof(reg), reg);
  	if (err < 0)
-@@ -640,6 +757,7 @@
+@@ -640,6 +758,7 @@
  	sdata->client = client;
  	mutex_init(&sdata->mutex);
  	init_completion(&sdata->cmd_done);
-+	sdata->fts_d3 = !!device_get_match_data(&client->dev);
++	sdata->fts_v5 = !!device_get_match_data(&client->dev);
  
  	sdata->regulators[STMFTS_REGULATOR_VDD].supply = "vdd";
  	sdata->regulators[STMFTS_REGULATOR_AVDD].supply = "avdd";
-@@ -782,6 +900,7 @@
+@@ -782,6 +901,7 @@
  
  #ifdef CONFIG_OF
  static const struct of_device_id stmfts_of_match[] = {
