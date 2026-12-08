@@ -6,6 +6,8 @@
 # Inputs:
 #   CHEIP_OUT       where to put the results (default: <repo>/out-gtaxllte)
 #   PMOS_PASSWORD   password of the "user" account on the tablet
+#   PMOS_SSH_KEYS   optional: glob of ssh public keys for "user" (Cheip OS
+#                   runs dropbear with keys only, no password logins)
 #   CHEIP_UI        console (default) or cheip: the Cheip OS shell, from
 #                   <repo>/prebuilt/cheip-shell-aarch64 (build-shell.sh)
 #
@@ -62,6 +64,10 @@ else
 	pmbootstrap config ui console
 fi
 pmbootstrap config hostname gtaxllte
+if [ -n "${PMOS_SSH_KEYS:-}" ]; then
+	pmbootstrap config ssh_keys True
+	pmbootstrap config ssh_key_glob "$PMOS_SSH_KEYS"
+fi
 # openrc: its initramfs is far smaller than systemd's, and boot.img must fit BOOT
 pmbootstrap config service_manager openrc
 

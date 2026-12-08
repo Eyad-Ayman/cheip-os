@@ -4,7 +4,7 @@
  *
  * First bring-up: only what is needed to boot and log in over USB.
  * Screen = the bootloader's framebuffer, eMMC, USB, buttons, PMIC.
- * Touch, Wi-Fi, SD card, battery, sound and modem come later, one per boot.
+ * Touch (stmfts), then Wi-Fi, SD card, battery, sound and modem come later, one per boot.
  *
  * Hardware facts from the vendor (GPL) device tree exynos7870-gtaxl_common.dtsi
  * and exynos7870-gtaxllte_eur_open_05.dts; layout follows exynos7870-a6lte.dts
@@ -83,6 +83,25 @@
 			gpios = <&gpa1 7 GPIO_ACTIVE_LOW>;
 			linux,code = <KEY_HOMEPAGE>;
 		};
+	};
+
+	/* touchscreen power, GPIO-switched (vendor board DT eur_open_05) */
+	tsp_dvdd: regulator-tsp-dvdd {
+		compatible = "regulator-fixed";
+		regulator-name = "tsp_dvdd";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		gpio = <&gpd1 4 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+	};
+
+	tsp_avdd: regulator-tsp-avdd {
+		compatible = "regulator-fixed";
+		regulator-name = "tsp_avdd";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpd1 6 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
 	};
 
 	/* 2 GB, as in the vendor device tree */
@@ -217,6 +236,29 @@
 	};
 };
 
+&i2c1 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	samsung,i2c-sda-delay = <100>;
+	samsung,i2c-max-bus-freq = <400000>;
+
+	status = "okay";
+
+	/* STMicro FTS1A096, the stock fts_touch driver's chip (stmfts speaks its protocol) */
+	touchscreen@49 {
+		compatible = "st,stmfts";
+		reg = <0x49>;
+		interrupt-parent = <&gpa0>;
+		interrupts = <4 IRQ_TYPE_LEVEL_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&touch_irq>;
+		vdd-supply = <&tsp_dvdd>;
+		avdd-supply = <&tsp_avdd>;
+		touchscreen-size-x = <1200>;
+		touchscreen-size-y = <1920>;
+	};
+};
+
 &mmc0 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&sd0_clk &sd0_cmd &sd0_rdqs &sd0_bus1 &sd0_bus4 &sd0_bus8>;
@@ -261,6 +303,13 @@
 
 	key_home: key-home-pins {
 		samsung,pins = "gpa1-7";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
+	};
+
+	touch_irq: touch-irq-pins {
+		samsung,pins = "gpa0-4";
 		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
 		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
 		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
