@@ -1,0 +1,25 @@
+{
+  "name": "Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)",
+  "codename": "samsung-gtaxllte",
+  "arch": "aarch64",
+  "pmos_device": "samsung-gtaxllte",
+  "status": "port",
+  "maintainer": "Eyad-Ayman",
+  "works": [],
+  "missing": [
+    "display",
+    "touch",
+    "wifi",
+    "bluetooth",
+    "charging",
+    "battery",
+    "gpu",
+    "audio",
+    "sensors",
+    "modem",
+    "camera",
+    "suspend"
+  ],
+  "install": "emmc",
+  "notes": "Exynos 7870 (8x Cortex-A53, 1.6 GHz), 2 GB RAM, Mali-T830 MP1, 1200x1920 TFT. Close-to-mainline kernel linux-postmarketos-exynos7870 (6.15, gitlab.com/exynos7870-mainline) with this tablet's own device tree in kernel/exynos7870-gtaxllte.dts. Boot: Samsung S-Boot loads a boot.img with an Exynos DT image (dtbTool-exynos), flashed to BOOT with Heimdall from download mode; no lk2nd on Exynos. Bring-up stage 1: bootloader framebuffer, eMMC, USB, buttons. Hardware from the vendor tree: STM FTS touch, SM5703 charger, COD3026X codec, Qualcomm Wi-Fi over SDIO (cnss), SX9306 grip sensor, 4H5YC/SR259 cameras, SS315AP modem."
+}

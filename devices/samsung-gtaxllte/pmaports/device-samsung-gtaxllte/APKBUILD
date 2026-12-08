@@ -1,0 +1,35 @@
+# Reference: <https://postmarketos.org/devicepkg>
+# Cheip OS port: devices/samsung-gtaxllte in github.com/cheipstudio-cmyk/cheip-os
+pkgname=device-samsung-gtaxllte
+pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
+pkgver=1
+pkgrel=0
+url="https://github.com/cheipstudio-cmyk/cheip-os"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	dtbtool-exynos
+	linux-postmarketos-exynos7870
+	mesa-dri-gallium
+	mkbootimg
+	postmarketos-base
+"
+makedepends="devicepkg-dev"
+source="
+	deviceinfo
+	kernel-cmdline.conf
+"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+}
+
+sha512sums="
+03df4041599a7080c64bc872d519c3c934782f45c8f8635fffb4e10bec0bef2757aa4f1674c65d29c8135f05b9f43b87d3f6666f480be98140ab94736448e2b4  deviceinfo
+98fd0c41cb78d24561318fab58a04f2ce8efb55ee8c45af06522d35c35327c799c315d4d8d9b7c8194b0b05830bf4aa217dd2e649ea3959d2c4512271ffef770  kernel-cmdline.conf
+"

@@ -1,0 +1,36 @@
+# Fork-only: builds plain postmarketOS for the Galaxy Tab A 10.1 LTE
+# (devices/samsung-gtaxllte). Not part of the device pull request.
+name: gtaxllte image
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "devices/samsung-gtaxllte/**"
+      - ".github/workflows/gtaxllte.yml"
+permissions:
+  contents: read
+concurrency:
+  group: gtaxllte
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq kpartx zstd
+      - name: Build postmarketOS (console) for samsung-gtaxllte
+        env:
+          CHEIP_OUT: ${{ github.workspace }}/out-gtaxllte
+          # first-boot login for "user" over ssh; change it on the tablet with passwd
+          PMOS_PASSWORD: "147147"
+        run: devices/samsung-gtaxllte/build.sh
+      - name: Logs if it failed
+        if: failure()
+        run: tail -n 300 ~/.local/var/pmbootstrap/log.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samsung-gtaxllte-${{ github.sha }}
+          path: out-gtaxllte/
+          retention-days: 30
