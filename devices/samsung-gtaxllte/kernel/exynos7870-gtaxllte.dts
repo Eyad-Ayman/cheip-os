@@ -107,16 +107,19 @@
 		ranges;
 
 		/*
-		 * Kernel log survives a crash: /sys/fs/pstore. Same address and
-		 * layout as the TWRP kernel (omni_gtaxllte), so TWRP shows our
-		 * log after a failed boot.
+		 * Kernel log survives a crash: /sys/fs/pstore. Same address as
+		 * the TWRP kernel (omni_gtaxllte, Linux 3.18), so TWRP shows our
+		 * console log after a failed boot. 3.18 puts the console right
+		 * after one 16 KiB dmesg record (0x4000); newer kernels give the
+		 * dmesg records everything not used by the other zones, so the
+		 * ftrace zone is made 8 KiB to put our console at 0x4000 too.
 		 */
 		ramoops@46a00000 {
 			compatible = "ramoops";
 			reg = <0x0 0x46a00000 0x8000>;
 			record-size = <0x4000>;
 			console-size = <0x1000>;
-			ftrace-size = <0x1000>;
+			ftrace-size = <0x2000>;
 			pmsg-size = <0x1000>;
 			no-map;
 		};

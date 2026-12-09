@@ -7,7 +7,7 @@
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=2
+pkgrel=3
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -85,8 +85,8 @@ package() {
 
 sha512sums="
 932e59e526be42b857311a22b0deba2f44d5447d113b4ad95fbc8eb57adae90c987b43e3c96fec1fef345b2fe01992af9f936e10766d5345ef03f6d47e02cda7  linux-58c1ed383cff40887fd777c4bd62332c893f49ca.tar.gz
-e06d364742b4f0f4a1aba8593ff5a93c9b8f85cafdb5dc8c651012e5dcb453ca76ce015ec43e896593db7d098b6464557343961ff853cd7ae093ba4c653527c7  config-postmarketos-exynos7870.aarch64
-2813261cc0798cab299691016db302f1c7f6087503de8a645b8db21475896f1fe512b4eb905ced0fca0836d0b12058c0325b2ec9a6bd93362a61169383674a70  exynos7870-gtaxllte.dts
+95402398e52346752910fdde3ed3393eb8fadffc1f332135b1b810146c5f57be29a3ed4b26e5ef9eb0ca3139ac85cb4fbd3d344a6c6590a37e6519fb603eccd0  config-postmarketos-exynos7870.aarch64
+3a3939eb22697ff4c23e1972af7d2f6d70fed07430bcbff454b2979791d6f9773c0c35193e90a9c5cbc4c5f8951decd30735505733b06fba2c514d104be154f2  exynos7870-gtaxllte.dts
 0fae1f36494b5a6ec43fc8dafed2456e90429e5a8bb51d80ee391c822e4722f3af7c2160e12d4f3ca0a67c8a1ec85db3aeb0f5c04b5515a93a22e70e9d5d4ee5  0001-Input-stmfts-support-FTS-version-5-controllers.patch
 a0ba32051ab11d4b55be1b92950a19cb8f5ab81e5f894c5d3805a0b1106825b645a070fa8b41d2be013438455930baa8631471b6d2acfd7c0867935ee2afcc16  0002-drm-panel-add-Galaxy-Tab-A-10.1-2016-BOE-HX8279D-panel.patch
 "
