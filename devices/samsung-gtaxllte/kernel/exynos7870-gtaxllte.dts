@@ -41,6 +41,19 @@
 		ranges;
 
 		stdout-path = &serial2;
+
+		/*
+		 * Left set up by the bootloader (vendor bootloader_fb). Used
+		 * while DECON/DSI stay disabled (bring-up of Linux 7.1).
+		 */
+		framebuffer@67000000 {
+			compatible = "simple-framebuffer";
+			reg = <0x0 0x67000000 (1200 * 1920 * 4)>;
+			width = <1200>;
+			height = <1920>;
+			stride = <(1200 * 4)>;
+			format = "a8r8g8b8";
+		};
 	};
 
 	gpio-keys {
@@ -251,12 +264,12 @@
 &decon {
 	memory-region = <&cont_splash_mem>;
 
-	status = "okay";
+	status = "disabled";	/* 7.1 bring-up: simplefb first */
 };
 
 /* Mali-T830 MP1 (panfrost) */
 &gpu {
-	status = "okay";
+	status = "disabled";
 };
 
 &dsi {
@@ -268,7 +281,7 @@
 	samsung,esc-clock-frequency = <16000000>;
 	samsung,pll-clock-frequency = <26000000>;
 
-	status = "okay";
+	status = "disabled";
 
 	panel@0 {
 		compatible = "samsung,gtaxl-boe-hx8279d";
