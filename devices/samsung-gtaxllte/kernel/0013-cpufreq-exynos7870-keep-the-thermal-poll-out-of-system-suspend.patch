@@ -1,0 +1,41 @@
+From 4af08dcba04d028697b30fd21ef4e87a6fca93ab Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <cheip-os@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 21:39:13 +0200
+Subject: [PATCH] cpufreq: exynos7870: keep the thermal poll out of system
+ suspend
+
+The battery temperature poll ran on the system workqueue and could read
+the fuel gauge over I2C after its controller had suspended ("Transfer
+while suspended" warning during s2idle). Queue it on the freezable
+workqueue so it is frozen across suspend.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/cpufreq/exynos7870-cpufreq.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/cpufreq/exynos7870-cpufreq.c b/drivers/cpufreq/exynos7870-cpufreq.c
+index b264b3fef..7b264f6cd 100755
+--- a/drivers/cpufreq/exynos7870-cpufreq.c
++++ b/drivers/cpufreq/exynos7870-cpufreq.c
+@@ -244,7 +244,7 @@ static void e7_hot_work(struct work_struct *work)
+ 				freq_qos_update_request(&cl[i].hot,
+ 					cap ?: FREQ_QOS_MAX_DEFAULT_VALUE);
+ 	}
+-	schedule_delayed_work(&hot_work, 2 * HZ);
++	queue_delayed_work(system_freezable_wq, &hot_work, 2 * HZ);
+ }
+ 
+ static int __init e7_cpufreq_init(void)
+@@ -291,7 +291,7 @@ static int __init e7_cpufreq_init(void)
+ 		goto err_reg;
+ 
+ 	INIT_DELAYED_WORK(&hot_work, e7_hot_work);
+-	schedule_delayed_work(&hot_work, HZ);
++	queue_delayed_work(system_freezable_wq, &hot_work, HZ);
+ 	pr_info("exynos7870-cpufreq: %u-%u kHz, buck1 %d uV\n", opps[0].khz,
+ 		opps[ARRAY_SIZE(opps) - 1].khz, regulator_get_voltage(vdd));
+ 	return 0;
+-- 
+2.53.0
+
