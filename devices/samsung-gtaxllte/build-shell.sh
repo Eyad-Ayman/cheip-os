@@ -34,6 +34,12 @@ if [ ! -d "$S/usr/lib" ]; then
 	done
 fi
 
+# skia-bindings calls clang++ --target=aarch64-unknown-linux-musl itself:
+# the libstdc++ target headers under that name too
+for d in "$S"/usr/include/c++/*/; do
+	[ -e "$d/aarch64-unknown-linux-musl" ] || ln -s aarch64-alpine-linux-musl "$d/aarch64-unknown-linux-musl"
+done
+
 # clang wrappers with our triple and sysroot (cc-rs adds its own --target)
 for c in clang clang++; do
 	o=/tmp/cc-aarch64; [ $c = clang++ ] && o=/tmp/cxx-aarch64
