@@ -285,11 +285,17 @@
 				regulator-always-on;
 			};
 
+			/*
+			 * Also feeds the pull-ups of the camera I2C bus (hsi2c2)
+			 * that the DW9807 focus motor sits on: kept on, or the
+			 * focus cannot be driven while the sensor is off.
+			 */
 			vddio_cam: ldo34 {
 				regulator-name = "vddio_cam_1p8";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
 				regulator-ramp-delay = <12000>;
+				regulator-always-on;
 			};
 
 			/* VDD_SENSOR_2P8: accelerometer and light sensor (vendor board DT, LDO33) */
