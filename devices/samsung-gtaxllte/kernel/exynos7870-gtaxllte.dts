@@ -261,15 +261,21 @@
 	};
 };
 
+/*
+ * Display bring-up, step by step: the drivers are modules that are not
+ * loaded at boot (see modprobe.d in the device package), so the tablet
+ * boots on simplefb and they are loaded by hand. First without the
+ * IOMMU, so DECON scans out from plain CMA memory.
+ */
 &decon {
-	memory-region = <&cont_splash_mem>;
+	/delete-property/ iommus;
 
-	status = "disabled";	/* 7.1 bring-up: simplefb first */
+	status = "okay";
 };
 
 /* Mali-T830 MP1 (panfrost) */
 &gpu {
-	status = "disabled";
+	status = "okay";
 };
 
 &dsi {
@@ -281,7 +287,7 @@
 	samsung,esc-clock-frequency = <16000000>;
 	samsung,pll-clock-frequency = <26000000>;
 
-	status = "disabled";
+	status = "okay";
 
 	panel@0 {
 		compatible = "samsung,gtaxl-boe-hx8279d";
