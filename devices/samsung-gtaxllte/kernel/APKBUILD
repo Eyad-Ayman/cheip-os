@@ -11,7 +11,7 @@
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=22
+pkgrel=23
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -57,6 +57,7 @@ source="
 	0011-cpufreq-add-an-Exynos7870-driver.patch
 	0012-media-add-the-Galaxy-Tab-A-10.1-2016-rear-camera.patch
 	0013-cpufreq-exynos7870-keep-the-thermal-poll-out-of-system-suspend.patch
+	0014-media-exynos7870-camera-work-with-libcamera.patch
 "
 builddir="$srcdir/linux-$_commit"
 
@@ -116,4 +117,5 @@ e84e047309e719eeee76a821073f27c1af986f6ca089a90bb062d114753a0af7bbb1b6b11889b59f
 7570a6142b9440d2d4074a27cc4353ae276fee7ef1c11ceeabe2bc177c9824238718d4e65ae8fb2e87cb3b299673cb58444fbbdafbf5497d1be06c9fc7dcaf5b  0011-cpufreq-add-an-Exynos7870-driver.patch
 823b920fbc6e831edb558b00dc8a5d3b23b698ca5ba35bee036775af9751407f12aaa36dcdd510e242de17106362b1e6256bee9fa5d275fd603e9f666b664213  0012-media-add-the-Galaxy-Tab-A-10.1-2016-rear-camera.patch
 83815a643c32b65c7ef8033a02c2fcf7b2684e3fe6bc21813b2fbf9d76c7dc7b0f4c642db0fc2eb0506711683b9f5d1bb671bf209d836f67a0bb067582baa2b1  0013-cpufreq-exynos7870-keep-the-thermal-poll-out-of-system-suspend.patch
+c332dc4e66fda041bc5972c270355e323f025c56a9a5b0860d1451f58795abf99384ddfa3ae376e6f8ba0815e68441f32a95f926e3cad487be4b63c434cc69c8  0014-media-exynos7870-camera-work-with-libcamera.patch
 "

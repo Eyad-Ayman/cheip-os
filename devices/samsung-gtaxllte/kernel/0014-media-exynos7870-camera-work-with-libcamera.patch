@@ -1,0 +1,56 @@
+From 1b2e8f5dbd889805e4256838deb5352a3f3122b0 Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Wed, 9 Dec 2026 22:30:36 +0200
+Subject: [PATCH] media: exynos7870 camera: work with libcamera
+
+Mark the CSIS video node as media-controller centric and honour the
+mbus_code filter in ENUM_FMT, so libcamera's simple pipeline can match
+the sensor format. Treat a disabled runtime PM in the sensor's s_ctrl as
+"powered off" instead of dropping a usage count that was never taken.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/media/i2c/s5k4h5yc.c                                | 2 +-
+ .../platform/samsung/exynos7870-csis/exynos7870-csis.c      | 6 ++++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/media/i2c/s5k4h5yc.c b/drivers/media/i2c/s5k4h5yc.c
+index 1b2159e38..3739c1c2b 100755
+--- a/drivers/media/i2c/s5k4h5yc.c
++++ b/drivers/media/i2c/s5k4h5yc.c
+@@ -403,7 +403,7 @@ static int s5k4h5yc_set_ctrl(struct v4l2_ctrl *ctrl)
+ 					 s->exposure->default_value);
+ 
+ 	/* Controls are written while the sensor is powered for streaming */
+-	if (!pm_runtime_get_if_active(s->dev))
++	if (pm_runtime_get_if_active(s->dev) <= 0)
+ 		return 0;
+ 
+ 	switch (ctrl->id) {
+diff --git a/drivers/media/platform/samsung/exynos7870-csis/exynos7870-csis.c b/drivers/media/platform/samsung/exynos7870-csis/exynos7870-csis.c
+index b44f0a95b..d949f03d7 100755
+--- a/drivers/media/platform/samsung/exynos7870-csis/exynos7870-csis.c
++++ b/drivers/media/platform/samsung/exynos7870-csis/exynos7870-csis.c
+@@ -427,7 +427,9 @@ static int csis_querycap(struct file *file, void *fh,
+ 
+ static int csis_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
+ {
+-	if (f->index > 0)
++	/* The only bus format the sensor gives: RAW10 Bayer, BGGR */
++	if (f->index > 0 ||
++	    (f->mbus_code && f->mbus_code != MEDIA_BUS_FMT_SBGGR10_1X10))
+ 		return -EINVAL;
+ 	f->pixelformat = V4L2_PIX_FMT_SBGGR10;
+ 	return 0;
+@@ -773,7 +775,7 @@ static int csis_probe(struct platform_device *pdev)
+ 	csis->vdev.lock = &csis->lock;
+ 	csis->vdev.release = video_device_release_empty;
+ 	csis->vdev.device_caps = V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_STREAMING |
+-				 V4L2_CAP_READWRITE;
++				 V4L2_CAP_READWRITE | V4L2_CAP_IO_MC;
+ 	csis->vdev.entity.function = MEDIA_ENT_F_IO_V4L;
+ 	video_set_drvdata(&csis->vdev, csis);
+ 
+-- 
+2.53.0
+
