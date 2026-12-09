@@ -19,6 +19,7 @@ depends="
 	bluez-btmgmt
 	libcamera-ipa
 	libcamera-tools
+	libcamera-gstreamer
 	mesa-dri-gallium
 	mkbootimg
 	postmarketos-base

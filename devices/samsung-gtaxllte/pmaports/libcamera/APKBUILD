@@ -1,12 +1,13 @@
 # pmaports' temp/libcamera (libcamera 0.8.0, versioned 9999 + 0.8.0), cut
 # down to what the Galaxy Tab A 10.1 (2016) needs: the simple pipeline with
-# the software ISP, plus a patch that lets it drive the Exynos7870 CSIS
-# receiver and the S5K4H5YC sensor. build.sh puts it in place of
+# the software ISP, the GStreamer source for the Cheip camera app, and a
+# patch that lets it drive the Exynos7870 CSIS receiver and the S5K4H5YC
+# sensor. build.sh puts it in place of
 # temp/libcamera; pkgrel starts at 100 so it wins over the binary package.
 pkgname=libcamera
 _pkgver=0.8.0
 pkgver=9999$_pkgver
-pkgrel=100
+pkgrel=101
 pkgdesc="Linux camera framework (Exynos7870 support)"
 url="https://libcamera.org/"
 arch="aarch64"
@@ -15,6 +16,8 @@ license="LGPL-2.1-or-later AND GPL-2.0-or-later"
 makedepends="
 	coreutils
 	eudev-dev
+	glib-dev
+	gst-plugins-base-dev
 	gnutls-dev
 	libevent-dev
 	libunwind-dev
@@ -28,6 +31,7 @@ makedepends="
 	"
 subpackages="
 	$pkgname-dev
+	$pkgname-gstreamer
 	$pkgname-ipa
 	$pkgname-tools
 	$pkgname-v4l2
@@ -45,7 +49,7 @@ build() {
 		-Dipas=softisp \
 		-Dcam=enabled \
 		-Dv4l2=enabled \
-		-Dgstreamer=disabled \
+		-Dgstreamer=enabled \
 		-Dqcam=disabled \
 		-Dpycamera=disabled \
 		-Dlc-compliance=disabled \
@@ -86,6 +90,11 @@ ipa() {
 			"$ipa" \
 			"$ipa".sign
 	done
+}
+
+gstreamer() {
+	depends=""
+	amove usr/lib/gstreamer-1.0
 }
 
 v4l2() {
