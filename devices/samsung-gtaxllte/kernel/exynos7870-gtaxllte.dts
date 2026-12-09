@@ -573,6 +573,14 @@
 	samsung,dw-mshc-ddr-timing = <2 4>;
 	non-removable;
 
+	/*
+	 * High speed DDR52 (8 bit, 50 MHz card clock from the 200 MHz CIU
+	 * clock / 4) instead of the 25 MHz legacy default: about 4x the
+	 * read speed. The stock kernel runs this eMMC in HS400.
+	 */
+	cap-mmc-highspeed;
+	mmc-ddr-1_8v;
+
 	status = "okay";
 };
 
