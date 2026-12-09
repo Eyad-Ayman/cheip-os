@@ -236,11 +236,16 @@
 			};
 
 			/* rear camera: VCM (LDO29), core (LDO30), I/O (LDO34), vendor board DT */
+			/*
+			 * The DW9807 focus driver has no supply property: keep
+			 * its rail on (the VCM idles in its power-down mode).
+			 */
 			vdd_cam_af: ldo29 {
 				regulator-name = "vdd_cam_af_2p8";
 				regulator-min-microvolt = <2800000>;
 				regulator-max-microvolt = <2800000>;
 				regulator-ramp-delay = <12000>;
+				regulator-always-on;
 			};
 
 			vdd_cam_core: ldo30 {
@@ -625,9 +630,8 @@
 };
 
 /*
- * Rear camera: Samsung S5K4H5YC, 8 MP RAW10 over 4 MIPI lanes to CSIS0.
- * No driver in the kernel yet: the node only describes the wiring, for a
- * driver under test.
+ * Rear camera: Samsung S5K4H5YC, 8 MP RAW10 over 4 MIPI lanes (689 Mbps)
+ * to CSIS0, MCLK 26 MHz from CMU_MIF, DW9807 focus motor on hsi2c2.
  */
 &hsi2c1 {
 	#address-cells = <1>;
@@ -638,16 +642,64 @@
 	camera@37 {
 		compatible = "samsung,s5k4h5yc";
 		reg = <0x37>;
-		clocks = <&cmu_mif CLK_GOUT_MIF_CMU_ISP_SENSOR0>,
-			 <&cmu_mif CLK_DOUT_MIF_CMU_ISP_SENSOR0>;
-		clock-names = "mclk", "mclk_div";
+		clocks = <&cmu_mif CLK_GOUT_MIF_CMU_ISP_SENSOR0>;
+		assigned-clocks = <&cmu_mif CLK_DOUT_MIF_CMU_ISP_SENSOR0>;
+		assigned-clock-rates = <26000000>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&cam_mclk0>;
 		reset-gpios = <&gpf3 3 GPIO_ACTIVE_LOW>;
 		vdda-supply = <&vdd_cam_a2p8>;
 		vddd-supply = <&vdd_cam_core>;
 		vddio-supply = <&vddio_cam>;
-		vddaf-supply = <&vdd_cam_af>;
+		lens-focus = <&rear_vcm>;
+		orientation = <1>;	/* back */
+
+		port {
+			rear_cam_out: endpoint {
+				remote-endpoint = <&csis0_in>;
+				data-lanes = <1 2 3 4>;
+				link-frequencies = /bits/ 64 <344500000>;
+			};
+		};
+	};
+};
+
+&hsi2c2 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	rear_vcm: camera-lens@c {
+		compatible = "dongwoon,dw9807-vcm";
+		reg = <0x0c>;
+	};
+};
+
+&soc {
+	/*
+	 * CSIS0 with its DMA writer. The second range is the ISP SysMMU in
+	 * front of that DMA, which the boot loader leaves enabled and blocked
+	 * with no page table: the driver switches it to bypass.
+	 */
+	csis0: csis@14420000 {
+		compatible = "samsung,exynos7870-csis";
+		reg = <0x14420000 0x2000>, <0x14470000 0x1000>;
+		reg-names = "csis", "sysmmu";
+		interrupts = <GIC_SPI 144 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&cmu_isp CLK_GOUT_ISP_CAM>,
+			 <&cmu_isp CLK_GOUT_ISP_CAM_HALF>,
+			 <&cmu_isp CLK_GOUT_ISP_MUX_RXBYTECLKHS0_SENSOR0_USER>;
+		clock-names = "cam", "cam_half", "rxbyte";
+		phys = <&mipi_phy 0>;
+		phy-names = "csis";
+
+		port {
+			csis0_in: endpoint {
+				remote-endpoint = <&rear_cam_out>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
 	};
 };
 

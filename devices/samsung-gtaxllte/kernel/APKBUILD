@@ -1,16 +1,17 @@
 # Cheip OS: Linux 7.1 from the exynos7870-mainline tree (branch exynos7870/7.1,
 # which carries the upstream DECON/DSI/MIPI PHY display stack), plus
-# exynos7870-gtaxllte.dts and ten patches: stmfts for the FTS version 5 touch
+# exynos7870-gtaxllte.dts and twelve patches: stmfts for the FTS version 5 touch
 # controller, the tablet's BOE HX8279D panel, and DECON interrupt and
 # DSIM header FIFO and horizontal timing fixes, G3D clock rates for GPU DVFS,
 # a read-only SM5703 fuel gauge driver, an SM5703 torch driver, the audio
-# PLL rates and the sound (S1402X mixer and RT5659 card).
+# PLL rates, the sound (S1402X mixer and RT5659 card), an Exynos7870
+# cpufreq driver and the rear camera (S5K4H5YC sensor, CSIS capture).
 # Kernel config: the 6.15 one of this port (pmaports + exynos7870.config),
 # moved to 7.1 with olddefconfig, display drivers and panfrost as modules.
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=16
+pkgrel=17
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -54,6 +55,7 @@ source="
 	0009-clk-samsung-exynos7870-describe-the-audio-PLL-as-fractional.patch
 	0010-ASoC-add-the-Galaxy-Tab-A-10.1-2016-sound.patch
 	0011-cpufreq-add-an-Exynos7870-driver.patch
+	0012-media-add-the-Galaxy-Tab-A-10.1-2016-rear-camera.patch
 "
 builddir="$srcdir/linux-$_commit"
 
@@ -98,8 +100,8 @@ package() {
 
 sha512sums="
 932e59e526be42b857311a22b0deba2f44d5447d113b4ad95fbc8eb57adae90c987b43e3c96fec1fef345b2fe01992af9f936e10766d5345ef03f6d47e02cda7  linux-58c1ed383cff40887fd777c4bd62332c893f49ca.tar.gz
-1a86b43ff7afdb13f228259808484c3848a5348f0ca1feb9ea28c96dff220defd3332b22fb04d94a514b1d2f6044475418ed64c65bab06bf2ba1a4d1f8951458  config-postmarketos-exynos7870.aarch64
-7ef13a766e5aafc3c9bfdf018d746c88872297171c051d471ab14f678faf0c0fc243d91e3930a1cb5c17f252fe7aa34283673151b0fbf6b99e8a79342844879f  exynos7870-gtaxllte.dts
+ade5fa97a99ad3eec0d71810eaadaff605851c475a7da0ae6f1b3b7967e20be13f09015f7323aeccceca7a0bdb37c0ce89e11e33db60cb17a758fa68fab5692b  config-postmarketos-exynos7870.aarch64
+f4df8c43c9df27c89d253c4f0730213eb2db649430ea6213043c17deb9c87a961c2ae54f8d4ecaa0c99bc63c3bac03a038e1059c83f2de1f553189ba0a6d9207  exynos7870-gtaxllte.dts
 0fae1f36494b5a6ec43fc8dafed2456e90429e5a8bb51d80ee391c822e4722f3af7c2160e12d4f3ca0a67c8a1ec85db3aeb0f5c04b5515a93a22e70e9d5d4ee5  0001-Input-stmfts-support-FTS-version-5-controllers.patch
 a0ba32051ab11d4b55be1b92950a19cb8f5ab81e5f894c5d3805a0b1106825b645a070fa8b41d2be013438455930baa8631471b6d2acfd7c0867935ee2afcc16  0002-drm-panel-add-Galaxy-Tab-A-10.1-2016-BOE-HX8279D-panel.patch
 32335731a1c590d0a786103a009e2a8a8293712c27f04552c7770171fa37fb9fd81e125e86fb394df81162ca67a2fa7bf28b6fee5a68cfee32756f30609d17aa  0003-drm-exynos-decon7-ignore-frame-interrupts-before-bind.patch
@@ -111,4 +113,5 @@ e84e047309e719eeee76a821073f27c1af986f6ca089a90bb062d114753a0af7bbb1b6b11889b59f
 78b697448decda9949a64cfc35a89f63f7010ff5f04a4704596d16143ae34d52096678a05b13b89195fe3eed678869d6bfc2cf132817ffda3c67d4661d49e05e  0009-clk-samsung-exynos7870-describe-the-audio-PLL-as-fractional.patch
 21bd8eb456d3c5754870f86e251c26a0070ab36865e129269d85fa4f5948ea2036bb6b1deccb472775594e73f928ea61ce344637b59a4ebb09fb17185cca534f  0010-ASoC-add-the-Galaxy-Tab-A-10.1-2016-sound.patch
 7570a6142b9440d2d4074a27cc4353ae276fee7ef1c11ceeabe2bc177c9824238718d4e65ae8fb2e87cb3b299673cb58444fbbdafbf5497d1be06c9fc7dcaf5b  0011-cpufreq-add-an-Exynos7870-driver.patch
+e99bd411f63852e2b5bfc06e7c6dfa0c983fab8051e1abefed1a1b36b3cfe614c0e2786641d285b872fc68e6a8a3c6b8b0162a0d936ff2a226acaad3221b9126  0012-media-add-the-Galaxy-Tab-A-10.1-2016-rear-camera.patch
 "
