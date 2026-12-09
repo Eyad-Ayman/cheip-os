@@ -32,9 +32,11 @@ fn read(dir: &std::path::Path, axis: &str) -> Option<f32> {
 fn mount_matrix(dir: &std::path::Path) -> [[f32; 3]; 3] {
     let id = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
     // KX022 (Lumia) names it in_mount_matrix, st_accel (LIS2HH12 on the
-    // Galaxy Tab A 10.1) in_accel_mount_matrix
-    let Ok(t) = std::fs::read_to_string(dir.join("in_mount_matrix"))
-        .or_else(|_| std::fs::read_to_string(dir.join("in_accel_mount_matrix")))
+    // Galaxy Tab A 10.1) mount_matrix
+    let Ok(t) = ["in_mount_matrix", "in_accel_mount_matrix", "mount_matrix"]
+        .iter()
+        .find_map(|n| std::fs::read_to_string(dir.join(n)).ok())
+        .ok_or(())
     else {
         return id;
     };
