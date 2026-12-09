@@ -59,6 +59,9 @@ if [ "$CHEIP_UI" = cheip ]; then
 		--prefix="cheip-os-$VER/" -o "$APORTS/cheip/cheip-shell/cheip-os-$VER.tar.gz" HEAD)
 	cp "$REPO_ROOT/keys/cheip-os.rsa.pub" "$APORTS/cheip/postmarketos-ui-cheip/"
 	pmbootstrap checksum cheip-shell postmarketos-ui-cheip
+	# The prebuilt shell can change while RELEASE (pkgver) stays the same:
+	# without --force pmbootstrap would keep an older cheip-shell package
+	pmbootstrap build --force --arch aarch64 cheip-shell
 	pmbootstrap config ui cheip
 else
 	pmbootstrap config ui console
