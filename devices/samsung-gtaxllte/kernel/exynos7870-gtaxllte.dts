@@ -264,11 +264,11 @@
 /*
  * Display bring-up, step by step: the drivers are modules that are not
  * loaded at boot (see modprobe.d in the device package), so the tablet
- * boots on simplefb and they are loaded by hand. First without the
- * IOMMU, so DECON scans out from plain CMA memory.
+ * boots on simplefb and they are loaded by hand. Exynos DRM needs the
+ * DECON SYSMMU; the splash stays mapped 1:1 (iommu-addresses above).
  */
 &decon {
-	/delete-property/ iommus;
+	memory-region = <&cont_splash_mem>;
 
 	status = "okay";
 };

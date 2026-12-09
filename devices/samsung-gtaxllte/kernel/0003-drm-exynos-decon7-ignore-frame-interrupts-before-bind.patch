@@ -1,0 +1,48 @@
+From: Cheip OS port <noreply@cheip.invalid>
+Subject: [PATCH] drm/exynos: decon7: ignore frame interrupts before a successful bind
+
+The Galaxy Tab A 10.1 (2016) bootloader leaves DECON scanning out its
+splash, so frame interrupts arrive from probe on. If bind fails after
+ctx->drm_dev is set, or before the crtc exists, decon_irq_handler()
+dereferenced a NULL crtc and the kernel panicked in interrupt context.
+Clear ctx->drm_dev when bind fails and check ctx->crtc in the handler.
+
+---
+diff --git a/drivers/gpu/drm/exynos/exynos7_drm_decon.c b/drivers/gpu/drm/exynos/exynos7_drm_decon.c
+index bb74b17f9..d0777102d 100644
+--- a/drivers/gpu/drm/exynos/exynos7_drm_decon.c
++++ b/drivers/gpu/drm/exynos/exynos7_drm_decon.c
+@@ -176,11 +176,17 @@ static void decon_clear_channels(struct decon_context *ctx)
+ static int decon_ctx_initialize(struct decon_context *ctx,
+ 			struct drm_device *drm_dev)
+ {
++	int ret;
++
+ 	ctx->drm_dev = drm_dev;
+ 
+ 	decon_clear_channels(ctx);
+ 
+-	return exynos_drm_register_dma(drm_dev, ctx->dev, &ctx->dma_priv);
++	ret = exynos_drm_register_dma(drm_dev, ctx->dev, &ctx->dma_priv);
++	if (ret)
++		ctx->drm_dev = NULL;
++
++	return ret;
+ }
+ 
+ static void decon_ctx_remove(struct decon_context *ctx)
+@@ -598,8 +604,12 @@ static irqreturn_t decon_irq_handler(int irq, void *dev_id)
+ 	if (val & clear_bit)
+ 		writel(clear_bit, ctx->regs + VIDINTCON1);
+ 
+-	/* check the crtc is detached already from encoder */
+-	if (!ctx->drm_dev)
++	/*
++	 * check the crtc is detached already from encoder, or not created
++	 * yet: a bootloader that leaves DECON running keeps raising frame
++	 * interrupts from probe on, before (or without) a successful bind.
++	 */
++	if (!ctx->drm_dev || !ctx->crtc)
+ 		goto out;
+ 
+ 	/* check if crtc and vblank have been initialized properly */

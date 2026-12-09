@@ -1,13 +1,13 @@
 # Cheip OS: Linux 7.1 from the exynos7870-mainline tree (branch exynos7870/7.1,
 # which carries the upstream DECON/DSI/MIPI PHY display stack), plus
-# exynos7870-gtaxllte.dts and two patches: stmfts for the FTS version 5 touch
-# controller and the tablet's BOE HX8279D panel.
+# exynos7870-gtaxllte.dts and three patches: stmfts for the FTS version 5 touch
+# controller, the tablet's BOE HX8279D panel, and a DECON interrupt fix.
 # Kernel config: the 6.15 one of this port (pmaports + exynos7870.config),
-# moved to 7.1 with olddefconfig, display drivers and panfrost built in.
+# moved to 7.1 with olddefconfig, display drivers and panfrost as modules.
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=5
+pkgrel=6
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -42,6 +42,7 @@ source="
 	exynos7870-gtaxllte.dts
 	0001-Input-stmfts-support-FTS-version-5-controllers.patch
 	0002-drm-panel-add-Galaxy-Tab-A-10.1-2016-BOE-HX8279D-panel.patch
+	0003-drm-exynos-decon7-ignore-frame-interrupts-before-bind.patch
 "
 builddir="$srcdir/linux-$_commit"
 
@@ -86,7 +87,8 @@ package() {
 sha512sums="
 932e59e526be42b857311a22b0deba2f44d5447d113b4ad95fbc8eb57adae90c987b43e3c96fec1fef345b2fe01992af9f936e10766d5345ef03f6d47e02cda7  linux-58c1ed383cff40887fd777c4bd62332c893f49ca.tar.gz
 121e1a53059dff9971ef6d8e420a6b9cdf6f310d55f227c01c480023808adb80d1d1b8ef83fbefdb40a1164b19c20c93ed17e66dde087861db6e74f22ebf7d36  config-postmarketos-exynos7870.aarch64
-711c6210ba317f7469e7c030276710666abd11872b5edb93ae68d672720e135559e6abaf090b2d64659d6d9b4dec206613992eb75543d22cd92dc4cc6af93371  exynos7870-gtaxllte.dts
+ff234ae94d4e6cf749c9dc7870fedf8b372bbb8f3f2cb8788309f25fa1d4c1a186a44f1a03f42a7b9a9d3712d12cdd82df03554c3564e843bfb53895602cd887  exynos7870-gtaxllte.dts
 0fae1f36494b5a6ec43fc8dafed2456e90429e5a8bb51d80ee391c822e4722f3af7c2160e12d4f3ca0a67c8a1ec85db3aeb0f5c04b5515a93a22e70e9d5d4ee5  0001-Input-stmfts-support-FTS-version-5-controllers.patch
 a0ba32051ab11d4b55be1b92950a19cb8f5ab81e5f894c5d3805a0b1106825b645a070fa8b41d2be013438455930baa8631471b6d2acfd7c0867935ee2afcc16  0002-drm-panel-add-Galaxy-Tab-A-10.1-2016-BOE-HX8279D-panel.patch
+32335731a1c590d0a786103a009e2a8a8293712c27f04552c7770171fa37fb9fd81e125e86fb394df81162ca67a2fa7bf28b6fee5a68cfee32756f30609d17aa  0003-drm-exynos-decon7-ignore-frame-interrupts-before-bind.patch
 "
