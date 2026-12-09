@@ -235,6 +235,15 @@
 				regulator-always-on;
 			};
 
+			/* VDD_SENSOR_2P8: accelerometer and light sensor (vendor board DT, LDO33) */
+			vdd_ldo33: ldo33 {
+				regulator-name = "vdd_sensor_2p8";
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <2800000>;
+				regulator-ramp-delay = <12000>;
+				regulator-always-on;
+			};
+
 			/* LCD_1P8: panel logic supply (vendor board DT, LDO35) */
 			vdd_ldo35: ldo35 {
 				regulator-name = "vdd_lcd_1p8";
@@ -260,8 +269,51 @@
 };
 
 /* Mali-T830 MP1 (panfrost) */
+/*
+ * Stock Mali DVFS table (gpu_exynos7870.c), 160 to 1001 MHz (GPU_MAX_CLOCK),
+ * on BUCK2 (the stock driver's g3d regulator), at the table voltages.
+ */
 &gpu {
+	mali-supply = <&vdd_buck2>;
+	operating-points-v2 = <&gpu_opp_table>;
 	status = "okay";
+
+	gpu_opp_table: opp-table {
+		compatible = "operating-points-v2";
+
+		opp-160000000 {
+			opp-hz = /bits/ 64 <160000000>;
+			opp-microvolt = <800000>;
+		};
+		opp-343000000 {
+			opp-hz = /bits/ 64 <343000000>;
+			opp-microvolt = <810000>;
+		};
+		opp-450000000 {
+			opp-hz = /bits/ 64 <450000000>;
+			opp-microvolt = <820000>;
+		};
+		opp-545000000 {
+			opp-hz = /bits/ 64 <545000000>;
+			opp-microvolt = <830000>;
+		};
+		opp-676000000 {
+			opp-hz = /bits/ 64 <676000000>;
+			opp-microvolt = <840000>;
+		};
+		opp-728000000 {
+			opp-hz = /bits/ 64 <728000000>;
+			opp-microvolt = <850000>;
+		};
+		opp-845000000 {
+			opp-hz = /bits/ 64 <845000000>;
+			opp-microvolt = <860000>;
+		};
+		opp-1001000000 {
+			opp-hz = /bits/ 64 <1001000000>;
+			opp-microvolt = <880000>;
+		};
+	};
 };
 
 &dsi {
@@ -283,6 +335,52 @@
 		/* vendor decon_board: gpio_buck_en, gpio_lcd_rst */
 		enable-gpios = <&gpd3 4 GPIO_ACTIVE_HIGH>;
 		reset-gpios = <&gpd4 1 GPIO_ACTIVE_LOW>;
+	};
+};
+
+/*
+ * Battery: SM5703 fuel gauge at 0x71 on vendor i2c@13830000, SM5703 charger,
+ * flash LED and regulators (MFD) at 0x49 on vendor i2c@13870000. The buses
+ * only, no devices yet: the chip is read from user space (i2c-dev) before a
+ * driver is written for it.
+ */
+&i2c0 {
+	samsung,i2c-sda-delay = <100>;
+	samsung,i2c-max-bus-freq = <400000>;
+
+	status = "okay";
+};
+
+&i2c4 {
+	samsung,i2c-sda-delay = <100>;
+	samsung,i2c-max-bus-freq = <400000>;
+
+	status = "okay";
+};
+
+/* I2C_SENSOR1 (vendor i2c@138D0000): K2HH accelerometer, CM3323 light sensor */
+&i2c7 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	samsung,i2c-sda-delay = <100>;
+	samsung,i2c-max-bus-freq = <400000>;
+
+	status = "okay";
+
+	/* K2HH is ST's LIS2HH12; vendor: negate_z, no axis swap. Polled, no IRQ */
+	accelerometer@1d {
+		compatible = "st,lis2hh12";
+		reg = <0x1d>;
+		vdd-supply = <&vdd_ldo33>;
+
+		mount-matrix = "1", "0",  "0",
+			       "0", "1",  "0",
+			       "0", "0", "-1";
+	};
+
+	light-sensor@10 {
+		compatible = "capella,cm3323";
+		reg = <0x10>;
 	};
 };
 

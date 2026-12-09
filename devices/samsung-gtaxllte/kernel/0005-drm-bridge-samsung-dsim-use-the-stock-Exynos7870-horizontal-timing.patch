@@ -1,0 +1,45 @@
+From 4dd547d62264e0da3c742befe7a825cfef73c62d Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Wed, 9 Dec 2026 06:49:41 +0200
+Subject: [PATCH] drm/bridge: samsung-dsim: use the stock Exynos7870 horizontal
+ timing
+
+The Exynos7870 DSIM in the Galaxy Tab A 10.1 (2016) shows a thin
+flickering column at the left edge when the horizontal porches are
+converted to byte clocks with the packet overhead removed. The stock
+Samsung driver writes HFP/HBP/HSA in pixel clocks and sets the
+HSYNC_PRESERVE bit (CONFIG bit 25); doing the same removes the flicker.
+---
+ drivers/gpu/drm/bridge/samsung-dsim.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/bridge/samsung-dsim.c b/drivers/gpu/drm/bridge/samsung-dsim.c
+index 1a59e4c8f..3c069e0ec 100644
+--- a/drivers/gpu/drm/bridge/samsung-dsim.c
++++ b/drivers/gpu/drm/bridge/samsung-dsim.c
+@@ -1105,7 +1105,7 @@ static int samsung_dsim_init_link(struct samsung_dsim *dsi)
+ 		 * enabled explicitly.
+ 		 */
+ 		if (dsi->plat_data->hw_type == DSIM_TYPE_EXYNOS7870)
+-			reg |= DSIM_MFLUSH_VS;
++			reg |= DSIM_MFLUSH_VS | BIT(25); /* HSYNC preserve, as stock */
+ 	}
+ 
+ 	if (dsi->mode_flags & MIPI_DSI_MODE_NO_EOT_PACKET)
+@@ -1197,6 +1197,13 @@ static void samsung_dsim_set_display_mode(struct samsung_dsim *dsi)
+ 		hbp = max(hbp - 6, 0);
+ 		hsa = max(hsa - 6, 0);
+ 
++		/* The Exynos7870 DSIM takes the porches in pixel clocks (stock driver) */
++		if (dsi->plat_data->hw_type == DSIM_TYPE_EXYNOS7870) {
++			hfp = m->hsync_start - m->hdisplay;
++			hbp = m->htotal - m->hsync_end;
++			hsa = m->hsync_end - m->hsync_start;
++		}
++
+ 		dev_dbg(dsi->dev, "calculated hfp: %u, hbp: %u, hsa: %u",
+ 			hfp, hbp, hsa);
+ 
+-- 
+2.53.0
+
