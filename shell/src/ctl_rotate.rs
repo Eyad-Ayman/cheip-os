@@ -31,7 +31,13 @@ fn read(dir: &std::path::Path, axis: &str) -> Option<f32> {
 /// "a, b, c; d, e, f; g, h, i" from in_mount_matrix (identity when missing)
 fn mount_matrix(dir: &std::path::Path) -> [[f32; 3]; 3] {
     let id = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
-    let Ok(t) = std::fs::read_to_string(dir.join("in_mount_matrix")) else { return id };
+    // KX022 (Lumia) names it in_mount_matrix, st_accel (LIS2HH12 on the
+    // Galaxy Tab A 10.1) in_accel_mount_matrix
+    let Ok(t) = std::fs::read_to_string(dir.join("in_mount_matrix"))
+        .or_else(|_| std::fs::read_to_string(dir.join("in_accel_mount_matrix")))
+    else {
+        return id;
+    };
     let v: Vec<f32> = t.split(|c| c == ',' || c == ';').filter_map(|x| x.trim().parse().ok()).collect();
     if v.len() != 9 {
         return id;

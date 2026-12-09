@@ -1,9 +1,9 @@
 #!/bin/sh
 # Cross-compile the Cheip OS shell for the Galaxy Tab A 10.1 LTE (aarch64
 # musl, Cortex-A53) on an x86 Linux PC or CI runner, the way
-# scripts/cross-shell.sh does it for the Lumia (armv7). No Skia: the tablet
-# has no GPU driver yet, the shell draws with Slint's software renderer on
-# simpledrm (cheip-session picks linuxkms-software without /dev/dri/renderD128).
+# scripts/cross-shell.sh does it for the Lumia (armv7). With the Skia renderer
+# (Ganesh GLES on panfrost, built from source by skia-bindings) unless
+# CHEIP_SHELL_FEATURES says otherwise (device: FemtoVG and software only).
 #
 # Usage: build-shell.sh OUT        (OUT: path of the cheip-shell binary)
 # Needs: rustup target aarch64-unknown-linux-musl, sudo for the sysroot.
@@ -52,9 +52,11 @@ export RUSTFLAGS="-C target-feature=-crt-static -C target-cpu=cortex-a53"
 export PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_SYSROOT_DIR=$S
 export PKG_CONFIG_LIBDIR=$S/usr/lib/pkgconfig:$S/usr/share/pkgconfig
 export BINDGEN_EXTRA_CLANG_ARGS="--target=$T --sysroot=$S"
+# skia-bindings: the wrappers already carry target and sysroot
+export SDKTARGETSYSROOT=$S
 
 cd "$REPO_ROOT/shell"
-cargo build --release --target aarch64-unknown-linux-musl --no-default-features --features device --bin cheip-shell
+cargo build --release --target aarch64-unknown-linux-musl --no-default-features --features "${CHEIP_SHELL_FEATURES:-device-skia}" --bin cheip-shell
 cp target/aarch64-unknown-linux-musl/release/cheip-shell "$OUT"
 llvm-strip "$OUT"
 file "$OUT"

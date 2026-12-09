@@ -271,7 +271,8 @@
 /* Mali-T830 MP1 (panfrost) */
 /*
  * Stock Mali DVFS table (gpu_exynos7870.c), 160 to 1001 MHz (GPU_MAX_CLOCK),
- * on BUCK2 (the stock driver's g3d regulator), at the table voltages.
+ * on BUCK2 (the stock driver's g3d regulator), at the table voltages
+ * rounded up to the BUCK2 6.25 mV step (the OPP core drops the others).
  */
 &gpu {
 	mali-supply = <&vdd_buck2>;
@@ -287,19 +288,19 @@
 		};
 		opp-343000000 {
 			opp-hz = /bits/ 64 <343000000>;
-			opp-microvolt = <810000>;
+			opp-microvolt = <812500>;
 		};
 		opp-450000000 {
 			opp-hz = /bits/ 64 <450000000>;
-			opp-microvolt = <820000>;
+			opp-microvolt = <825000>;
 		};
 		opp-545000000 {
 			opp-hz = /bits/ 64 <545000000>;
-			opp-microvolt = <830000>;
+			opp-microvolt = <831250>;
 		};
 		opp-676000000 {
 			opp-hz = /bits/ 64 <676000000>;
-			opp-microvolt = <840000>;
+			opp-microvolt = <843750>;
 		};
 		opp-728000000 {
 			opp-hz = /bits/ 64 <728000000>;
@@ -307,11 +308,11 @@
 		};
 		opp-845000000 {
 			opp-hz = /bits/ 64 <845000000>;
-			opp-microvolt = <860000>;
+			opp-microvolt = <862500>;
 		};
 		opp-1001000000 {
 			opp-hz = /bits/ 64 <1001000000>;
-			opp-microvolt = <880000>;
+			opp-microvolt = <881250>;
 		};
 	};
 };
@@ -367,15 +368,19 @@
 
 	status = "okay";
 
-	/* K2HH is ST's LIS2HH12; vendor: negate_z, no axis swap. Polled, no IRQ */
+	/*
+	 * K2HH is ST's LIS2HH12; vendor: negate_z, no axis swap. Polled, no IRQ.
+	 * X and Y negated too: with them as read, Cheip OS turned landscape the
+	 * wrong way round on the tablet (2026-12-09).
+	 */
 	accelerometer@1d {
 		compatible = "st,lis2hh12";
 		reg = <0x1d>;
 		vdd-supply = <&vdd_ldo33>;
 
-		mount-matrix = "1", "0",  "0",
-			       "0", "1",  "0",
-			       "0", "0", "-1";
+		mount-matrix = "-1",  "0",  "0",
+			        "0", "-1",  "0",
+			        "0",  "0", "-1";
 	};
 
 	light-sensor@10 {
