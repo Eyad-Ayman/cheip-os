@@ -1,0 +1,388 @@
+From 966ded2de3d5c8004a0de427626c3102c20e05c7 Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Wed, 9 Dec 2026 10:45:43 +0200
+Subject: [PATCH] cpufreq: add an Exynos7870 driver
+
+Both CPU clusters run from a PLL141xx in their own CMU and share the
+vdd_buck1 rail. Switch each cluster to the 26 MHz oscillator while its PLL
+relocks, raise the rail before speeding up and lower it after slowing down.
+The voltages are the highest found in every ASV table and group of the
+bootloader's ECT on a Galaxy Tab A 10.1 (2016), so any chip runs them.
+
+The SoC thermal unit is not supported yet: the battery temperature caps the
+clusters at 1144 MHz above 45 C and 902 MHz above 50 C.
+---
+ drivers/cpufreq/Kconfig.arm          |   9 +
+ drivers/cpufreq/Makefile             |   1 +
+ drivers/cpufreq/exynos7870-cpufreq.c | 327 +++++++++++++++++++++++++++
+ 3 files changed, 337 insertions(+)
+ create mode 100755 drivers/cpufreq/exynos7870-cpufreq.c
+
+diff --git a/drivers/cpufreq/Kconfig.arm b/drivers/cpufreq/Kconfig.arm
+index 47c9b031f..499c7e46b 100644
+--- a/drivers/cpufreq/Kconfig.arm
++++ b/drivers/cpufreq/Kconfig.arm
+@@ -83,6 +83,15 @@ config ARM_BRCMSTB_AVS_CPUFREQ
+ 
+ 	  Say Y, if you have a Broadcom SoC with AVS support for DFS or DVFS.
+ 
++config ARM_EXYNOS7870_CPUFREQ
++	tristate "Samsung Exynos7870 CPU frequency scaling"
++	depends on ARCH_EXYNOS || COMPILE_TEST
++	depends on REGULATOR && POWER_SUPPLY
++	help
++	  Scales the two Exynos7870 CPU clusters between 343 MHz and
++	  1586 MHz, with the shared CPU rail set to the highest voltage
++	  the bootloader's tables give for each step.
++
+ config ARM_HIGHBANK_CPUFREQ
+ 	tristate "Calxeda Highbank-based"
+ 	depends on ARCH_HIGHBANK || COMPILE_TEST
+diff --git a/drivers/cpufreq/Makefile b/drivers/cpufreq/Makefile
+index 385c9fcc6..dcb306cd4 100644
+--- a/drivers/cpufreq/Makefile
++++ b/drivers/cpufreq/Makefile
+@@ -62,6 +62,7 @@ obj-$(CONFIG_ARM_ARMADA_8K_CPUFREQ)	+= armada-8k-cpufreq.o
+ obj-$(CONFIG_ARM_BRCMSTB_AVS_CPUFREQ)	+= brcmstb-avs-cpufreq.o
+ obj-$(CONFIG_ACPI_CPPC_CPUFREQ)		+= cppc_cpufreq.o
+ obj-$(CONFIG_ARCH_DAVINCI)		+= davinci-cpufreq.o
++obj-$(CONFIG_ARM_EXYNOS7870_CPUFREQ)	+= exynos7870-cpufreq.o
+ obj-$(CONFIG_ARM_HIGHBANK_CPUFREQ)	+= highbank-cpufreq.o
+ obj-$(CONFIG_ARM_IMX6Q_CPUFREQ)		+= imx6q-cpufreq.o
+ obj-$(CONFIG_ARM_IMX_CPUFREQ_DT)	+= imx-cpufreq-dt.o
+diff --git a/drivers/cpufreq/exynos7870-cpufreq.c b/drivers/cpufreq/exynos7870-cpufreq.c
+new file mode 100755
+index 000000000..b264b3fef
+--- /dev/null
++++ b/drivers/cpufreq/exynos7870-cpufreq.c
+@@ -0,0 +1,327 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Exynos7870 CPU frequency scaling
++ *
++ * Each cluster (cpu0-3, cpu4-7) is clocked by its own PLL141xx in its CMU;
++ * both clusters share the vdd_buck1 rail. The voltages below are the highest
++ * found in every ASV table and group of the bootloader's ECT, so they are
++ * safe on any chip at the cost of some extra power.
++ *
++ * The SoC thermal unit is not supported yet, so the battery temperature is
++ * used as a coarse guard that caps the clusters when the tablet gets warm.
++ */
++#include <linux/cpufreq.h>
++#include <linux/delay.h>
++#include <linux/io.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/pm_qos.h>
++#include <linux/power_supply.h>
++#include <linux/regulator/consumer.h>
++#include <linux/topology.h>
++#include <linux/workqueue.h>
++
++#define PLL_LOCK	0x000
++#define PLL_CON0	0x100
++#define MUX_PLL		0x200
++#define MUX_STAT	0x600
++#define PLL_LOCKED	BIT(29)
++#define MUX_SEL_PLL	BIT(12)
++#define PMS_MASK	(GENMASK(25, 16) | GENMASK(13, 8) | GENMASK(2, 0))
++
++#define VDD_MAX		1300000
++#define HOT_CAP_KHZ	1144000
++#define HOTTER_CAP_KHZ	902200
++#define HOT_DECI_C	450
++#define HOTTER_DECI_C	500
++#define COOL_DECI_C	420
++
++struct e7_opp {
++	u32 khz, uv;
++	u16 m;
++	u8 p, s;
++};
++
++static const struct e7_opp opps[] = {
++	{  342875,  687500, 211, 4, 2 },
++	{  448500,  712500, 207, 3, 2 },
++	{  546000,  743750, 126, 3, 1 },
++	{  676000,  775000, 156, 3, 1 },
++	{  756600,  806250, 291, 5, 1 },
++	{  838500,  837500, 258, 4, 1 },
++	{  902200,  875000, 347, 5, 1 },
++	{ 1014000,  900000, 117, 3, 0 },
++	{ 1144000,  950000, 132, 3, 0 },
++	{ 1248000, 1000000, 144, 3, 0 },
++	{ 1352000, 1050000, 156, 3, 0 },
++	{ 1482000, 1112500, 171, 3, 0 },
++	{ 1586000, 1175000, 183, 3, 0 },
++};
++
++struct e7_cluster {
++	void __iomem *cmu;
++	int idx;
++	struct cpufreq_frequency_table tbl[ARRAY_SIZE(opps) + 1];
++	struct freq_qos_request hot;
++	bool has_qos;
++};
++
++static struct e7_cluster cl[2];
++static struct regulator *vdd;
++static DEFINE_MUTEX(e7_lock);
++static struct delayed_work hot_work;
++static u32 hot_cap;
++
++static int e7_wait_mux(void __iomem *cmu, u32 want)
++{
++	int i;
++
++	for (i = 0; i < 10000; i++) {
++		if (((readl(cmu + MUX_STAT) >> 12) & 3) == want)
++			return 0;
++		udelay(1);
++	}
++	return -ETIMEDOUT;
++}
++
++/* Run the cluster from the 26 MHz oscillator while its PLL relocks. */
++static int e7_set_pll(void __iomem *cmu, const struct e7_opp *o)
++{
++	u32 con0;
++	int i, ret;
++
++	writel(readl(cmu + MUX_PLL) & ~MUX_SEL_PLL, cmu + MUX_PLL);
++	ret = e7_wait_mux(cmu, 1);
++	if (ret)
++		return ret;
++
++	con0 = readl(cmu + PLL_CON0) & ~(PMS_MASK | BIT(26));
++	con0 |= (o->m << 16) | (o->p << 8) | o->s | BIT(5);
++	writel(o->p * 150, cmu + PLL_LOCK);
++	writel(con0, cmu + PLL_CON0);
++	for (i = 0; i < 10000 && !(readl(cmu + PLL_CON0) & PLL_LOCKED); i++)
++		udelay(1);
++	if (!(readl(cmu + PLL_CON0) & PLL_LOCKED))
++		return -ETIMEDOUT;	/* stays on the oscillator */
++
++	writel(readl(cmu + MUX_PLL) | MUX_SEL_PLL, cmu + MUX_PLL);
++	return e7_wait_mux(cmu, 2);
++}
++
++static int e7_find(void __iomem *cmu)
++{
++	u32 con0 = readl(cmu + PLL_CON0);
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(opps); i++)
++		if ((con0 & PMS_MASK) == ((opps[i].m << 16) | (opps[i].p << 8) | opps[i].s))
++			return i;
++	return -1;
++}
++
++static int e7_need_uv(int c, int idx)
++{
++	return max(opps[idx].uv, opps[cl[!c].idx].uv);
++}
++
++static int e7_switch(int c, int idx)
++{
++	int old = e7_need_uv(c, cl[c].idx), new = e7_need_uv(c, idx);
++	int ret;
++
++	if (new > old) {
++		ret = regulator_set_voltage(vdd, new, VDD_MAX);
++		if (ret)
++			return ret;
++	}
++	ret = e7_set_pll(cl[c].cmu, &opps[idx]);
++	if (ret)
++		return ret;
++	cl[c].idx = idx;
++	if (new < old)
++		regulator_set_voltage(vdd, new, VDD_MAX);
++	return 0;
++}
++
++static int e7_cluster_of(unsigned int cpu)
++{
++	return topology_cluster_id(cpu) ? 1 : 0;
++}
++
++static int e7_target_index(struct cpufreq_policy *policy, unsigned int index)
++{
++	int ret;
++
++	mutex_lock(&e7_lock);
++	ret = e7_switch(e7_cluster_of(policy->cpu), index);
++	mutex_unlock(&e7_lock);
++	return ret;
++}
++
++static unsigned int e7_get(unsigned int cpu)
++{
++	struct e7_cluster *c = &cl[e7_cluster_of(cpu)];
++	u32 con0 = readl(c->cmu + PLL_CON0);
++	u64 khz = 26000ULL * ((con0 >> 16) & 0x3ff);
++
++	do_div(khz, (con0 >> 8) & 0x3f);
++	return (u32)khz >> (con0 & 7);
++}
++
++static int e7_init(struct cpufreq_policy *policy)
++{
++	struct e7_cluster *c = &cl[e7_cluster_of(policy->cpu)];
++	int ret;
++
++	cpumask_copy(policy->cpus, topology_cluster_cpumask(policy->cpu));
++	policy->freq_table = c->tbl;
++	policy->cpuinfo.transition_latency = 200 * NSEC_PER_USEC;
++	policy->suspend_freq = opps[6].khz;
++
++	ret = freq_qos_add_request(&policy->constraints, &c->hot, FREQ_QOS_MAX,
++				   hot_cap ?: FREQ_QOS_MAX_DEFAULT_VALUE);
++	c->has_qos = ret >= 0;
++	return 0;
++}
++
++static void e7_exit(struct cpufreq_policy *policy)
++{
++	struct e7_cluster *c = &cl[e7_cluster_of(policy->cpu)];
++
++	if (c->has_qos)
++		freq_qos_remove_request(&c->hot);
++	c->has_qos = false;
++}
++
++/* The firmware may have touched the PLL while the cluster was off. */
++static int e7_resume(struct cpufreq_policy *policy)
++{
++	int i = e7_cluster_of(policy->cpu), ret = 0;
++
++	mutex_lock(&e7_lock);
++	if (e7_find(cl[i].cmu) != cl[i].idx)
++		ret = e7_set_pll(cl[i].cmu, &opps[cl[i].idx]);
++	mutex_unlock(&e7_lock);
++	return ret;
++}
++
++static struct cpufreq_driver e7_driver = {
++	.name		= "exynos7870",
++	.flags		= CPUFREQ_NEED_INITIAL_FREQ_CHECK,
++	.verify		= cpufreq_generic_frequency_table_verify,
++	.target_index	= e7_target_index,
++	.get		= e7_get,
++	.init		= e7_init,
++	.exit		= e7_exit,
++	.suspend	= cpufreq_generic_suspend,
++	.resume		= e7_resume,
++};
++
++static void e7_hot_work(struct work_struct *work)
++{
++	struct power_supply *psy = power_supply_get_by_name("sm5703-battery");
++	union power_supply_propval t;
++	u32 cap = hot_cap;
++	int i;
++
++	if (psy && !power_supply_get_property(psy, POWER_SUPPLY_PROP_TEMP, &t)) {
++		if (t.intval >= HOTTER_DECI_C)
++			cap = HOTTER_CAP_KHZ;
++		else if (t.intval >= HOT_DECI_C)
++			cap = HOT_CAP_KHZ;
++		else if (t.intval < COOL_DECI_C)
++			cap = 0;
++	}
++	if (psy)
++		power_supply_put(psy);
++
++	if (cap != hot_cap) {
++		pr_info("exynos7870-cpufreq: battery %d.%d C, cap %u kHz\n",
++			t.intval / 10, t.intval % 10, cap);
++		hot_cap = cap;
++		for (i = 0; i < 2; i++)
++			if (cl[i].has_qos)
++				freq_qos_update_request(&cl[i].hot,
++					cap ?: FREQ_QOS_MAX_DEFAULT_VALUE);
++	}
++	schedule_delayed_work(&hot_work, 2 * HZ);
++}
++
++static int __init e7_cpufreq_init(void)
++{
++	int i, j, ret;
++
++	if (!of_machine_is_compatible("samsung,exynos7870"))
++		return -ENODEV;
++
++	cl[0].cmu = ioremap(0x10900000, SZ_4K);
++	cl[1].cmu = ioremap(0x10800000, SZ_4K);
++	if (!cl[0].cmu || !cl[1].cmu) {
++		ret = -ENOMEM;
++		goto err_map;
++	}
++
++	for (i = 0; i < 2; i++) {
++		cl[i].idx = e7_find(cl[i].cmu);
++		if (cl[i].idx < 0) {
++			pr_err("exynos7870-cpufreq: cluster %d PLL %08x is not in the table\n",
++			       i, readl(cl[i].cmu + PLL_CON0));
++			ret = -ENODEV;
++			goto err_map;
++		}
++		for (j = 0; j < ARRAY_SIZE(opps); j++) {
++			cl[i].tbl[j].driver_data = j;
++			cl[i].tbl[j].frequency = opps[j].khz;
++		}
++		cl[i].tbl[j].frequency = CPUFREQ_TABLE_END;
++	}
++
++	vdd = regulator_get(NULL, "vdd_buck1");
++	if (IS_ERR(vdd)) {
++		ret = PTR_ERR(vdd);
++		goto err_map;
++	}
++	/* The bootloader sets the chip's own (lower) voltage; use the table's. */
++	ret = regulator_set_voltage(vdd, e7_need_uv(0, cl[0].idx), VDD_MAX);
++	if (ret)
++		goto err_reg;
++
++	ret = cpufreq_register_driver(&e7_driver);
++	if (ret)
++		goto err_reg;
++
++	INIT_DELAYED_WORK(&hot_work, e7_hot_work);
++	schedule_delayed_work(&hot_work, HZ);
++	pr_info("exynos7870-cpufreq: %u-%u kHz, buck1 %d uV\n", opps[0].khz,
++		opps[ARRAY_SIZE(opps) - 1].khz, regulator_get_voltage(vdd));
++	return 0;
++
++err_reg:
++	regulator_put(vdd);
++err_map:
++	if (cl[0].cmu)
++		iounmap(cl[0].cmu);
++	if (cl[1].cmu)
++		iounmap(cl[1].cmu);
++	return ret;
++}
++
++static void __exit e7_cpufreq_exit(void)
++{
++	int i;
++
++	cancel_delayed_work_sync(&hot_work);
++	cpufreq_unregister_driver(&e7_driver);
++	mutex_lock(&e7_lock);
++	for (i = 0; i < 2; i++)
++		e7_switch(i, 6);	/* back to the boot speed */
++	mutex_unlock(&e7_lock);
++	regulator_put(vdd);
++	iounmap(cl[0].cmu);
++	iounmap(cl[1].cmu);
++}
++
++module_init(e7_cpufreq_init);
++module_exit(e7_cpufreq_exit);
++MODULE_DESCRIPTION("Exynos7870 CPU frequency scaling");
++MODULE_LICENSE("GPL");
+-- 
+2.53.0
+
