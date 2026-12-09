@@ -235,6 +235,28 @@
 				regulator-always-on;
 			};
 
+			/* rear camera: VCM (LDO29), core (LDO30), I/O (LDO34), vendor board DT */
+			vdd_cam_af: ldo29 {
+				regulator-name = "vdd_cam_af_2p8";
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <2800000>;
+				regulator-ramp-delay = <12000>;
+			};
+
+			vdd_cam_core: ldo30 {
+				regulator-name = "vdd_cam_core_1p2";
+				regulator-min-microvolt = <1200000>;
+				regulator-max-microvolt = <1200000>;
+				regulator-ramp-delay = <12000>;
+			};
+
+			vddio_cam: ldo34 {
+				regulator-name = "vddio_cam_1p8";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				regulator-ramp-delay = <12000>;
+			};
+
 			/* VDD_SENSOR_2P8: accelerometer and light sensor (vendor board DT, LDO33) */
 			vdd_ldo33: ldo33 {
 				regulator-name = "vdd_sensor_2p8";
@@ -381,6 +403,16 @@
  * ath10k_sdio and hci_uart (qca) with linux-firmware's public files.
  */
 / {
+	/* rear camera analog 2.8 V, 8MCAM_LDO_EN */
+	vdd_cam_a2p8: regulator-cam-a2p8 {
+		compatible = "regulator-fixed";
+		regulator-name = "vdd_cam_a2p8";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		gpio = <&gpd4 4 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+	};
+
 	vdd_wlan_dcdc: regulator-wlan-dcdc {
 		compatible = "regulator-fixed";
 		regulator-name = "cnss_dcdc_en";
@@ -551,4 +583,40 @@
 	vdd33-supply = <&vdd_ldo8>;
 
 	status = "okay";
+};
+
+&pinctrl_top {
+	cam_mclk0: cam-mclk0-pins {
+		samsung,pins = "gpe0-0";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
+	};
+};
+
+/*
+ * Rear camera: Samsung S5K4H5YC, 8 MP RAW10 over 4 MIPI lanes to CSIS0.
+ * No driver in the kernel yet: the node only describes the wiring, for a
+ * driver under test.
+ */
+&hsi2c1 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	camera@37 {
+		compatible = "samsung,s5k4h5yc";
+		reg = <0x37>;
+		clocks = <&cmu_mif CLK_GOUT_MIF_CMU_ISP_SENSOR0>,
+			 <&cmu_mif CLK_DOUT_MIF_CMU_ISP_SENSOR0>;
+		clock-names = "mclk", "mclk_div";
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_mclk0>;
+		reset-gpios = <&gpf3 3 GPIO_ACTIVE_LOW>;
+		vdda-supply = <&vdd_cam_a2p8>;
+		vddd-supply = <&vdd_cam_core>;
+		vddio-supply = <&vddio_cam>;
+		vddaf-supply = <&vdd_cam_af>;
+	};
 };
