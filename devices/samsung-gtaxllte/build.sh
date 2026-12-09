@@ -39,12 +39,17 @@ APORTS="$(pmbootstrap config aports)"
 # pmbootstrap wants the folder named like the package: our kernel replaces
 # pmaports' linux-postmarketos-exynos7870 folder
 KDIR="$APORTS/device/testing/linux-postmarketos-exynos7870"
-rm -rf "$APORTS/device/testing/device-samsung-gtaxllte" "$KDIR"
+rm -rf "$APORTS/device/testing/device-samsung-gtaxllte" "$APORTS/device/testing/libcamera" "$KDIR"
 cp -r "$DEVICE_DIR/pmaports/device-samsung-gtaxllte" "$APORTS/device/testing/"
+# libcamera with the Exynos7870 camera patch, in place of pmaports' own
+# temp/libcamera (same version, pkgrel 100 beats its binary package)
+rm -rf "$APORTS/temp/libcamera"
+cp -r "$DEVICE_DIR/pmaports/libcamera" "$APORTS/device/testing/"
 mkdir -p "$KDIR"
 cp "$DEVICE_DIR/kernel/"* "$KDIR/"
 
 pmbootstrap config device samsung-gtaxllte
+pmbootstrap build --arch aarch64 libcamera
 if [ "$CHEIP_UI" = cheip ]; then
 	# The Cheip OS packages as the release builds them, with the aarch64 shell
 	# cross-compiled beforehand (the APKBUILD installs prebuilt/cheip-shell-$CARCH)
