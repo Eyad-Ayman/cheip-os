@@ -424,6 +424,8 @@ export global Cam {
     in property <bool> has-last: false;
     // the shutter: mode 0 photo, 1 video, 2 portrait
     callback shoot(int);
+    // a tap on the picture: focus again
+    callback focus();
 }
 
 export global Phone {

@@ -533,6 +533,7 @@ export component CameraApp inherits Rectangle {
         Rectangle { y: parent.height / 3; height: 1px; background: #2c2c2c; }
         Rectangle { y: parent.height * 2 / 3; height: 1px; background: #2c2c2c; }
         Rectangle { width: 64px; height: 64px; border-width: 1.5px; border-color: Theme.accent; border-radius: 10px; }
+        TouchArea { clicked => { Cam.focus(); } }
         if !Cam.available: Text {
             y: parent.height - (root.land ? 84px : 40px); width: parent.width;
             text: Cam.message; color: Theme.muted; font-family: Theme.body; font-size: 12px;

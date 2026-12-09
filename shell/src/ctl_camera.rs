@@ -127,6 +127,9 @@ pub fn wire(ui: &AppWindow, _st: &Shared) {
         }
         take_photo(&ui);
     });
+    // a tap on the picture focuses again
+    #[cfg(feature = "native")]
+    cam.on_focus(af::begin);
     // look twice a second whether the app is on screen: start or stop the
     // camera with it (the sensor is off while nobody looks)
     let timer = slint::Timer::default();
@@ -164,7 +167,10 @@ fn start(ui: &AppWindow) {
                 cam.set_frame(slint::Image::from_rgba8(px));
                 if !cam.get_available() {
                     cam.set_available(true);
+                    // first picture: focus once on what the camera sees
+                    af::begin();
                 }
+                af::on_frame(&data, w, h);
             });
         },
         |err| {
@@ -185,6 +191,7 @@ fn start(ui: &AppWindow) {
 
 #[cfg(feature = "native")]
 fn fail(ui: &AppWindow, msg: &str) {
+    af::cancel();
     CAM.with(|c| c.borrow_mut().take());
     FAILED.with(|f| *f.borrow_mut() = true);
     let cam = ui.global::<Cam>();
@@ -194,6 +201,7 @@ fn fail(ui: &AppWindow, msg: &str) {
 
 #[cfg(feature = "native")]
 fn stop(ui: &AppWindow) {
+    af::cancel();
     CAM.with(|c| c.borrow_mut().take());
     let cam = ui.global::<Cam>();
     cam.set_available(false);
@@ -255,3 +263,130 @@ fn take_photo(ui: &AppWindow) {
 
 #[cfg(not(feature = "native"))]
 fn take_photo(_ui: &AppWindow) {}
+
+/// Contrast autofocus for the rear camera's voice coil (dw9807): move the
+/// lens through its range, score how sharp the middle of each picture is,
+/// then go back over the best part in finer steps and stay on the sharpest
+#[cfg(feature = "native")]
+mod af {
+    use std::cell::RefCell;
+
+    /// V4L2_CID_FOCUS_ABSOLUTE and VIDIOC_S_CTRL
+    const CID_FOCUS_ABSOLUTE: u32 = 0x009a_090a;
+    const VIDIOC_S_CTRL: libc::c_ulong = 0xc008_561c;
+    /// the dw9807 lens range
+    const MAX_POS: i32 = 1023;
+    /// frames thrown away after a move, while the lens settles and the
+    /// frames already on their way still show the old position
+    const SETTLE: u32 = 3;
+
+    #[repr(C)]
+    struct V4l2Control {
+        id: u32,
+        value: i32,
+    }
+
+    struct Sweep {
+        fd: std::fs::File,
+        steps: Vec<i32>,
+        scores: Vec<u64>,
+        at: usize,
+        wait: u32,
+        fine: bool,
+    }
+
+    thread_local! {
+        static AF: RefCell<Option<Sweep>> = const { RefCell::new(None) };
+    }
+
+    /// The lens subdevice, found by its driver name
+    fn open_lens() -> Option<std::fs::File> {
+        let dir = std::fs::read_dir("/sys/class/video4linux").ok()?;
+        for e in dir.flatten() {
+            let name = e.file_name().to_string_lossy().to_string();
+            if !name.starts_with("v4l-subdev") {
+                continue;
+            }
+            let label = std::fs::read_to_string(e.path().join("name")).unwrap_or_default();
+            if label.starts_with("dw9807") {
+                return std::fs::OpenOptions::new().read(true).write(true).open(format!("/dev/{name}")).ok();
+            }
+        }
+        None
+    }
+
+    fn move_lens(fd: &std::fs::File, pos: i32) {
+        use std::os::fd::AsRawFd;
+        let mut c = V4l2Control { id: CID_FOCUS_ABSOLUTE, value: pos.clamp(0, MAX_POS) };
+        // the coil refuses a new position while it is still moving: try again
+        for _ in 0..5 {
+            // SAFETY: a valid fd and a v4l2_control the size the ioctl expects
+            if unsafe { libc::ioctl(fd.as_raw_fd(), VIDIOC_S_CTRL as _, &mut c) } == 0 {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    /// Start (or restart) a focus sweep over the whole range
+    pub fn begin() {
+        let Some(fd) = open_lens() else { return };
+        let steps: Vec<i32> = (0..=12).map(|i| i * MAX_POS / 12).collect();
+        move_lens(&fd, steps[0]);
+        AF.with(|a| *a.borrow_mut() = Some(Sweep { fd, steps, scores: Vec::new(), at: 0, wait: SETTLE + 2, fine: false }));
+    }
+
+    /// Sharpness of the middle third: summed green differences two pixels
+    /// apart, on every fourth row
+    fn score(data: &[u8], w: u32, h: u32) -> u64 {
+        let (w, h) = (w as usize, h as usize);
+        let mut s = 0u64;
+        for y in (h / 3..2 * h / 3).step_by(4) {
+            let row = &data[y * w * 4..(y + 1) * w * 4];
+            for x in (w / 3..2 * w / 3 - 2).step_by(2) {
+                let a = row[x * 4 + 1] as i32;
+                let b = row[(x + 2) * 4 + 1] as i32;
+                s += (a - b).unsigned_abs() as u64;
+            }
+        }
+        s
+    }
+
+    pub fn on_frame(data: &[u8], w: u32, h: u32) {
+        AF.with(|a| {
+            let mut a = a.borrow_mut();
+            let Some(sw) = a.as_mut() else { return };
+            if sw.wait > 0 {
+                sw.wait -= 1;
+                return;
+            }
+            sw.scores.push(score(data, w, h));
+            sw.at += 1;
+            if sw.at < sw.steps.len() {
+                move_lens(&sw.fd, sw.steps[sw.at]);
+                sw.wait = SETTLE;
+                return;
+            }
+            let best = sw.scores.iter().enumerate().max_by_key(|(_, s)| **s).map(|(i, _)| sw.steps[i]).unwrap_or(0);
+            if sw.fine {
+                move_lens(&sw.fd, best);
+                *a = None;
+                return;
+            }
+            // a finer pass around the best coarse step
+            let span = MAX_POS / 12;
+            sw.steps = (-4..=4).map(|i| (best + i * span / 4).clamp(0, MAX_POS)).collect();
+            sw.steps.dedup();
+            sw.scores.clear();
+            sw.at = 0;
+            sw.fine = true;
+            move_lens(&sw.fd, sw.steps[0]);
+            sw.wait = SETTLE + 1;
+        });
+    }
+
+    /// Camera off: no sweep left half way
+    pub fn cancel() {
+        AF.with(|a| a.borrow_mut().take());
+    }
+}
