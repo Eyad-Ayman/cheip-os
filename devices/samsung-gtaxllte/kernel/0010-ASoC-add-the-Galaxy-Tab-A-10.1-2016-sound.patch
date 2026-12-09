@@ -536,7 +536,7 @@ index 000000000..86e2fedae
 +		pll = CODEC_PLL_48K;
 +	}
 +
-+	ret = snd_soc_dai_set_sysclk(cpu, SAMSUNG_I2S_RCLKSRC_1, 0, 0);
++	ret = snd_soc_dai_set_sysclk(cpu, SAMSUNG_I2S_RCLKSRC_0, 0, 0);
 +	if (ret)
 +		return ret;
 +	ret = snd_soc_dai_set_sysclk(cpu, SAMSUNG_I2S_CDCLK, rfs,
