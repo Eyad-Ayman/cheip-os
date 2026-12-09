@@ -342,7 +342,7 @@
 /*
  * Battery: SM5703 fuel gauge at 0x71 on vendor i2c@13830000, SM5703 charger,
  * flash LED and regulators (MFD) at 0x49 on vendor i2c@13870000. The
- * fuel gauge is read only; the MFD bus has no device yet.
+ * fuel gauge is read only; of the MFD only the flash LED, as a torch.
  */
 &i2c0 {
 	#address-cells = <1>;
@@ -360,10 +360,18 @@
 };
 
 &i2c4 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	samsung,i2c-sda-delay = <100>;
 	samsung,i2c-max-bus-freq = <400000>;
 
 	status = "okay";
+
+	/* the MFD's flash LED only: 0008-leds-flash-add-a-Silicon-Mitus-SM5703-torch-driver.patch */
+	led-controller@49 {
+		compatible = "siliconmitus,sm5703-flash";
+		reg = <0x49>;
+	};
 };
 
 /*

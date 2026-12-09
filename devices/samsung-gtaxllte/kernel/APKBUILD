@@ -1,15 +1,15 @@
 # Cheip OS: Linux 7.1 from the exynos7870-mainline tree (branch exynos7870/7.1,
 # which carries the upstream DECON/DSI/MIPI PHY display stack), plus
-# exynos7870-gtaxllte.dts and seven patches: stmfts for the FTS version 5 touch
+# exynos7870-gtaxllte.dts and eight patches: stmfts for the FTS version 5 touch
 # controller, the tablet's BOE HX8279D panel, and DECON interrupt and
 # DSIM header FIFO and horizontal timing fixes, G3D clock rates for GPU DVFS,
-# a read-only SM5703 fuel gauge driver.
+# a read-only SM5703 fuel gauge driver and an SM5703 torch driver.
 # Kernel config: the 6.15 one of this port (pmaports + exynos7870.config),
 # moved to 7.1 with olddefconfig, display drivers and panfrost as modules.
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=11
+pkgrel=12
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -49,6 +49,7 @@ source="
 	0005-drm-bridge-samsung-dsim-use-the-stock-Exynos7870-horizontal-timing.patch
 	0006-clk-samsung-exynos7870-let-the-GPU-clock-change-rate.patch
 	0007-power-supply-add-a-read-only-SM5703-fuel-gauge-driver.patch
+	0008-leds-flash-add-a-Silicon-Mitus-SM5703-torch-driver.patch
 "
 builddir="$srcdir/linux-$_commit"
 
@@ -92,8 +93,8 @@ package() {
 
 sha512sums="
 932e59e526be42b857311a22b0deba2f44d5447d113b4ad95fbc8eb57adae90c987b43e3c96fec1fef345b2fe01992af9f936e10766d5345ef03f6d47e02cda7  linux-58c1ed383cff40887fd777c4bd62332c893f49ca.tar.gz
-882926d1428e04583541ef6bd89afb4860161d49dfb8c7d7da8eb0cc11513c01a7127fa2b50c5deec752e057a0b909008f432bec3c87f18b9c788d35b80a41b8  config-postmarketos-exynos7870.aarch64
-e7d11f514b34853e0e01e4e7e691fd5accdf7b40e743da3a2946e5e0ffe934b964353462a5908298b4391a5694527a5eb49b9ad6d7848b8e901fde1cfe51414f  exynos7870-gtaxllte.dts
+e0ec4625af77a690cb335033ac8e3817e53463ef7b6c633668599dd904a9477de3088e9dc624b48144c9f067b8df06d21ba25c3abf90665da227c40a9a2ccccb  config-postmarketos-exynos7870.aarch64
+1d1882928dc10f93369cde351f3c5bd133d42e9d025a12ba59dd1389d547bc54a74065a0d374feb3198c14b84ab22da5cd14785a7d354e88a22c6f4dc514183a  exynos7870-gtaxllte.dts
 0fae1f36494b5a6ec43fc8dafed2456e90429e5a8bb51d80ee391c822e4722f3af7c2160e12d4f3ca0a67c8a1ec85db3aeb0f5c04b5515a93a22e70e9d5d4ee5  0001-Input-stmfts-support-FTS-version-5-controllers.patch
 a0ba32051ab11d4b55be1b92950a19cb8f5ab81e5f894c5d3805a0b1106825b645a070fa8b41d2be013438455930baa8631471b6d2acfd7c0867935ee2afcc16  0002-drm-panel-add-Galaxy-Tab-A-10.1-2016-BOE-HX8279D-panel.patch
 32335731a1c590d0a786103a009e2a8a8293712c27f04552c7770171fa37fb9fd81e125e86fb394df81162ca67a2fa7bf28b6fee5a68cfee32756f30609d17aa  0003-drm-exynos-decon7-ignore-frame-interrupts-before-bind.patch
@@ -101,4 +102,5 @@ e84e047309e719eeee76a821073f27c1af986f6ca089a90bb062d114753a0af7bbb1b6b11889b59f
 169157b58064fcd7a0ea17c3fcbb0373bf579c97a7722064c3ff1b451f09f77ae579e6b4a358cd0b0e0d3eff00fc6769ea5576a5eb2c91868422bb117a8add4b  0005-drm-bridge-samsung-dsim-use-the-stock-Exynos7870-horizontal-timing.patch
 6f513e47a10a89e442cde6fa2d71256be0c2024d8276a20ecab9c006af12596df3403985f83129202a2d7e33a337cfd699112a76707fa7d6ee3c60820de4e6b7  0006-clk-samsung-exynos7870-let-the-GPU-clock-change-rate.patch
 8b0980c8ca578e54efa2251626dd1abf4d08d4d127bfd2168c42722620484cb1f387cb284c6e70a0ee1fe5d5775f1500002fbd937c2dac786923118300e107f4  0007-power-supply-add-a-read-only-SM5703-fuel-gauge-driver.patch
+22d2f28690d98ef821ada1049fd5691d14220833080a239e518910a5998c1d3434ad7c10a8d6ea72555028c33322bb4060146d168bbcba9b0d300eba79d79a9d  0008-leds-flash-add-a-Silicon-Mitus-SM5703-torch-driver.patch
 "
