@@ -1,0 +1,107 @@
+From 23d05adb77ce4fefe1c67582bdd1069f4c6788dc Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Wed, 9 Dec 2026 09:00:23 +0200
+Subject: [PATCH] clk: samsung: exynos7870: describe the audio PLL as
+ fractional
+
+AUD_PLL is a PLL1431X: M/P/S in CON0 like the PLL0831X, but the 16-bit
+signed K in the next register (CON0 + 4, not + 8). Add that type, and
+describe AUD_PLL with it and with rates for 48 kHz audio (98.304 MHz,
+196.608 MHz), as the vendor kernel programs it. Read as a PLL1417X it
+ignored K: 97.5 MHz instead of the real rate.
+---
+ drivers/clk/samsung/clk-exynos7870.c | 10 ++++++++--
+ drivers/clk/samsung/clk-pll.c        | 13 ++++++++++---
+ drivers/clk/samsung/clk-pll.h        |  1 +
+ 3 files changed, 19 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/clk/samsung/clk-exynos7870.c b/drivers/clk/samsung/clk-exynos7870.c
+index d62ef9ac8..5fdd7f43b 100644
+--- a/drivers/clk/samsung/clk-exynos7870.c
++++ b/drivers/clk/samsung/clk-exynos7870.c
+@@ -840,10 +840,16 @@ static const struct samsung_fixed_rate_clock dispaud_fixed_clks[] __initconst =
+ 	FRATE(0, "frat_dispaud_mipiphy_txbyteclkhs", NULL, 0, 188000000),
+ };
+ 
++/* AUD_PLL: fractional, 98.304 MHz (2048 x 48 kHz) and 196.608 MHz, to 0.2 ppm */
++static const struct samsung_pll_rate_table aud_pll_rates[] __initconst = {
++	PLL_36XX_RATE(26 * MHZ, 196608039, 30, 1, 2, 16213),
++	PLL_36XX_RATE(26 * MHZ, 98304019, 30, 1, 3, 16213),
++};
++
+ static const struct samsung_pll_clock dispaud_pll_clks[] __initconst = {
+-	PLL(pll_1417x, CLK_FOUT_DISPAUD_AUD_PLL, "fout_dispaud_aud_pll",
++	PLL(pll_1431x, CLK_FOUT_DISPAUD_AUD_PLL, "fout_dispaud_aud_pll",
+ 	    "oscclk", PLL_LOCKTIME_DISPAUD_AUD_PLL, PLL_CON0_DISPAUD_AUD_PLL,
+-	    NULL),
++	    aud_pll_rates),
+ 	PLL(pll_1417x, CLK_FOUT_DISPAUD_PLL, "fout_dispaud_pll", "oscclk",
+ 	    PLL_LOCKTIME_DISPAUD_PLL, PLL_CON0_DISPAUD_PLL, NULL),
+ };
+diff --git a/drivers/clk/samsung/clk-pll.c b/drivers/clk/samsung/clk-pll.c
+index fdb84bcec..ef53a9963 100644
+--- a/drivers/clk/samsung/clk-pll.c
++++ b/drivers/clk/samsung/clk-pll.c
+@@ -542,6 +542,12 @@ static const struct clk_ops samsung_pll0822x_clk_min_ops = {
+ #define PLL0831X_LOCK_STAT_SHIFT	(29)
+ #define PLL0831X_ENABLE_SHIFT		(31)
+ 
++/* pll_1431x: the PLL0831X layout, with K in the register after CON0 */
++static inline void __iomem *samsung_pll0831x_k_reg(struct samsung_clk_pll *pll)
++{
++	return pll->con_reg + (pll->type == pll_1431x ? 4 : 8);
++}
++
+ static unsigned long samsung_pll0831x_recalc_rate(struct clk_hw *hw,
+ 						  unsigned long parent_rate)
+ {
+@@ -551,7 +557,7 @@ static unsigned long samsung_pll0831x_recalc_rate(struct clk_hw *hw,
+ 	u64 fvco = parent_rate;
+ 
+ 	pll_con3 = readl_relaxed(pll->con_reg);
+-	pll_con5 = readl_relaxed(pll->con_reg + 8);
++	pll_con5 = readl_relaxed(samsung_pll0831x_k_reg(pll));
+ 	mdiv = (pll_con3 >> PLL0831X_MDIV_SHIFT) & PLL0831X_MDIV_MASK;
+ 	pdiv = (pll_con3 >> PLL0831X_PDIV_SHIFT) & PLL0831X_PDIV_MASK;
+ 	sdiv = (pll_con3 >> PLL0831X_SDIV_SHIFT) & PLL0831X_SDIV_MASK;
+@@ -580,7 +586,7 @@ static int samsung_pll0831x_set_rate(struct clk_hw *hw, unsigned long drate,
+ 	}
+ 
+ 	pll_con3 = readl_relaxed(pll->con_reg);
+-	pll_con5 = readl_relaxed(pll->con_reg + 8);
++	pll_con5 = readl_relaxed(samsung_pll0831x_k_reg(pll));
+ 
+ 	/* Change PLL PMSK values */
+ 	pll_con3 &= ~((PLL0831X_MDIV_MASK << PLL0831X_MDIV_SHIFT) |
+@@ -601,7 +607,7 @@ static int samsung_pll0831x_set_rate(struct clk_hw *hw, unsigned long drate,
+ 
+ 	/* Write PMSK values */
+ 	writel_relaxed(pll_con3, pll->con_reg);
+-	writel_relaxed(pll_con5, pll->con_reg + 8);
++	writel_relaxed(pll_con5, samsung_pll0831x_k_reg(pll));
+ 
+ 	/* Wait for PLL lock if the PLL is enabled */
+ 	if (pll_con3 & BIT(pll->enable_offs))
+@@ -1685,6 +1691,7 @@ static void __init _samsung_clk_register_pll(struct samsung_clk_provider *ctx,
+ 			init.ops = &samsung_pll36xx_clk_ops;
+ 		break;
+ 	case pll_0831x:
++	case pll_1431x:
+ 		pll->enable_offs = PLL0831X_ENABLE_SHIFT;
+ 		pll->lock_offs = PLL0831X_LOCK_STAT_SHIFT;
+ 		if (!pll->rate_table)
+diff --git a/drivers/clk/samsung/clk-pll.h b/drivers/clk/samsung/clk-pll.h
+index d6eb32466..f21056218 100644
+--- a/drivers/clk/samsung/clk-pll.h
++++ b/drivers/clk/samsung/clk-pll.h
+@@ -38,6 +38,7 @@ enum samsung_pll_type {
+ 	pll_0818x,
+ 	pll_0822x,
+ 	pll_0831x,
++	pll_1431x,
+ 	pll_142xx,
+ 	pll_0516x,
+ 	pll_0517x,
+-- 
+2.53.0
+

@@ -620,3 +620,107 @@
 		vddaf-supply = <&vdd_cam_af>;
 	};
 };
+
+/*
+ * Sound: I2S0 -> S1402X mixer -> Realtek RT5659 on i2c5, as in the vendor
+ * board DT. The audio PLL runs at 98.304 MHz (2048 x 48 kHz), I2S and
+ * mixer clocks at 24.576 MHz (512 fs).
+ */
+&soc {
+	adma: dma-controller@14890000 {
+		compatible = "arm,pl330", "arm,primecell";
+		reg = <0x14890000 0x1000>;
+		interrupts = <GIC_SPI 73 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD>;
+		clock-names = "apb_pclk";
+		#dma-cells = <1>;
+	};
+
+	audio_mixer: audio-mixer@14880000 {
+		compatible = "samsung,s1402x";
+		reg = <0x14880000 0x200>, <0x148f1000 0x4>;
+		reg-names = "mixer", "cfg";
+		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD_AMP>,
+			 <&cmu_dispaud CLK_GOUT_DISPAUD_MIXER_AUD_SYSCLK>,
+			 <&cmu_dispaud CLK_DOUT_DISPAUD_MIXER>;
+		clock-names = "pclk", "sysclk", "sysclk_div";
+		assigned-clocks = <&cmu_dispaud CLK_FOUT_DISPAUD_AUD_PLL>;
+		assigned-clock-rates = <98304019>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&aud_codec_bus>;
+		samsung,pmu-syscon = <&pmu_system_controller>;
+		#sound-dai-cells = <0>;
+	};
+
+	i2s0: i2s@148a0000 {
+		compatible = "samsung,exynos7-i2s";
+		reg = <0x148a0000 0x100>;
+		interrupts = <GIC_SPI 69 IRQ_TYPE_LEVEL_HIGH>;
+		dmas = <&adma 0>, <&adma 2>;
+		dma-names = "tx", "rx";
+		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD>,
+			 <&cmu_dispaud CLK_GOUT_DISPAUD_MI2S_AUD_I2SCODCLKI>,
+			 <&cmu_dispaud CLK_GOUT_DISPAUD_MI2S_AUD_I2SCODCLKI>;
+		clock-names = "iis", "i2s_opclk0", "i2s_opclk1";
+		assigned-clocks = <&cmu_dispaud CLK_DOUT_DISPAUD_MI2S>;
+		assigned-clock-rates = <24576005>;
+		#clock-cells = <1>;
+		#sound-dai-cells = <1>;
+	};
+};
+
+&pinctrl_dispaud {
+	aud_codec_bus: aud-codec-bus-pins {
+		samsung,pins = "gpz1-0", "gpz1-1", "gpz1-2", "gpz1-3";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
+		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR3>;
+	};
+};
+
+&i2c5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	samsung,i2c-sda-delay = <100>;
+	samsung,i2c-max-bus-freq = <400000>;
+	status = "okay";
+
+	rt5659: audio-codec@1b {
+		compatible = "realtek,rt5659";
+		reg = <0x1b>;
+		interrupt-parent = <&gpd3>;
+		interrupts = <7 IRQ_TYPE_EDGE_BOTH>;
+		/* both driven high to run, as the vendor driver does */
+		ldo1-en-gpios = <&gpd3 2 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpd3 3 GPIO_ACTIVE_HIGH>;
+		realtek,in3-differential;
+		realtek,in4-differential;
+		#sound-dai-cells = <0>;
+	};
+};
+
+/ {
+	sound {
+		compatible = "samsung,gtaxl-rt5659";
+		model = "Galaxy Tab A 10.1";
+		samsung,pmu-syscon = <&pmu_system_controller>;
+		audio-routing = "Headphone", "HPOL",
+				"Headphone", "HPOR",
+				"Receiver", "MONOOUT",
+				"Speaker", "SPOL",
+				"Speaker", "SPOR",
+				"IN1P", "Headset Mic",
+				"IN1N", "Headset Mic",
+				"IN3P", "MICBIAS2",
+				"IN3P", "Main Mic",
+				"IN3N", "Main Mic";
+
+		cpu {
+			sound-dai = <&i2s0 0>;
+		};
+
+		codec {
+			sound-dai = <&audio_mixer>, <&rt5659>;
+		};
+	};
+};

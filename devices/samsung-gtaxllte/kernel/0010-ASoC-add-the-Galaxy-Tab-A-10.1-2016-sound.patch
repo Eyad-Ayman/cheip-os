@@ -1,0 +1,701 @@
+From b5af684eda743a60f7c16396c1036467ac306fee Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Wed, 9 Dec 2026 09:22:27 +0200
+Subject: [PATCH] ASoC: add the Galaxy Tab A 10.1 (2016) sound: S1402X mixer
+ and card
+
+The Exynos 7870 sends its I2S0 stream through the S1402X audio mixer to
+an external codec, a Realtek RT5659 on this tablet. Add a driver for the
+mixer (AP path only, register use as in Samsung's exynos-audmixer-v2;
+its probe also takes the audio block out of reset and releases its pad
+retention, as lpass-exynos7870 does), and a card driver linking I2S0 to
+the mixer and the codec, with the codec PLL fed by the 26 MHz PMU CLKOUT.
+---
+ sound/soc/codecs/Kconfig         |   9 +
+ sound/soc/codecs/Makefile        |   2 +
+ sound/soc/codecs/s1402x.c        | 384 +++++++++++++++++++++++++++++++
+ sound/soc/samsung/Kconfig        |  11 +
+ sound/soc/samsung/Makefile       |   2 +
+ sound/soc/samsung/gtaxl_rt5659.c | 219 ++++++++++++++++++
+ 6 files changed, 627 insertions(+)
+ create mode 100755 sound/soc/codecs/s1402x.c
+ create mode 100755 sound/soc/samsung/gtaxl_rt5659.c
+
+diff --git a/sound/soc/codecs/Kconfig b/sound/soc/codecs/Kconfig
+index cf94a1c75..67a484dc6 100644
+--- a/sound/soc/codecs/Kconfig
++++ b/sound/soc/codecs/Kconfig
+@@ -2026,6 +2026,15 @@ config SND_SOC_SDW_MOCKUP
+ 	  peripheral device from snooping the bus.
+ 
+ #Freescale sgtl5000 codec
++config SND_SOC_S1402X
++	tristate "Samsung S1402X audio mixer"
++	depends on ARCH_EXYNOS || COMPILE_TEST
++	select MFD_SYSCON
++	select REGMAP_MMIO
++	help
++	  The audio mixer between the I2S controller and the external codec
++	  in the Exynos 7870.
++
+ config SND_SOC_SGTL5000
+ 	tristate "Freescale SGTL5000 CODEC"
+ 	depends on I2C
+diff --git a/sound/soc/codecs/Makefile b/sound/soc/codecs/Makefile
+index 172861d17..3c6a9c674 100644
+--- a/sound/soc/codecs/Makefile
++++ b/sound/soc/codecs/Makefile
+@@ -883,3 +883,5 @@ obj-$(CONFIG_SND_SOC_LPASS_TX_MACRO)	+= snd-soc-lpass-tx-macro.o
+ 
+ # Mux
+ obj-$(CONFIG_SND_SOC_SIMPLE_MUX)	+= snd-soc-simple-mux.o
++snd-soc-s1402x-y := s1402x.o
++obj-$(CONFIG_SND_SOC_S1402X)	+= snd-soc-s1402x.o
+diff --git a/sound/soc/codecs/s1402x.c b/sound/soc/codecs/s1402x.c
+new file mode 100755
+index 000000000..8fa782b65
+--- /dev/null
++++ b/sound/soc/codecs/s1402x.c
+@@ -0,0 +1,384 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Samsung S1402X audio mixer, in the audio block of the Exynos 7870.
++ *
++ * Sits between the I2S controller and the external codec: it takes the AP
++ * stream on its AP0 input and sends the mix to the codec on its AP1 (amp)
++ * output. Only the AP playback/capture path is handled; register usage
++ * follows Samsung's exynos-audmixer-v2 driver. Probe also brings the audio
++ * block out of reset (DISPAUD_CFG) and releases its pad retention, as
++ * Samsung's lpass-exynos7870 does.
++ */
++
++#include <linux/clk.h>
++#include <linux/delay.h>
++#include <linux/io.h>
++#include <linux/mfd/syscon.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/regmap.h>
++#include <sound/pcm_params.h>
++#include <sound/soc.h>
++
++#define REG(n)			((n) * 4)
++#define S1402X_SOFT_RSTB	REG(0x00)
++#define  SOFT_RSTB_DATA		BIT(1)
++#define  SOFT_RSTB_SYS		BIT(0)
++#define S1402X_IN1_CTL2		REG(0x02)	/* AP0 input */
++#define S1402X_IN2_CTL2		REG(0x05)	/* CP input */
++#define S1402X_IN3_CTL1		REG(0x07)	/* BT input */
++#define S1402X_IN3_CTL2		REG(0x08)
++#define S1402X_IN3_CTL3		REG(0x09)
++#define S1402X_HQ_CTL		REG(0x0a)
++#define  HQ_CTL_MCKO_EN		BIT(2)
++#define  HQ_CTL_HQ_EN		BIT(0)
++#define S1402X_SLOT_L		REG(0x0b)
++#define S1402X_SLOT_R		REG(0x0c)
++#define S1402X_RMIX_CTL		REG(0x0d)
++#define S1402X_TSLOT		REG(0x0e)
++#define S1402X_DIG_EN		REG(0x0f)
++#define  DIG_EN_CP1		5
++#define  DIG_EN_AP1		4
++#define  DIG_EN_MIX		3
++#define  DIG_EN_SRC3		2
++#define  DIG_EN_SRC2		1
++#define  DIG_EN_AP0		0
++#define S1402X_DMIX1		REG(0x10)
++#define S1402X_DMIX2		REG(0x11)
++#define S1402X_DOUTMX1		REG(0x16)
++#define S1402X_DOUTMX2		REG(0x17)
++#define S1402X_INAMP_CTL	REG(0x18)
++#define S1402X_OUTAP1_CTL	REG(0x19)
++#define S1402X_OUTCP1_CTL	REG(0x1a)
++#define S1402X_MAX_REGISTER	REG(0x72)
++
++/* INx_CTL2 */
++#define INCTL2_XFS_SHIFT	5
++#define INCTL2_XFS_MASK		(3 << 5)
++#define INCTL2_DL_MASK		3
++#define XFS_32FS		0
++#define XFS_48FS		1
++#define XFS_64FS		2
++#define DL_16BIT		0
++#define DL_24BIT		3
++/* OUTAP1/OUTCP1 */
++#define OUTAMP_DL_SHIFT		4
++#define OUTAMP_DL_MASK		(3 << 4)
++#define OUTAMP_XFS_MASK		3
++#define AMP_DL_16BIT		0
++#define AMP_DL_24BIT		2
++
++/* audio block software resets, in the DISPAUD sysreg */
++#define DISPAUD_CFG		0x0
++#define  CFG_RST_ADMA		BIT(3)
++#define  CFG_RST_AMP		BIT(2)
++#define  CFG_RST_MI2S		BIT(1)
++#define  CFG_RST_MIXER		BIT(0)
++/* PMU */
++#define PMU_GPIO_MODE_AUD_SYS_PWR	0x1340
++#define PMU_PAD_RETENTION_AUD_OPTION	0x3028
++
++/*
++ * 512 x 48 kHz. The audio PLL is fractional (98.304019 MHz), its /4 a hair
++ * above 24.576 MHz: ask a little more so the divider does not round down
++ * to /5.
++ */
++#define S1402X_SYSCLK_48K	24577000
++
++struct s1402x {
++	struct device *dev;
++	struct regmap *regmap;
++	void __iomem *cfg;
++	struct regmap *pmu;
++	struct clk *sysclk;	/* mixer system clock (gate) */
++	struct clk *sysclk_div;	/* its divider, sets the rate */
++	struct clk *pclk;
++};
++
++static bool s1402x_readable(struct device *dev, unsigned int reg)
++{
++	return reg <= S1402X_MAX_REGISTER;
++}
++
++static const struct regmap_config s1402x_regmap = {
++	.reg_bits = 32,
++	.val_bits = 32,
++	.reg_stride = 4,
++	.max_register = S1402X_MAX_REGISTER,
++	.readable_reg = s1402x_readable,
++	.cache_type = REGCACHE_NONE,
++};
++
++static void s1402x_reset_data(struct s1402x *m)
++{
++	regmap_update_bits(m->regmap, S1402X_SOFT_RSTB, SOFT_RSTB_DATA, 0);
++	regmap_update_bits(m->regmap, S1402X_SOFT_RSTB, SOFT_RSTB_DATA,
++			   SOFT_RSTB_DATA);
++}
++
++static void s1402x_block_reset(struct s1402x *m)
++{
++	static const u32 bits[] = { CFG_RST_MIXER, CFG_RST_AMP, CFG_RST_MI2S,
++				    CFG_RST_ADMA };
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(bits); i++) {
++		writel(readl(m->cfg + DISPAUD_CFG) | bits[i], m->cfg + DISPAUD_CFG);
++		udelay(10);
++		writel(readl(m->cfg + DISPAUD_CFG) & ~bits[i], m->cfg + DISPAUD_CFG);
++	}
++	if (m->pmu) {
++		regmap_update_bits(m->pmu, PMU_PAD_RETENTION_AUD_OPTION,
++				   BIT(28), BIT(28));
++		regmap_update_bits(m->pmu, PMU_GPIO_MODE_AUD_SYS_PWR, 1, 1);
++	}
++}
++
++static void s1402x_init_mixer(struct s1402x *m)
++{
++	/* system and data path out of reset */
++	regmap_write(m->regmap, S1402X_SOFT_RSTB, 0);
++	usleep_range(1000, 1500);
++	regmap_write(m->regmap, S1402X_SOFT_RSTB, SOFT_RSTB_DATA | SOFT_RSTB_SYS);
++	usleep_range(1000, 1500);
++
++	/* AP and CP inputs: I2S, 32 fs, 16 bit, left first */
++	regmap_write(m->regmap, S1402X_IN1_CTL2, XFS_32FS << INCTL2_XFS_SHIFT);
++	regmap_write(m->regmap, S1402X_IN2_CTL2, XFS_32FS << INCTL2_XFS_SHIFT);
++	/* BT input: I2S, mixer slave, 32 BCK, 0 delay, short frame */
++	regmap_write(m->regmap, S1402X_IN3_CTL1, 1 << 2);
++	regmap_write(m->regmap, S1402X_IN3_CTL2, XFS_32FS << INCTL2_XFS_SHIFT);
++	regmap_write(m->regmap, S1402X_IN3_CTL3, 1 << 5 | 4);
++	/* slots: L first, R second, two used */
++	regmap_write(m->regmap, S1402X_SLOT_L, 1);
++	regmap_write(m->regmap, S1402X_SLOT_R, 2);
++	regmap_write(m->regmap, S1402X_TSLOT, 1);
++	/* amp input (from the codec): 64 fs, 24 bit; outputs 32 fs, 16 bit */
++	regmap_write(m->regmap, S1402X_INAMP_CTL, 2 << 4 | XFS_64FS << 2 | AMP_DL_24BIT);
++	regmap_write(m->regmap, S1402X_OUTAP1_CTL, XFS_32FS);
++	regmap_write(m->regmap, S1402X_OUTCP1_CTL, XFS_32FS);
++	regmap_write(m->regmap, S1402X_HQ_CTL, HQ_CTL_MCKO_EN);
++	/*
++	 * Mixer on, AP0 in and AP1 out on, channel 1 (AP) in the mix:
++	 * Android sets these from its mixer paths, here they are defaults
++	 * that ALSA controls can change.
++	 */
++	regmap_write(m->regmap, S1402X_DIG_EN,
++		     BIT(DIG_EN_MIX) | BIT(DIG_EN_AP0) | BIT(DIG_EN_AP1));
++	regmap_write(m->regmap, S1402X_DMIX1, BIT(3));
++	s1402x_reset_data(m);
++}
++
++static int s1402x_hw_params(struct snd_pcm_substream *substream,
++			    struct snd_pcm_hw_params *params,
++			    struct snd_soc_dai *dai)
++{
++	struct s1402x *m = snd_soc_component_get_drvdata(dai->component);
++	unsigned int dl, amp_dl, hq;
++	int ret;
++
++	switch (params_format(params)) {
++	case SNDRV_PCM_FORMAT_S16_LE:
++		dl = DL_16BIT;
++		amp_dl = AMP_DL_16BIT;
++		break;
++	case SNDRV_PCM_FORMAT_S24_LE:
++		dl = DL_24BIT;
++		amp_dl = AMP_DL_24BIT;
++		break;
++	default:
++		return -EINVAL;
++	}
++
++	switch (params_rate(params)) {
++	case 48000:
++		hq = 0;
++		break;
++	case 192000:
++		hq = HQ_CTL_HQ_EN;
++		break;
++	default:
++		return -EINVAL;
++	}
++
++	ret = clk_set_rate(m->sysclk_div, S1402X_SYSCLK_48K);
++	if (ret)
++		dev_warn(m->dev, "sysclk rate: %d (now %lu)\n", ret,
++			 clk_get_rate(m->sysclk));
++
++	regmap_update_bits(m->regmap, S1402X_IN1_CTL2, INCTL2_DL_MASK, dl);
++	regmap_update_bits(m->regmap, S1402X_OUTAP1_CTL, OUTAMP_DL_MASK,
++			   amp_dl << OUTAMP_DL_SHIFT);
++	regmap_update_bits(m->regmap, S1402X_HQ_CTL, HQ_CTL_HQ_EN, hq);
++	s1402x_reset_data(m);
++	return 0;
++}
++
++static int s1402x_set_bclk_ratio(struct snd_soc_dai *dai, unsigned int ratio)
++{
++	struct s1402x *m = snd_soc_component_get_drvdata(dai->component);
++	unsigned int xfs;
++
++	switch (ratio) {
++	case 32:
++		xfs = XFS_32FS;
++		break;
++	case 48:
++		xfs = XFS_48FS;
++		break;
++	case 64:
++		xfs = XFS_64FS;
++		break;
++	default:
++		return -EINVAL;
++	}
++	regmap_update_bits(m->regmap, S1402X_IN1_CTL2, INCTL2_XFS_MASK,
++			   xfs << INCTL2_XFS_SHIFT);
++	regmap_update_bits(m->regmap, S1402X_OUTAP1_CTL, OUTAMP_XFS_MASK, xfs);
++	return 0;
++}
++
++static int s1402x_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
++{
++	/* the AP side is I2S, normal clocks, the mixer a clock consumer */
++	if ((fmt & SND_SOC_DAIFMT_FORMAT_MASK) != SND_SOC_DAIFMT_I2S)
++		return -EINVAL;
++	return 0;
++}
++
++static const struct snd_soc_dai_ops s1402x_dai_ops = {
++	.hw_params = s1402x_hw_params,
++	.set_bclk_ratio = s1402x_set_bclk_ratio,
++	.set_fmt = s1402x_set_fmt,
++};
++
++static struct snd_soc_dai_driver s1402x_dai = {
++	.name = "s1402x-ap0",
++	.playback = {
++		.stream_name = "AP0 Playback",
++		.channels_min = 1,
++		.channels_max = 2,
++		.rates = SNDRV_PCM_RATE_48000 | SNDRV_PCM_RATE_192000,
++		.formats = SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE,
++	},
++	.capture = {
++		.stream_name = "AP0 Capture",
++		.channels_min = 1,
++		.channels_max = 2,
++		.rates = SNDRV_PCM_RATE_48000,
++		.formats = SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE,
++	},
++	.ops = &s1402x_dai_ops,
++	.symmetric_rate = 1,
++};
++
++static const char * const s1402x_dout_sel_text[] = {
++	"DMIX_OUT", "AIF4IN", "RMIX_OUT",
++};
++static SOC_ENUM_SINGLE_DECL(s1402x_dout_sel1, S1402X_DOUTMX1, 0,
++			    s1402x_dout_sel_text);
++
++static const struct snd_kcontrol_new s1402x_controls[] = {
++	SOC_SINGLE("Mixer Switch", S1402X_DIG_EN, DIG_EN_MIX, 1, 0),
++	SOC_SINGLE("AP0 Switch", S1402X_DIG_EN, DIG_EN_AP0, 1, 0),
++	SOC_SINGLE("AP1 Switch", S1402X_DIG_EN, DIG_EN_AP1, 1, 0),
++	SOC_SINGLE("CP1 Switch", S1402X_DIG_EN, DIG_EN_CP1, 1, 0),
++	SOC_SINGLE("SRC2 Switch", S1402X_DIG_EN, DIG_EN_SRC2, 1, 0),
++	SOC_SINGLE("SRC3 Switch", S1402X_DIG_EN, DIG_EN_SRC3, 1, 0),
++	SOC_SINGLE("MIX1 Switch", S1402X_DMIX1, 3, 1, 0),
++	SOC_SINGLE("MIX2 Switch", S1402X_DMIX1, 7, 1, 0),
++	SOC_SINGLE("MIX3 Switch", S1402X_DMIX2, 3, 1, 0),
++	SOC_SINGLE("MIX4 Switch", S1402X_DMIX2, 7, 1, 0),
++	SOC_SINGLE("MIX1 Level", S1402X_DMIX1, 0, 7, 1),
++	SOC_SINGLE("MIX2 Level", S1402X_DMIX1, 4, 7, 1),
++	SOC_SINGLE("MCKO Switch", S1402X_HQ_CTL, 2, 1, 0),
++	SOC_ENUM("DOUT1 Select", s1402x_dout_sel1),
++};
++
++static int s1402x_component_probe(struct snd_soc_component *component)
++{
++	struct s1402x *m = snd_soc_component_get_drvdata(component);
++
++	snd_soc_component_init_regmap(component, m->regmap);
++	return 0;
++}
++
++static const struct snd_soc_component_driver s1402x_component = {
++	.name = "s1402x",
++	.probe = s1402x_component_probe,
++	.controls = s1402x_controls,
++	.num_controls = ARRAY_SIZE(s1402x_controls),
++	.idle_bias_on = 1,
++	.endianness = 1,
++};
++
++static int s1402x_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct s1402x *m;
++	void __iomem *base;
++	unsigned int id;
++	int ret;
++
++	m = devm_kzalloc(dev, sizeof(*m), GFP_KERNEL);
++	if (!m)
++		return -ENOMEM;
++	m->dev = dev;
++	platform_set_drvdata(pdev, m);
++
++	base = devm_platform_ioremap_resource_byname(pdev, "mixer");
++	if (IS_ERR(base))
++		return PTR_ERR(base);
++	m->cfg = devm_platform_ioremap_resource_byname(pdev, "cfg");
++	if (IS_ERR(m->cfg))
++		return PTR_ERR(m->cfg);
++	m->pmu = syscon_regmap_lookup_by_phandle(dev->of_node,
++						 "samsung,pmu-syscon");
++	if (IS_ERR(m->pmu))
++		m->pmu = NULL;
++
++	m->pclk = devm_clk_get_enabled(dev, "pclk");
++	if (IS_ERR(m->pclk))
++		return dev_err_probe(dev, PTR_ERR(m->pclk), "pclk\n");
++	m->sysclk_div = devm_clk_get(dev, "sysclk_div");
++	if (IS_ERR(m->sysclk_div))
++		return dev_err_probe(dev, PTR_ERR(m->sysclk_div), "sysclk_div\n");
++	ret = clk_set_rate(m->sysclk_div, S1402X_SYSCLK_48K);
++	if (ret)
++		dev_warn(dev, "sysclk rate: %d\n", ret);
++	m->sysclk = devm_clk_get_enabled(dev, "sysclk");
++	if (IS_ERR(m->sysclk))
++		return dev_err_probe(dev, PTR_ERR(m->sysclk), "sysclk\n");
++
++	m->regmap = devm_regmap_init_mmio(dev, base, &s1402x_regmap);
++	if (IS_ERR(m->regmap))
++		return PTR_ERR(m->regmap);
++
++	s1402x_block_reset(m);
++	s1402x_init_mixer(m);
++	regmap_read(m->regmap, S1402X_DIG_EN, &id);
++	dev_info(dev, "S1402X mixer, sysclk %lu Hz, DIG_EN 0x%02x\n",
++		 clk_get_rate(m->sysclk), id);
++
++	return devm_snd_soc_register_component(dev, &s1402x_component,
++					       &s1402x_dai, 1);
++}
++
++static const struct of_device_id s1402x_of_match[] = {
++	{ .compatible = "samsung,s1402x" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, s1402x_of_match);
++
++static struct platform_driver s1402x_driver = {
++	.driver = {
++		.name = "s1402x",
++		.of_match_table = s1402x_of_match,
++	},
++	.probe = s1402x_probe,
++};
++module_platform_driver(s1402x_driver);
++
++MODULE_DESCRIPTION("Samsung S1402X audio mixer");
++MODULE_LICENSE("GPL");
+diff --git a/sound/soc/samsung/Kconfig b/sound/soc/samsung/Kconfig
+index ec7204f57..d0bb4c843 100644
+--- a/sound/soc/samsung/Kconfig
++++ b/sound/soc/samsung/Kconfig
+@@ -148,4 +148,15 @@ config SND_SOC_SAMSUNG_MIDAS_WM1811
+ 	help
+ 	  Say Y if you want to add support for SoC audio on the Midas boards.
+ 
++config SND_SOC_SAMSUNG_GTAXL_RT5659
++	tristate "Samsung Galaxy Tab A 10.1 (2016) RT5659 sound card"
++	depends on I2C && OF
++	select MFD_SYSCON
++	select SND_SAMSUNG_I2S
++	select SND_SOC_S1402X
++	select SND_SOC_RT5659
++	help
++	  Say Y or M for the sound of the Galaxy Tab A 10.1 (2016): Exynos
++	  7870 I2S, S1402X mixer and RT5659 codec.
++
+ endif #SND_SOC_SAMSUNG
+diff --git a/sound/soc/samsung/Makefile b/sound/soc/samsung/Makefile
+index 8d5f09147..8b0bbf2d0 100644
+--- a/sound/soc/samsung/Makefile
++++ b/sound/soc/samsung/Makefile
+@@ -42,3 +42,5 @@ obj-$(CONFIG_SND_SOC_ARNDALE) += snd-soc-arndale.o
+ obj-$(CONFIG_SND_SOC_SAMSUNG_TM2_WM5110) += snd-soc-tm2-wm5110.o
+ obj-$(CONFIG_SND_SOC_SAMSUNG_ARIES_WM8994) += snd-soc-aries-wm8994.o
+ obj-$(CONFIG_SND_SOC_SAMSUNG_MIDAS_WM1811) += snd-soc-midas-wm1811.o
++snd-soc-gtaxl-rt5659-y := gtaxl_rt5659.o
++obj-$(CONFIG_SND_SOC_SAMSUNG_GTAXL_RT5659) += snd-soc-gtaxl-rt5659.o
+diff --git a/sound/soc/samsung/gtaxl_rt5659.c b/sound/soc/samsung/gtaxl_rt5659.c
+new file mode 100755
+index 000000000..86e2fedae
+--- /dev/null
++++ b/sound/soc/samsung/gtaxl_rt5659.c
+@@ -0,0 +1,219 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Sound card of the Samsung Galaxy Tab A 10.1 (2016): Exynos 7870 I2S0,
++ * through the S1402X mixer, to a Realtek RT5659 codec.
++ *
++ * The CPU I2S is the clock provider (512 fs RCLK from the audio PLL, 32 fs
++ * BCLK); the codec runs its PLL1 from a 26 MHz MCLK, the PMU's CLKOUT, as
++ * Samsung's universal7870-rt5659 card does.
++ */
++
++#include <linux/clk.h>
++#include <linux/mfd/syscon.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/regmap.h>
++#include <sound/pcm_params.h>
++#include <sound/soc.h>
++
++#include "i2s.h"
++#include "../codecs/rt5659.h"
++
++#define PMU_DEBUG		0x0a00	/* CLKOUT: bits 12:8 source, bit 0 disable */
++#define MCLK_RATE		26000000
++#define CODEC_PLL_48K		24576000
++#define CODEC_PLL_192K		49152000
++
++struct gtaxl_card {
++	struct regmap *pmu;
++	struct snd_soc_card card;
++	struct snd_soc_dai_link link;
++};
++
++static void gtaxl_mclk(struct gtaxl_card *g, bool on)
++{
++	if (g->pmu)
++		regmap_update_bits(g->pmu, PMU_DEBUG, 0x1f01, on ? 0x1f00 : 0x1f01);
++}
++
++static int gtaxl_hw_params(struct snd_pcm_substream *substream,
++			   struct snd_pcm_hw_params *params)
++{
++	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
++	struct snd_soc_dai *cpu = snd_soc_rtd_to_cpu(rtd, 0);
++	struct snd_soc_dai *mixer = snd_soc_rtd_to_codec(rtd, 0);
++	struct snd_soc_dai *codec = snd_soc_rtd_to_codec(rtd, 1);
++	unsigned int rate = params_rate(params), rfs, bfs, pll;
++	int ret;
++
++	if (rate == 192000) {
++		rfs = 128;
++		bfs = 64;
++		pll = CODEC_PLL_192K;
++	} else {
++		rfs = 512;
++		bfs = 32;
++		pll = CODEC_PLL_48K;
++	}
++
++	ret = snd_soc_dai_set_sysclk(cpu, SAMSUNG_I2S_RCLKSRC_1, 0, 0);
++	if (ret)
++		return ret;
++	ret = snd_soc_dai_set_sysclk(cpu, SAMSUNG_I2S_CDCLK, rfs,
++				     SND_SOC_CLOCK_OUT);
++	if (ret)
++		return ret;
++	ret = snd_soc_dai_set_clkdiv(cpu, SAMSUNG_I2S_DIV_BCLK, bfs);
++	if (ret)
++		return ret;
++	ret = snd_soc_dai_set_bclk_ratio(mixer, bfs);
++	if (ret)
++		return ret;
++
++	if (rate == 192000)
++		ret = snd_soc_dai_set_pll(codec, 0, RT5659_PLL1_S_BCLK1,
++					  rate * bfs, pll);
++	else
++		ret = snd_soc_dai_set_pll(codec, 0, RT5659_PLL1_S_MCLK,
++					  MCLK_RATE, pll);
++	if (ret)
++		return ret;
++	return snd_soc_dai_set_sysclk(codec, RT5659_SCLK_S_PLL1, pll,
++				      SND_SOC_CLOCK_IN);
++}
++
++static int gtaxl_startup(struct snd_pcm_substream *substream)
++{
++	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
++
++	gtaxl_mclk(snd_soc_card_get_drvdata(rtd->card), true);
++	return 0;
++}
++
++static void gtaxl_shutdown(struct snd_pcm_substream *substream)
++{
++	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
++
++	if (!snd_soc_dai_active(snd_soc_rtd_to_cpu(rtd, 0)))
++		gtaxl_mclk(snd_soc_card_get_drvdata(rtd->card), false);
++}
++
++static const struct snd_soc_ops gtaxl_ops = {
++	.startup = gtaxl_startup,
++	.shutdown = gtaxl_shutdown,
++	.hw_params = gtaxl_hw_params,
++};
++
++static const struct snd_soc_dapm_widget gtaxl_widgets[] = {
++	SND_SOC_DAPM_SPK("Speaker", NULL),
++	SND_SOC_DAPM_HP("Headphone", NULL),
++	SND_SOC_DAPM_SPK("Receiver", NULL),
++	SND_SOC_DAPM_MIC("Main Mic", NULL),
++	SND_SOC_DAPM_MIC("Headset Mic", NULL),
++};
++
++static const struct snd_kcontrol_new gtaxl_controls[] = {
++	SOC_DAPM_PIN_SWITCH("Speaker"),
++	SOC_DAPM_PIN_SWITCH("Headphone"),
++	SOC_DAPM_PIN_SWITCH("Receiver"),
++	SOC_DAPM_PIN_SWITCH("Main Mic"),
++	SOC_DAPM_PIN_SWITCH("Headset Mic"),
++};
++
++static int gtaxl_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct device_node *np = dev->of_node, *cpu, *codec;
++	struct snd_soc_dai_link_component *c;
++	struct gtaxl_card *g;
++	int ret;
++
++	g = devm_kzalloc(dev, sizeof(*g), GFP_KERNEL);
++	c = devm_kcalloc(dev, 4, sizeof(*c), GFP_KERNEL);
++	if (!g || !c)
++		return -ENOMEM;
++
++	g->pmu = syscon_regmap_lookup_by_phandle(np, "samsung,pmu-syscon");
++	if (IS_ERR(g->pmu)) {
++		dev_warn(dev, "no PMU: the codec gets no MCLK\n");
++		g->pmu = NULL;
++	}
++
++	cpu = of_get_child_by_name(np, "cpu");
++	codec = of_get_child_by_name(np, "codec");
++	if (!cpu || !codec) {
++		ret = dev_err_probe(dev, -EINVAL, "cpu and codec nodes needed\n");
++		goto put;
++	}
++
++	/* c[0] cpu, c[1] platform (the I2S's own DMA), c[2..3] mixer, codec */
++	ret = snd_soc_of_get_dlc(cpu, NULL, &c[0], 0);
++	if (ret)
++		goto put;
++	c[1].of_node = c[0].of_node;
++	ret = snd_soc_of_get_dlc(codec, NULL, &c[2], 0);
++	if (ret)
++		goto put;
++	ret = snd_soc_of_get_dlc(codec, NULL, &c[3], 1);
++	if (ret)
++		goto put;
++
++	g->link.name = "gtaxl-rt5659";
++	g->link.stream_name = "Primary";
++	g->link.cpus = &c[0];
++	g->link.num_cpus = 1;
++	g->link.platforms = &c[1];
++	g->link.num_platforms = 1;
++	g->link.codecs = &c[2];
++	g->link.num_codecs = 2;
++	g->link.dai_fmt = SND_SOC_DAIFMT_I2S | SND_SOC_DAIFMT_NB_NF |
++			  SND_SOC_DAIFMT_CBC_CFC;
++	g->link.ops = &gtaxl_ops;
++	g->link.ignore_pmdown_time = 1;
++
++	g->card.dev = dev;
++	g->card.owner = THIS_MODULE;
++	g->card.dai_link = &g->link;
++	g->card.num_links = 1;
++	g->card.dapm_widgets = gtaxl_widgets;
++	g->card.num_dapm_widgets = ARRAY_SIZE(gtaxl_widgets);
++	g->card.controls = gtaxl_controls;
++	g->card.num_controls = ARRAY_SIZE(gtaxl_controls);
++	g->card.fully_routed = true;
++
++	ret = snd_soc_of_parse_card_name(&g->card, "model");
++	if (ret)
++		goto put;
++	ret = snd_soc_of_parse_audio_routing(&g->card, "audio-routing");
++	if (ret)
++		goto put;
++
++	snd_soc_card_set_drvdata(&g->card, g);
++	ret = devm_snd_soc_register_card(dev, &g->card);
++	if (ret)
++		dev_err_probe(dev, ret, "card\n");
++put:
++	of_node_put(cpu);
++	of_node_put(codec);
++	return ret;
++}
++
++static const struct of_device_id gtaxl_of_match[] = {
++	{ .compatible = "samsung,gtaxl-rt5659" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, gtaxl_of_match);
++
++static struct platform_driver gtaxl_driver = {
++	.driver = {
++		.name = "gtaxl-rt5659",
++		.of_match_table = gtaxl_of_match,
++		.pm = &snd_soc_pm_ops,
++	},
++	.probe = gtaxl_probe,
++};
++module_platform_driver(gtaxl_driver);
++
++MODULE_DESCRIPTION("Galaxy Tab A 10.1 (2016) sound card");
++MODULE_LICENSE("GPL");
+-- 
+2.53.0
+
