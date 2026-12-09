@@ -574,12 +574,15 @@
 	non-removable;
 
 	/*
-	 * High speed DDR52 (8 bit, 50 MHz card clock from the 200 MHz CIU
-	 * clock / 4) instead of the 25 MHz legacy default: about 4x the
-	 * read speed. The stock kernel runs this eMMC in HS400.
+	 * HS200: 8 bit SDR at 200 MHz (the 800 MHz CIU clock / 4), with the
+	 * sample phase tuned at boot. If that tuning ever fails the eMMC does
+	 * not come up, so drop this line to go back to DDR52. The stock
+	 * kernel runs this eMMC in HS400 with these drive strengths
+	 * (sdr <0 4>, ddr <2 4>); HS400 is left for a later step.
 	 */
 	cap-mmc-highspeed;
 	mmc-ddr-1_8v;
+	mmc-hs200-1_8v;
 
 	status = "okay";
 };
