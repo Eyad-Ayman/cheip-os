@@ -433,7 +433,7 @@
 
 /*
  * Wi-Fi + Bluetooth: Qualcomm QCA9377 (stock: qcacld cnss_sdio, BT "ROME").
- * Wi-Fi on mmc1 (SDIO), WLAN_EN gpd3-6; Bluetooth on uart2, BT_EN gpd4-0.
+ * Wi-Fi on mmc1 (SDIO), WLAN_EN gpd3-6; Bluetooth on uart0 (serial1), BT_EN gpd4-0.
  * Both behind the DCDC_EN switch gpa0-6 (vendor cnss_dcdc_en, board rev 5+).
  * ath10k_sdio and hci_uart (qca) with linux-firmware's public files.
  */
@@ -484,7 +484,11 @@
 	status = "okay";
 };
 
-&serial2 {
+/*
+ * Bluetooth: vendor "UART_BTWIFIFM" at 0x13810000 (serial1 here), the
+ * 4-wire port on gpb0 with RTS/CTS. serial2 is the 2-wire debug port.
+ */
+&serial1 {
 	status = "okay";
 
 	bluetooth {
