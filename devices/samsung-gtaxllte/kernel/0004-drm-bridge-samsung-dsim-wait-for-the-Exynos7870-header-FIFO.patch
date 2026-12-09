@@ -1,0 +1,52 @@
+From: Cheip OS port <noreply@cheip.invalid>
+Subject: [PATCH] drm/bridge: samsung-dsim: wait for the Exynos7870 header FIFO
+
+On Exynos7870 the packet header FIFO holds 32 entries, and its
+FIFOCTRL "empty" flag is bit 10, not DSIM_SFR_HEADER_EMPTY (bit 22),
+so the driver did not wait for it at all. A panel that sends more than
+32 short DCS writes in a row (the Galaxy Tab A 10.1 2016 HX8279D sends
+~260) overflows the FIFO and the next PKTHDR write raises an SError,
+a kernel panic. Wait for the header FIFO, using bit 10 on this SoC.
+
+---
+diff --git a/drivers/gpu/drm/bridge/samsung-dsim.c b/drivers/gpu/drm/bridge/samsung-dsim.c
+index f335be54b..1a59e4c8f 100644
+--- a/drivers/gpu/drm/bridge/samsung-dsim.c
++++ b/drivers/gpu/drm/bridge/samsung-dsim.c
+@@ -623,7 +623,9 @@ static const struct samsung_dsim_driver_data exynos7870_dsi_driver_data = {
+ 	.clk_data = exynos7870_clk_bulk_data,
+ 	.num_clks = ARRAY_SIZE(exynos7870_clk_bulk_data),
+ 	.max_freq = 1500,
+-	.wait_for_hdr_fifo = 0,
++	/* header FIFO holds 32 packets; FIFOCTRL bit 10 = empty */
++	.wait_for_hdr_fifo = 1,
++	.hdr_fifo_empty_bit = 10,
+ 	.wait_for_reset = 1,
+ 	.num_bits_resol = 12,
+ 	.video_mode_bit = 18,
+@@ -1248,7 +1250,11 @@ static int samsung_dsim_wait_for_hdr_fifo(struct samsung_dsim *dsi)
+ 		u32 reg = samsung_dsim_read(dsi, DSIM_FIFOCTRL_REG);
+ 
+ 		if (!dsi->driver_data->has_broken_fifoctrl_emptyhdr) {
+-			if (reg & DSIM_SFR_HEADER_EMPTY)
++			u32 empty = DSIM_SFR_HEADER_EMPTY;
++
++			if (dsi->driver_data->hdr_fifo_empty_bit)
++				empty = BIT(dsi->driver_data->hdr_fifo_empty_bit);
++			if (reg & empty)
+ 				return 0;
+ 		} else {
+ 			if (!(reg & DSIM_SFR_HEADER_FULL)) {
+diff --git a/include/drm/bridge/samsung-dsim.h b/include/drm/bridge/samsung-dsim.h
+index e3433da21..99214ea54 100644
+--- a/include/drm/bridge/samsung-dsim.h
++++ b/include/drm/bridge/samsung-dsim.h
+@@ -82,6 +82,8 @@ struct samsung_dsim_driver_data {
+ 	unsigned int pll_fin_max;
+ 	u16 m_min;
+ 	u16 m_max;
++	/* FIFOCTRL bit for an empty header FIFO, if not DSIM_SFR_HEADER_EMPTY */
++	unsigned int hdr_fifo_empty_bit;
+ };
+ 
+ struct samsung_dsim_host_ops {

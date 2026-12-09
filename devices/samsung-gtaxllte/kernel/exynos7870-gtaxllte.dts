@@ -41,19 +41,6 @@
 		ranges;
 
 		stdout-path = &serial2;
-
-		/*
-		 * Left set up by the bootloader (vendor bootloader_fb). Used
-		 * while DECON/DSI stay disabled (bring-up of Linux 7.1).
-		 */
-		framebuffer@67000000 {
-			compatible = "simple-framebuffer";
-			reg = <0x0 0x67000000 (1200 * 1920 * 4)>;
-			width = <1200>;
-			height = <1920>;
-			stride = <(1200 * 4)>;
-			format = "a8r8g8b8";
-		};
 	};
 
 	gpio-keys {
@@ -262,10 +249,9 @@
 };
 
 /*
- * Display bring-up, step by step: the drivers are modules that are not
- * loaded at boot (see modprobe.d in the device package), so the tablet
- * boots on simplefb and they are loaded by hand. Exynos DRM needs the
- * DECON SYSMMU; the splash stays mapped 1:1 (iommu-addresses above).
+ * Display: DECON (with its SYSMMU; the splash stays mapped 1:1, see
+ * iommu-addresses above) -> DSIM -> HX8279D panel. The drivers are
+ * modules, loaded by udev; panfrost is still kept from loading at boot.
  */
 &decon {
 	memory-region = <&cont_splash_mem>;
