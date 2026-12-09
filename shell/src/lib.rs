@@ -60,6 +60,7 @@ pub mod ctl_detox;
 pub mod linux_apps;
 pub mod games;
 pub mod ctl_games;
+pub mod ctl_camera;
 pub mod ctl_weather;
 pub mod ctl_audio;
 pub mod system;

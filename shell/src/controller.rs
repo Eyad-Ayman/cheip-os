@@ -3798,8 +3798,8 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         push_notes(&ui, &s);
     }));
 
-    // Fotocamera: in mainline i sensori dei Lumia non hanno driver
-    ui.global::<Cam>().set_available(live && std::path::Path::new("/dev/video0").exists());
+    // Camera: libcamera through GStreamer, started while the app is on screen
+    crate::ctl_camera::wire(ui, &st);
 
     crate::ctl_comm::wire(ui, &st);
     crate::ctl_comm::wire_sim(ui);

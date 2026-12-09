@@ -418,6 +418,12 @@ export global Notes {
 export global Cam {
     in property <bool> available: false;
     in property <string> message: "Camera sensor not supported on this model yet";
+    // the newest camera frame, and the last photo taken (for its button)
+    in property <image> frame;
+    in property <image> last;
+    in property <bool> has-last: false;
+    // the shutter: mode 0 photo, 1 video, 2 portrait
+    callback shoot(int);
 }
 
 export global Phone {
