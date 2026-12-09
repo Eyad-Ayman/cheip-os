@@ -574,15 +574,19 @@
 	non-removable;
 
 	/*
-	 * HS200: 8 bit SDR at 200 MHz (the 800 MHz CIU clock / 4), with the
-	 * sample phase tuned at boot. If that tuning ever fails the eMMC does
-	 * not come up, so drop this line to go back to DDR52. The stock
-	 * kernel runs this eMMC in HS400 with these drive strengths
-	 * (sdr <0 4>, ddr <2 4>); HS400 is left for a later step.
+	 * HS400: 8 bit DDR at 200 MHz, reached through HS200 (SDR 200 MHz
+	 * from the 800 MHz CIU clock / 4, sample phase tuned at boot), as the
+	 * stock kernel runs it: the same drive strengths (sdr <0 4>,
+	 * ddr <2 4>, hs400 <0 4>) and read strobe delay (0x75). If tuning
+	 * ever fails the eMMC does not come up: drop mmc-hs400-1_8v to go
+	 * back to HS200.
 	 */
 	cap-mmc-highspeed;
 	mmc-ddr-1_8v;
 	mmc-hs200-1_8v;
+	mmc-hs400-1_8v;
+	samsung,dw-mshc-hs400-timing = <0 4>;
+	samsung,read-strobe-delay = <0x75>;
 
 	status = "okay";
 };
