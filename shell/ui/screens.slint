@@ -207,7 +207,10 @@ export component LockAuth inherits Rectangle {
     if root.kind == 1: Rectangle {
         y: root.land ? (root.height - self.height) / 2 : 180px + root.shift; width: 3 * 84px; height: 4 * 76px;
         x: root.land ? root.hw + (root.hw - self.width) / 2 : (root.width - self.width) / 2;
+        // unlocking with a PIN of known length: no OK, it opens at the last digit
+        property <bool> no-ok: !root.set-mode && Sys.lock-len >= 4;
         for k[i] in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "<", "0", "OK"]: Rectangle {
+            visible: !(k == "OK" && parent.no-ok);
             x: mod(i, 3) * 84px + 6px; y: floor(i / 3) * 76px + 4px; width: 72px; height: 68px; border-radius: kk.pressed ? 22px : 34px;
             background: kk.pressed ? root.ink.with-alpha(0.25) : k == "OK" ? Theme.primary : root.ink.with-alpha(0.1);
             animate background, border-radius { duration: 140ms; }
@@ -226,6 +229,8 @@ export component LockAuth inherits Rectangle {
                         root.entry = root.entry + k;
                         // unlocking: no need to press OK once it is right
                         if (!root.set-mode && root.entry.character-count >= 4 && Sys.lock-check(root.entry)) { root.submit(root.entry); }
+                        // all the digits typed and not right: wrong, start again
+                        else if (!root.set-mode && Sys.lock-len >= 4 && root.entry.character-count >= Sys.lock-len) { root.wrong = true; root.entry = ""; }
                     }
                 }
             }

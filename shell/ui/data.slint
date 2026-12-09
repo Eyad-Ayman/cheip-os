@@ -185,6 +185,8 @@ export global Sys {
     // Lock screen: 0 swipe, 1 PIN, 2 pattern; its two shortcuts (torcia,
     // camera, calculator, notes, none) and how much of the notifications shows
     in property <int> lock-type: 0;
+    // digits of the PIN (0: not known yet, then OK is on the keypad)
+    in property <int> lock-len: 0;
     in property <string> lock-left: "torcia";
     in property <string> lock-right: "camera";
     // their icons (any app can be a shortcut)

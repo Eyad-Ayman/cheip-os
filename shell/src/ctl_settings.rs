@@ -561,6 +561,7 @@ pub fn lock_hash(code: &str) -> String {
 pub fn apply_lock(ui: &AppWindow, st: &State) {
     let s = ui.global::<Sys>();
     s.set_lock_type(lock_type(st));
+    s.set_lock_len(st.store.data.prefs.get("lock_len").and_then(|v| v.parse().ok()).unwrap_or(0));
     let l = shortcut_target(ui, &opt(st, "lock_left"));
     let r = shortcut_target(ui, &opt(st, "lock_right"));
     s.set_lock_left_glyph(shortcut_glyph(ui, &l));
@@ -1286,12 +1287,31 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
     #[cfg(feature = "native")]
     crate::vault::start();
     ui.global::<Sys>().on_lock_check(|code| {
+        let ok = lock_check(code.as_str());
+        // the PIN's length, learnt at the first right code (locks set before
+        // 0.6.35): from then on the keypad unlocks at the last digit, no OK
+        if ok && code.chars().all(|c| c.is_ascii_digit()) {
+            if let Some(st) = shared() {
+                if let Ok(mut st) = st.try_borrow_mut() {
+                    if lock_type(&st) == 1 && !st.store.data.prefs.contains_key("lock_len") {
+                        st.store.data.prefs.insert("lock_len".into(), code.chars().count().to_string());
+                        st.store.save();
+                        if let Some(ui) = crate::controller::ui_handle() {
+                            ui.global::<Sys>().set_lock_len(code.chars().count() as i32);
+                        }
+                    }
+                }
+            }
+        }
+        ok
+    });
+    fn lock_check(code: &str) -> bool {
         let Some(st) = shared() else { return false };
         // The vault knows the code: its key opens with it and with nothing
         // else, and that also opens the saved passwords for this session
         #[cfg(feature = "native")]
         if crate::vault::has_pin() {
-            return crate::vault::check_pin(code.as_str());
+            return crate::vault::check_pin(code);
         }
         let Ok(mut st) = st.try_borrow_mut() else { return false };
         let kept = st.store.data.prefs.get("lock_hash").cloned();
@@ -1302,16 +1322,16 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
             eprintln!("lock: the vault is missing, the screen lock cannot be checked");
             return true;
         }
-        let ok = kept.is_some_and(|h| h == lock_hash(code.as_str()));
+        let ok = kept.is_some_and(|h| h == lock_hash(code));
         // a lock from 0.6.34 or older (a plain hash of the code in the
         // preferences): moved into the vault at the first right code
         #[cfg(feature = "native")]
-        if ok && crate::vault::unlocked() && crate::vault::set_pin(Some(code.as_str())) {
+        if ok && crate::vault::unlocked() && crate::vault::set_pin(Some(code)) {
             st.store.data.prefs.insert("lock_hash".into(), "vault".into());
             st.store.save();
         }
         ok
-    });
+    }
     s.on_lock_verified(with!(ui, st, |ui, s| {
         let kind = LOCK_NEXT.with(|n| n.get());
         lock_choose(&ui, &mut s, kind);
@@ -1319,6 +1339,12 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
     }));
     s.on_lock_set(with!(ui, st, |ui, s, kind, code| {
         s.store.data.prefs.insert("lock_type".into(), kind.to_string());
+        // how many digits: the keypad unlocks as soon as the last one is typed
+        if kind == 1 {
+            s.store.data.prefs.insert("lock_len".into(), code.chars().count().to_string());
+        } else {
+            s.store.data.prefs.remove("lock_len");
+        }
         // the code goes into the vault (it wraps the key of the saved
         // passwords); only where there is none, the old salted hash
         #[cfg(feature = "native")]
