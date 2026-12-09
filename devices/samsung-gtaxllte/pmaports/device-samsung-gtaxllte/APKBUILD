@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=5
+pkgrel=6
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -11,6 +11,8 @@ options="!check !archcheck"
 depends="
 	dtbtool-exynos
 	linux-postmarketos-exynos7870
+	linux-firmware-ath10k
+	linux-firmware-qca
 	mesa-dri-gallium
 	mkbootimg
 	postmarketos-base

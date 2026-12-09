@@ -1,0 +1,223 @@
+From 845df2d9ce399304da5497618c6341104c47288e Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Wed, 9 Dec 2026 08:05:02 +0200
+Subject: [PATCH] power: supply: add a read-only Silicon Mitus SM5703 fuel
+ gauge driver
+
+The Samsung Galaxy Tab A 10.1 (2016) measures its battery with the fuel
+gauge of the SM5703. The bootloader leaves it running with the battery
+model loaded, so reporting the state of charge, voltage, open circuit
+voltage, current and temperature registers (8.8 fixed point words, sign
+in bit 15, as in Samsung's driver) is enough for a battery percentage.
+---
+ drivers/power/supply/Kconfig            |   9 ++
+ drivers/power/supply/Makefile           |   1 +
+ drivers/power/supply/sm5703_fuelgauge.c | 167 ++++++++++++++++++++++++
+ 3 files changed, 177 insertions(+)
+ create mode 100755 drivers/power/supply/sm5703_fuelgauge.c
+
+diff --git a/drivers/power/supply/Kconfig b/drivers/power/supply/Kconfig
+index 83392ed6a..c03a69850 100644
+--- a/drivers/power/supply/Kconfig
++++ b/drivers/power/supply/Kconfig
+@@ -223,6 +223,15 @@ config BATTERY_OLPC
+ 	help
+ 	  Say Y to enable support for the battery on the OLPC laptop.
+ 
++config FUEL_GAUGE_SM5703
++	tristate "Silicon Mitus SM5703 fuel gauge"
++	depends on I2C
++	help
++	  Say Y or M to report the battery state of charge, voltage, current
++	  and temperature measured by the Silicon Mitus SM5703 fuel gauge,
++	  as found in the Samsung Galaxy Tab A 10.1 (2016). The gauge is
++	  read only; it runs with the battery model the bootloader loads.
++
+ config BATTERY_SAMSUNG_SDI
+ 	bool "Samsung SDI batteries"
+ 	help
+diff --git a/drivers/power/supply/Makefile b/drivers/power/supply/Makefile
+index 7ee839dca..1205719b1 100644
+--- a/drivers/power/supply/Makefile
++++ b/drivers/power/supply/Makefile
+@@ -131,3 +131,4 @@ obj-$(CONFIG_CHARGER_QCOM_SMB2)	+= qcom_smbx.o
+ obj-$(CONFIG_FUEL_GAUGE_MM8013)	+= mm8013.o
+ obj-$(CONFIG_MACSMC_POWER)	+= macsmc-power.o
+ obj-$(CONFIG_CHARGER_MAX77759)	+= max77759_charger.o
++obj-$(CONFIG_FUEL_GAUGE_SM5703)	+= sm5703_fuelgauge.o
+diff --git a/drivers/power/supply/sm5703_fuelgauge.c b/drivers/power/supply/sm5703_fuelgauge.c
+new file mode 100755
+index 000000000..e8b6985e9
+--- /dev/null
++++ b/drivers/power/supply/sm5703_fuelgauge.c
+@@ -0,0 +1,167 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Silicon Mitus SM5703 fuel gauge, read only.
++ *
++ * The bootloader leaves the gauge running with its battery model loaded;
++ * this reports what it measures. Register layout from the Samsung
++ * sm5703_fuelgauge driver: 8.8 fixed point words, bit 15 = sign.
++ */
++
++#include <linux/i2c.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/power_supply.h>
++
++#define SM5703_FG_REG_DEVICE_ID		0x00
++#define SM5703_FG_REG_SOC		0x05
++#define SM5703_FG_REG_OCV		0x06
++#define SM5703_FG_REG_VOLTAGE		0x07
++#define SM5703_FG_REG_CURRENT		0x08
++#define SM5703_FG_REG_TEMPERATURE	0x09
++
++struct sm5703_fg {
++	struct i2c_client *client;
++	struct power_supply *psy;
++};
++
++static int sm5703_fg_read(struct sm5703_fg *fg, u8 reg)
++{
++	return i2c_smbus_read_word_data(fg->client, reg);
++}
++
++/* volts or amps, 3.8 fixed point with sign bit 15, to micro units */
++static int sm5703_fg_micro(int raw)
++{
++	int v = ((raw & 0x0700) >> 8) * 1000000 + (raw & 0xff) * 1000000 / 256;
++
++	return raw & 0x8000 ? -v : v;
++}
++
++static const enum power_supply_property sm5703_fg_props[] = {
++	POWER_SUPPLY_PROP_STATUS,
++	POWER_SUPPLY_PROP_PRESENT,
++	POWER_SUPPLY_PROP_TECHNOLOGY,
++	POWER_SUPPLY_PROP_CAPACITY,
++	POWER_SUPPLY_PROP_VOLTAGE_NOW,
++	POWER_SUPPLY_PROP_VOLTAGE_OCV,
++	POWER_SUPPLY_PROP_CURRENT_NOW,
++	POWER_SUPPLY_PROP_TEMP,
++};
++
++static int sm5703_fg_get_property(struct power_supply *psy,
++				  enum power_supply_property psp,
++				  union power_supply_propval *val)
++{
++	struct sm5703_fg *fg = power_supply_get_drvdata(psy);
++	int raw, cur;
++
++	switch (psp) {
++	case POWER_SUPPLY_PROP_STATUS:
++		raw = sm5703_fg_read(fg, SM5703_FG_REG_SOC);
++		cur = sm5703_fg_read(fg, SM5703_FG_REG_CURRENT);
++		if (raw < 0 || cur < 0)
++			return -EIO;
++		cur = sm5703_fg_micro(cur);
++		if ((raw >> 8) >= 100 && cur < 50000)
++			val->intval = POWER_SUPPLY_STATUS_FULL;
++		else if (cur > 20000)
++			val->intval = POWER_SUPPLY_STATUS_CHARGING;
++		else if (cur < -20000)
++			val->intval = POWER_SUPPLY_STATUS_DISCHARGING;
++		else
++			val->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
++		return 0;
++	case POWER_SUPPLY_PROP_PRESENT:
++		val->intval = 1;
++		return 0;
++	case POWER_SUPPLY_PROP_TECHNOLOGY:
++		val->intval = POWER_SUPPLY_TECHNOLOGY_LION;
++		return 0;
++	case POWER_SUPPLY_PROP_CAPACITY:
++		raw = sm5703_fg_read(fg, SM5703_FG_REG_SOC);
++		if (raw < 0)
++			return raw;
++		val->intval = clamp((raw >> 8) + ((raw & 0xff) >= 128), 0, 100);
++		return 0;
++	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
++	case POWER_SUPPLY_PROP_VOLTAGE_OCV:
++		raw = sm5703_fg_read(fg, psp == POWER_SUPPLY_PROP_VOLTAGE_NOW ?
++				     SM5703_FG_REG_VOLTAGE : SM5703_FG_REG_OCV);
++		if (raw < 0)
++			return raw;
++		val->intval = sm5703_fg_micro(raw);
++		return 0;
++	case POWER_SUPPLY_PROP_CURRENT_NOW:
++		raw = sm5703_fg_read(fg, SM5703_FG_REG_CURRENT);
++		if (raw < 0)
++			return raw;
++		val->intval = sm5703_fg_micro(raw);
++		return 0;
++	case POWER_SUPPLY_PROP_TEMP:
++		/* tenths of a degree: 7.8 fixed point, sign bit 15 */
++		raw = sm5703_fg_read(fg, SM5703_FG_REG_TEMPERATURE);
++		if (raw < 0)
++			return raw;
++		val->intval = ((raw & 0x7f00) >> 8) * 10 + (raw & 0xff) * 10 / 256;
++		if (raw & 0x8000)
++			val->intval = -val->intval;
++		return 0;
++	default:
++		return -EINVAL;
++	}
++}
++
++static const struct power_supply_desc sm5703_fg_desc = {
++	.name = "sm5703-battery",
++	.type = POWER_SUPPLY_TYPE_BATTERY,
++	.properties = sm5703_fg_props,
++	.num_properties = ARRAY_SIZE(sm5703_fg_props),
++	.get_property = sm5703_fg_get_property,
++};
++
++static int sm5703_fg_probe(struct i2c_client *client)
++{
++	struct power_supply_config cfg = {};
++	struct sm5703_fg *fg;
++	int id;
++
++	fg = devm_kzalloc(&client->dev, sizeof(*fg), GFP_KERNEL);
++	if (!fg)
++		return -ENOMEM;
++	fg->client = client;
++
++	id = i2c_smbus_read_word_data(client, SM5703_FG_REG_DEVICE_ID);
++	if (id < 0)
++		return dev_err_probe(&client->dev, id, "no gauge\n");
++	dev_info(&client->dev, "SM5703 fuel gauge, id 0x%04x\n", id);
++
++	cfg.drv_data = fg;
++	cfg.fwnode = dev_fwnode(&client->dev);
++	fg->psy = devm_power_supply_register(&client->dev, &sm5703_fg_desc, &cfg);
++	return PTR_ERR_OR_ZERO(fg->psy);
++}
++
++static const struct of_device_id sm5703_fg_of_match[] = {
++	{ .compatible = "siliconmitus,sm5703-fuelgauge" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, sm5703_fg_of_match);
++
++static const struct i2c_device_id sm5703_fg_id[] = {
++	{ "sm5703-fuelgauge" },
++	{ }
++};
++MODULE_DEVICE_TABLE(i2c, sm5703_fg_id);
++
++static struct i2c_driver sm5703_fg_driver = {
++	.driver = {
++		.name = "sm5703-fuelgauge",
++		.of_match_table = sm5703_fg_of_match,
++	},
++	.probe = sm5703_fg_probe,
++	.id_table = sm5703_fg_id,
++};
++module_i2c_driver(sm5703_fg_driver);
++
++MODULE_DESCRIPTION("Silicon Mitus SM5703 fuel gauge (read only)");
++MODULE_LICENSE("GPL");
+-- 
+2.53.0
+

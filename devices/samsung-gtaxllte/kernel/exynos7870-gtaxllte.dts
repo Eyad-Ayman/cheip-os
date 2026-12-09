@@ -341,15 +341,22 @@
 
 /*
  * Battery: SM5703 fuel gauge at 0x71 on vendor i2c@13830000, SM5703 charger,
- * flash LED and regulators (MFD) at 0x49 on vendor i2c@13870000. The buses
- * only, no devices yet: the chip is read from user space (i2c-dev) before a
- * driver is written for it.
+ * flash LED and regulators (MFD) at 0x49 on vendor i2c@13870000. The
+ * fuel gauge is read only; the MFD bus has no device yet.
  */
 &i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	samsung,i2c-sda-delay = <100>;
 	samsung,i2c-max-bus-freq = <400000>;
 
 	status = "okay";
+
+	/* read only: 0007-power-supply-add-a-read-only-SM5703-fuel-gauge-driver.patch */
+	fuel-gauge@71 {
+		compatible = "siliconmitus,sm5703-fuelgauge";
+		reg = <0x71>;
+	};
 };
 
 &i2c4 {
@@ -357,6 +364,59 @@
 	samsung,i2c-max-bus-freq = <400000>;
 
 	status = "okay";
+};
+
+/*
+ * Wi-Fi + Bluetooth: Qualcomm QCA9377 (stock: qcacld cnss_sdio, BT "ROME").
+ * Wi-Fi on mmc1 (SDIO), WLAN_EN gpd3-6; Bluetooth on uart2, BT_EN gpd4-0.
+ * Both behind the DCDC_EN switch gpa0-6 (vendor cnss_dcdc_en, board rev 5+).
+ * ath10k_sdio and hci_uart (qca) with linux-firmware's public files.
+ */
+/ {
+	vdd_wlan_dcdc: regulator-wlan-dcdc {
+		compatible = "regulator-fixed";
+		regulator-name = "cnss_dcdc_en";
+		gpio = <&gpa0 6 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <4000>;
+		/* Bluetooth needs it too and has no supply property for it */
+		regulator-always-on;
+	};
+
+	pwrseq_mmc1: pwrseq-mmc1 {
+		compatible = "mmc-pwrseq-simple";
+		reset-gpios = <&gpd3 6 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&mmc1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sd1_clk &sd1_cmd &sd1_bus1 &sd1_bus4>;
+
+	mmc-pwrseq = <&pwrseq_mmc1>;
+	vmmc-supply = <&vdd_wlan_dcdc>;
+
+	bus-width = <4>;
+	fifo-depth = <64>;
+	samsung,dw-mshc-ciu-div = <3>;
+	samsung,dw-mshc-sdr-timing = <0 3>;
+	samsung,dw-mshc-ddr-timing = <1 2>;
+	non-removable;
+	cap-sd-highspeed;
+	cap-sdio-irq;
+	keep-power-in-suspend;
+
+	status = "okay";
+};
+
+&serial2 {
+	status = "okay";
+
+	bluetooth {
+		compatible = "qcom,qca9377-bt";
+		enable-gpios = <&gpd4 0 GPIO_ACTIVE_HIGH>;
+		max-speed = <3000000>;
+	};
 };
 
 /* I2C_SENSOR1 (vendor i2c@138D0000): K2HH accelerometer, CM3323 light sensor */
