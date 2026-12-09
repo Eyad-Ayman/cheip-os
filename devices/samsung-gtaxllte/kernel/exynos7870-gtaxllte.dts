@@ -457,6 +457,9 @@
 	vdd_wlan_dcdc: regulator-wlan-dcdc {
 		compatible = "regulator-fixed";
 		regulator-name = "cnss_dcdc_en";
+		/* the mmc core needs a voltage to set the SDIO OCR */
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
 		gpio = <&gpa0 6 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 		startup-delay-us = <4000>;
@@ -784,8 +787,12 @@
 	rt5659: audio-codec@1b {
 		compatible = "realtek,rt5659";
 		reg = <0x1b>;
-		interrupt-parent = <&gpd3>;
-		interrupts = <7 IRQ_TYPE_EDGE_BOTH>;
+		/*
+		 * No interrupt: the vendor DT names gpd3-7 here, but that pin
+		 * is CAM_TORCH_EN, and with no jack source set the driver
+		 * queued an uninitialised work item on every edge. The
+		 * headphone jack is sensed by its own pin (gpa0-5).
+		 */
 		/* both driven high to run, as the vendor driver does */
 		ldo1-en-gpios = <&gpd3 2 GPIO_ACTIVE_HIGH>;
 		reset-gpios = <&gpd3 3 GPIO_ACTIVE_HIGH>;
