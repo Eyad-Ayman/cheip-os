@@ -68,7 +68,8 @@ prepare() {
 build() {
 	unset LDFLAGS
 	make ARCH="$_carch" LLVM=1 HOSTLDFLAGS="-fuse-ld=lld" \
-		KBUILD_BUILD_VERSION="$((pkgrel + 1))-Eyad-Ayman" \n		KBUILD_BUILD_USER="Eyad-Ayman" KBUILD_BUILD_HOST="cheip-os"
+		KBUILD_BUILD_VERSION="$((pkgrel + 1))-Eyad-Ayman" \
+		KBUILD_BUILD_USER="Eyad-Ayman" KBUILD_BUILD_HOST="cheip-os"
 }
 
 package() {
