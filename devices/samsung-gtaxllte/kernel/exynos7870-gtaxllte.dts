@@ -640,7 +640,11 @@
 		compatible = "samsung,s1402x";
 		reg = <0x14880000 0x200>, <0x148f1000 0x4>;
 		reg-names = "mixer", "cfg";
-		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD_AMP>,
+		/*
+		 * The mixer registers sit behind APB_AUD (gate bit 2), not
+		 * APB_AUD_AMP: with APB_AUD off, the first access hangs the bus.
+		 */
+		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD>,
 			 <&cmu_dispaud CLK_GOUT_DISPAUD_MIXER_AUD_SYSCLK>,
 			 <&cmu_dispaud CLK_DOUT_DISPAUD_MIXER>;
 		clock-names = "pclk", "sysclk", "sysclk_div";
