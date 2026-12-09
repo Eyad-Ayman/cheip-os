@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=13
+pkgrel=14
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -33,7 +33,6 @@ source="
 	gtaxl-cpufreq.conf
 	gtaxl-audio-defaults
 	90-gtaxl-audio.rules
-	gtaxl-camera.conf
 	gtaxl-macs.initd
 	gtaxl-wifi-mac.conf
 "
@@ -55,7 +54,6 @@ package() {
 		"$pkgdir"/etc/modules-load.d/gtaxl-cpufreq.conf
 	install -Dm755 "$srcdir"/gtaxl-audio-defaults 		"$pkgdir"/usr/libexec/gtaxl-audio-defaults
 	install -Dm644 "$srcdir"/90-gtaxl-audio.rules 		"$pkgdir"/usr/lib/udev/rules.d/90-gtaxl-audio.rules
-	install -Dm644 "$srcdir"/gtaxl-camera.conf 		"$pkgdir"/etc/modprobe.d/gtaxl-camera.conf
 	install -Dm755 "$srcdir"/gtaxl-macs.initd 		"$pkgdir"/etc/init.d/gtaxl-macs
 	install -Dm644 "$srcdir"/gtaxl-wifi-mac.conf 		"$pkgdir"/etc/NetworkManager/conf.d/gtaxl-wifi-mac.conf
 }
@@ -68,7 +66,6 @@ sha512sums="
 1e8fa3bfbbea19a1291cdb91f1729ad7133a2afad1ac811847155865d3a2a42d1838c1876814ca351d7bd8e3f7ed79f8103d529d12aafe39ce84d496dd181027  gtaxl-cpufreq.conf
 2daa8615947480737777361c48c729450fdb928083bf569da8e3e0967b1ed799c81b2066533babfdd2458b9d18fededcf2674a2a45fd4e338bd733aea3f79daa  gtaxl-audio-defaults
 ebb836e297f8fafe7b0727e1c2b3e7f66130333db27f012e0cd235fea03e191935e61b9697de91f41a58439df21f5368efe1426d1712cdf2df29d8ce75c60562  90-gtaxl-audio.rules
-aa95d9b771c1cf2aba5fc4bd48f2e240ef3bda37ca56f17a5cb97da2d089847691e5ff2589ca82cb3fa7458c18840a6d4781e30c21bdcdc53e80f819e00c20a4  gtaxl-camera.conf
 df81d6384d8281959fd9243004432501e311e4b93a9542e3930347220dc067195626b028c8e3c6371a08ae824f27a0fa33989cb9a8b23b034d55ea9f69b44fd5  gtaxl-macs.initd
 31cd084061fd9192bf8d004e5d3063b3d9087fdb874cc334d5bccdcd1c57b685a09927cb5c6a958bbc03856ce555cf0f9abdcdd2d122a5e5ca0a662211e29984  gtaxl-wifi-mac.conf
 "
