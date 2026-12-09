@@ -1,4 +1,4 @@
-From d2c21f9f3e90a10e4ae9b71b0de6a40f5aa9c6f7 Mon Sep 17 00:00:00 2001
+From 8787562690170e9e33f887522d3279c95da3968b Mon Sep 17 00:00:00 2001
 From: Eyad Ayman <cheip-os@users.noreply.github.com>
 Date: Wed, 9 Dec 2026 19:54:24 +0200
 Subject: [PATCH] media: add an S5K4H5YC sensor driver and an Exynos7870 CSIS
@@ -25,8 +25,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  drivers/media/platform/samsung/Makefile       |   1 +
  .../platform/samsung/exynos7870-csis/Kconfig  |  18 +
  .../platform/samsung/exynos7870-csis/Makefile |   2 +
- .../samsung/exynos7870-csis/exynos7870-csis.c | 842 ++++++++++++++++
- 8 files changed, 1771 insertions(+)
+ .../samsung/exynos7870-csis/exynos7870-csis.c | 847 +++++++++++++++++
+ 8 files changed, 1776 insertions(+)
  create mode 100755 drivers/media/i2c/s5k4h5yc.c
  create mode 100644 drivers/media/platform/samsung/exynos7870-csis/Kconfig
  create mode 100644 drivers/media/platform/samsung/exynos7870-csis/Makefile
@@ -1025,10 +1025,10 @@ index 000000000..fe214474b
 +obj-$(CONFIG_VIDEO_EXYNOS7870_CSIS) += exynos7870-csis.o
 diff --git a/drivers/media/platform/samsung/exynos7870-csis/exynos7870-csis.c b/drivers/media/platform/samsung/exynos7870-csis/exynos7870-csis.c
 new file mode 100755
-index 000000000..d1c95d842
+index 000000000..b44f0a95b
 --- /dev/null
 +++ b/drivers/media/platform/samsung/exynos7870-csis/exynos7870-csis.c
-@@ -0,0 +1,842 @@
+@@ -0,0 +1,847 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Exynos7870 MIPI CSI-2 receiver (CSIS v4.1) with its built-in DMA writer,
@@ -1184,11 +1184,16 @@ index 000000000..d1c95d842
 +
 +	spin_lock(&csis->slock);
 +
-+	if (src1 & INT1_DMA_ERROR) {
++	/*
++	 * With the SysMMU in bypass the DMA reports an AXI write response
++	 * error (BRESP) about once per 4 KiB page, although every byte
++	 * lands (test patterns come out exact). The error interrupt is left
++	 * masked so it cannot fire hundreds of times a frame; the read-to-
++	 * clear error code is only sampled once per frame.
++	 */
++	if ((src1 & INT1_DMA_FRM_END(0)) &&
++	    readl(csis->regs + CSIS_DMA_ERR_CODE))
 +		csis->errors++;
-+		dev_err_ratelimited(csis->dev, "DMA error, code %#x\n",
-+				    readl(csis->regs + CSIS_DMA_ERR_CODE));
-+	}
 +
 +	/* A frame has been written out */
 +	if ((src1 & INT1_DMA_FRM_END(0)) && csis->active) {
@@ -1251,7 +1256,7 @@ index 000000000..d1c95d842
 +	writel(0, r + CSIS_DMA0_FMT);		/* 2D, 16 bit per pixel */
 +
 +	writel(0, r + CSIS_INT_MSK0);
-+	writel(INT1_DMA_FRM_START(0) | INT1_DMA_FRM_END(0) | INT1_DMA_ERROR,
++	writel(INT1_DMA_FRM_START(0) | INT1_DMA_FRM_END(0),
 +	       r + CSIS_INT_MSK1);
 +	writel(0xffffffff, r + CSIS_INT_SRC0);
 +	writel(0xffffffff, r + CSIS_INT_SRC1);
@@ -1415,7 +1420,7 @@ index 000000000..d1c95d842
 +			  csis->scratch_addr);
 +	csis->scratch = NULL;
 +	if (csis->errors)
-+		dev_warn(csis->dev, "%u DMA errors in %u frames\n",
++		dev_dbg(csis->dev, "%u of %u frames flagged an AXI write error\n",
 +			 csis->errors, csis->sequence);
 +}
 +

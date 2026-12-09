@@ -11,7 +11,7 @@
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=19
+pkgrel=20
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -113,5 +113,5 @@ e84e047309e719eeee76a821073f27c1af986f6ca089a90bb062d114753a0af7bbb1b6b11889b59f
 78b697448decda9949a64cfc35a89f63f7010ff5f04a4704596d16143ae34d52096678a05b13b89195fe3eed678869d6bfc2cf132817ffda3c67d4661d49e05e  0009-clk-samsung-exynos7870-describe-the-audio-PLL-as-fractional.patch
 21bd8eb456d3c5754870f86e251c26a0070ab36865e129269d85fa4f5948ea2036bb6b1deccb472775594e73f928ea61ce344637b59a4ebb09fb17185cca534f  0010-ASoC-add-the-Galaxy-Tab-A-10.1-2016-sound.patch
 7570a6142b9440d2d4074a27cc4353ae276fee7ef1c11ceeabe2bc177c9824238718d4e65ae8fb2e87cb3b299673cb58444fbbdafbf5497d1be06c9fc7dcaf5b  0011-cpufreq-add-an-Exynos7870-driver.patch
-e99bd411f63852e2b5bfc06e7c6dfa0c983fab8051e1abefed1a1b36b3cfe614c0e2786641d285b872fc68e6a8a3c6b8b0162a0d936ff2a226acaad3221b9126  0012-media-add-the-Galaxy-Tab-A-10.1-2016-rear-camera.patch
+823b920fbc6e831edb558b00dc8a5d3b23b698ca5ba35bee036775af9751407f12aaa36dcdd510e242de17106362b1e6256bee9fa5d275fd603e9f666b664213  0012-media-add-the-Galaxy-Tab-A-10.1-2016-rear-camera.patch
 "
