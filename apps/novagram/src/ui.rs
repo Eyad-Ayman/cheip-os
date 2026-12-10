@@ -24,6 +24,10 @@ thread_local! {
     /// a quote tapped whose message is not loaded yet: its id, pages left to try
     static JUMP: std::cell::Cell<(i32, u8)> = const { std::cell::Cell::new((0, 0)) };
     static FLASH: slint::Timer = slint::Timer::default();
+    static VIDEO_TICK: slint::Timer = slint::Timer::default();
+    static AUDIO_TICK: slint::Timer = slint::Timer::default();
+    /// the photo the viewer shows (its message)
+    static VIEWER_AT: std::cell::Cell<i32> = const { std::cell::Cell::new(0) };
     /// the chat, message and kind of the notification being posted
     static LAST_NOTE: std::cell::Cell<(i64, i32, bool)> = const { std::cell::Cell::new((0, 0, false)) };
 }
@@ -159,6 +163,8 @@ fn msg_items(v: &View) -> Vec<NovaMsg> {
             reply_who: reply_who.into(),
             reply_text: reply_text.into(),
             reply_id: m.reply,
+            play: m.play,
+            dur: if m.dur > 0 { format!("{}:{:02}", m.dur / 60, m.dur % 60).into() } else { "".into() },
             reacts: ModelRc::new(VecModel::from(m.reacts.iter().map(|(e, n, mine)| NovaReact { e: e.clone().into(), n: *n, mine: *mine }).collect::<Vec<_>>())),
             fwd: m.fwd.clone().into(),
             file: m.file,
@@ -351,6 +357,96 @@ fn jump(ui: &Win, v: &View, id: i32) -> bool {
     true
 }
 
+fn mmss(s: f64) -> String {
+    let s = s.max(0.0) as i64;
+    format!("{}:{:02}", s / 60, s % 60)
+}
+
+/// A video in the player, music in the bar over the chat
+fn play_media(ui: &Win, path: &str, kind: i32, title: &str) {
+    let Some(h) = HOST.get() else {
+        toast(ui, &tg::tr("Playing is not available here"));
+        return;
+    };
+    let app = ui.global::<Nova>();
+    // one sound at a time
+    {
+        let vw = view();
+        let mut v = vw.borrow_mut();
+        if v.playing.take().is_some() {
+            (h.stop)();
+            set_playing(ui, &v);
+        }
+    }
+    if kind == 2 {
+        if app.get_audio_on() {
+            (h.stop)();
+            app.set_audio_on(false);
+        }
+        if !(h.video_open)(ui, path) {
+            toast(ui, &tg::tr("This video cannot be played"));
+            return;
+        }
+        app.set_video_on(true);
+        let w = ui.as_weak();
+        VIDEO_TICK.with(|t| {
+            t.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(250), move || {
+                let Some(ui) = w.upgrade() else { return };
+                let app = ui.global::<Nova>();
+                if !app.get_video_on() {
+                    VIDEO_TICK.with(|t| t.stop());
+                    return;
+                }
+                let (pos, len, playing) = (h.video_state)();
+                app.set_video_playing(playing);
+                app.set_video_pos(if len > 0.0 { (pos / len).clamp(0.0, 1.0) as f32 } else { 0.0 });
+                app.set_video_time(format!("{} / {}", mmss(pos), mmss(len)).into());
+            })
+        });
+        return;
+    }
+    if !(h.play)(path) {
+        toast(ui, &tg::tr("This file cannot be played"));
+        return;
+    }
+    app.set_audio_title(title.into());
+    app.set_audio_on(true);
+    app.set_audio_playing(true);
+    let w = ui.as_weak();
+    AUDIO_TICK.with(|t| {
+        t.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(250), move || {
+            let Some(ui) = w.upgrade() else { return };
+            let app = ui.global::<Nova>();
+            if !app.get_audio_on() {
+                AUDIO_TICK.with(|t| t.stop());
+                return;
+            }
+            let (pos, len, going) = (h.play_pos)();
+            if !going && app.get_audio_playing() && pos >= len - 0.5 {
+                app.set_audio_playing(false);
+                app.set_audio_pos(0.0);
+                return;
+            }
+            app.set_audio_pos(if len > 0.0 { (pos / len).clamp(0.0, 1.0) as f32 } else { 0.0 });
+            app.set_audio_time(format!("{} / {}", mmss(pos), mmss(len)).into());
+        })
+    });
+}
+
+/// The viewer on the photo of message `mid`, with its place among the
+/// photos of the chat that are on screen
+fn show_photo(ui: &Win, v: &View, mid: i32) {
+    let ids: Vec<i32> = v.msgs.iter().filter(|m| v.photos.contains_key(&m.id)).map(|m| m.id).collect();
+    let Some(i) = ids.iter().position(|x| *x == mid) else { return };
+    let app = ui.global::<Nova>();
+    if let Some(img) = v.photos.get(&mid) {
+        app.set_viewer(img.clone());
+    }
+    app.set_viewer_count(ids.len() as i32);
+    app.set_viewer_index(i as i32);
+    VIEWER_AT.with(|c| c.set(mid));
+}
+
 /// A chat on screen (from the list, from a contact, from sharing)
 fn open_chat(ui: &Win, id: i64) {
     let app = ui.global::<Nova>();
@@ -529,6 +625,10 @@ fn on_event(ui: &Win, view: &Rc<RefCell<View>>, e: Ev, notify: fn(&Win, &str, &s
                     }
                 }
             }
+        }
+        Ev::Media(_mid, path, kind, title) => {
+            drop(v);
+            play_media(ui, &path, kind, &title);
         }
         Ev::Left(id) => {
             v.chats.retain(|c| c.id != id);
@@ -1145,6 +1245,60 @@ pub fn wire(ui: &Win, notify: fn(&Win, &str, &str)) {
             }
         }));
     });
+    // ---- photos, videos and music, played here ----
+    let w = ui.as_weak();
+    app.on_viewer_at(move |mid| {
+        if let Some(ui) = w.upgrade() {
+            show_photo(&ui, &view().borrow(), mid);
+        }
+    });
+    let w = ui.as_weak();
+    app.on_viewer_step(move |d| {
+        let Some(ui) = w.upgrade() else { return };
+        let vw = view();
+        let v = vw.borrow();
+        let ids: Vec<i32> = v.msgs.iter().filter(|m| v.photos.contains_key(&m.id)).map(|m| m.id).collect();
+        let at = VIEWER_AT.with(|c| c.get());
+        let Some(i) = ids.iter().position(|x| *x == at) else { return };
+        let j = i as i32 + d.signum();
+        if j >= 0 && (j as usize) < ids.len() {
+            show_photo(&ui, &v, ids[j as usize]);
+        }
+    });
+    app.on_watch(|mid| send(Cmd::Watch(mid)));
+    app.on_video_toggle(|| {
+        if let Some(h) = HOST.get() {
+            (h.video_toggle)();
+        }
+    });
+    app.on_video_seek(|f| {
+        if let Some(h) = HOST.get() {
+            (h.video_seek)(f);
+        }
+    });
+    let w = ui.as_weak();
+    app.on_video_close(move || {
+        if let Some(h) = HOST.get() {
+            (h.video_close)();
+        }
+        if let Some(ui) = w.upgrade() {
+            ui.global::<Nova>().set_video_on(false);
+        }
+    });
+    let w = ui.as_weak();
+    app.on_audio_toggle(move || {
+        let (Some(ui), Some(h)) = (w.upgrade(), HOST.get()) else { return };
+        let app = ui.global::<Nova>();
+        let now = !app.get_audio_playing();
+        (h.pause)(!now);
+        app.set_audio_playing(now);
+    });
+    let w = ui.as_weak();
+    app.on_audio_close(move || {
+        let (Some(ui), Some(h)) = (w.upgrade(), HOST.get()) else { return };
+        (h.stop)();
+        ui.global::<Nova>().set_audio_on(false);
+    });
     // ---- the chat's own menu ----
     let w = ui.as_weak();
     app.on_chat_menu_open(move || {
@@ -1396,6 +1550,14 @@ pub struct Host {
     pub stop: fn(),
     /// the ring of a call coming in, on and off
     pub ring: fn(bool),
+    /// a video in Novagram's player: open (false when it cannot play),
+    /// play or pause, go to a point (0 to 1), close, and where it is
+    /// (seconds, length, playing)
+    pub video_open: fn(&Win, &str) -> bool,
+    pub video_toggle: fn(),
+    pub video_seek: fn(f32),
+    pub video_close: fn(),
+    pub video_state: fn() -> (f64, f64, bool),
     /// a call comes in: the screen lights up
     pub wake: fn(&Win),
     /// the call's sound through the loudspeaker (or the earpiece)

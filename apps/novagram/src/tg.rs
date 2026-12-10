@@ -71,6 +71,8 @@ pub enum Cmd {
     SendTo(i64, String, i32),
     /// play a voice message from a notification: chat, message
     Listen(i64, i32),
+    /// a video or a piece of music of the open chat, to play it here
+    Watch(i32),
     /// a chat on and off: notifications muted, a person blocked
     MuteChat(i64, bool),
     Block(i64, bool),
@@ -149,6 +151,9 @@ pub struct MsgRow {
     pub wave: Vec<u8>,
     /// the reactions under it: emoji, how many, one of them is mine
     pub reacts: Vec<(String, i32, bool)>,
+    /// something Novagram plays itself: 2 a video (or GIF), 3 music; seconds
+    pub play: i32,
+    pub dur: i32,
 }
 
 pub enum Ev {
@@ -196,6 +201,8 @@ pub enum Ev {
     Profile(ProfileInfo),
     /// out of this chat: it closes
     Left(i64),
+    /// a video or music on disk, ready to play: message, file, kind, title
+    Media(i32, String, i32, String),
 }
 
 #[derive(Clone, Default, Debug)]
@@ -408,7 +415,7 @@ fn msg_row(m: &Message, group: bool) -> MsgRow {
         date,
         reply: m.reply_to_message_id().unwrap_or(0),
         fwd: fwd_label(m),
-        file: !service && v.is_none() && matches!(m.media(), Some(Media::Document(_))),
+        file: !service && v.is_none() && matches!(m.media(), Some(Media::Document(_))) && playable(m).0 == 0,
         buttons: buttons(m),
         keys: match m.reply_markup() {
             Some(tl::enums::ReplyMarkup::ReplyInlineMarkup(_)) => 1,
@@ -420,6 +427,31 @@ fn msg_row(m: &Message, group: bool) -> MsgRow {
         secs: v.as_ref().map(|x| x.0).unwrap_or(0),
         wave: v.map(|x| x.1).unwrap_or_default(),
         reacts: reacts_of(m),
+        play: playable(m).0,
+        dur: playable(m).1,
+    }
+}
+
+/// A video (2) or a piece of music (3), and how long it lasts
+fn playable(m: &Message) -> (i32, i32) {
+    let Some(Media::Document(d)) = m.media() else { return (0, 0) };
+    let mime = d.mime_type().unwrap_or("").to_string();
+    let Some(tl::enums::Document::Document(doc)) = d.raw.document.as_ref() else { return (0, 0) };
+    let mut secs = 0.0;
+    for a in &doc.attributes {
+        match a {
+            tl::enums::DocumentAttribute::Audio(a) if a.voice => return (0, 0),
+            tl::enums::DocumentAttribute::Audio(a) => secs = a.duration as f64,
+            tl::enums::DocumentAttribute::Video(v) => secs = v.duration,
+            _ => {}
+        }
+    }
+    if mime.starts_with("video/") || d.is_animated() {
+        (2, secs as i32)
+    } else if mime.starts_with("audio/") {
+        (3, secs as i32)
+    } else {
+        (0, 0)
     }
 }
 
@@ -1686,6 +1718,40 @@ impl Worker {
             }
             Cmd::Engine(l) => self.engine_line(l).await,
             Cmd::React(mid, e) => self.react(mid, e).await,
+            Cmd::Watch(mid) => {
+                let Some(chat) = self.open.as_ref().map(|o| o.id) else { return false };
+                let Some(m) = self.one(mid).await else { return false };
+                let (kind, _) = playable(&m);
+                let (ext, title) = match m.media() {
+                    Some(Media::Document(d)) => {
+                        let name = d.name().unwrap_or("").to_string();
+                        let ext = std::path::Path::new(&name).extension().map(|e| e.to_string_lossy().to_string()).unwrap_or_else(|| if kind == 3 { "mp3".into() } else { "mp4".into() });
+                        let title = match (d.performer(), d.audio_title()) {
+                            (Some(p), Some(t)) => format!("{p} · {t}"),
+                            (_, Some(t)) => t.to_string(),
+                            _ => name,
+                        };
+                        (ext, title)
+                    }
+                    _ => return false,
+                };
+                let dir = data_dir().join("media");
+                let _ = std::fs::create_dir_all(&dir);
+                let path = dir.join(format!("{chat}-{mid}.{ext}"));
+                if !path.exists() {
+                    self.ev(Ev::Status(if kind == 3 { tr("Loading the music") } else { tr("Loading the video") }));
+                    let part = dir.join(format!("{chat}-{mid}.part"));
+                    let ok = m.download_media(&part).await.unwrap_or(false);
+                    self.ev(Ev::Status(String::new()));
+                    if !ok {
+                        let _ = std::fs::remove_file(&part);
+                        self.ev(Ev::Toast(tr("Could not load it")));
+                        return false;
+                    }
+                    let _ = std::fs::rename(&part, &path);
+                }
+                self.ev(Ev::Media(mid, path.to_string_lossy().to_string(), kind, title));
+            }
             Cmd::MuteChat(chat, on) => {
                 let Some((peer, _)) = self.peers.get(&chat).cloned() else { return false };
                 let r = self

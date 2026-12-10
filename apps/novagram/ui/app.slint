@@ -32,6 +32,8 @@ export struct NovaMsg {
     voice: bool, secs: int, wave: [int], playing: bool, progress: float,
     sel: bool,
     reacts: [NovaReact],
+    // played in Novagram: 2 a video, 3 music; how long
+    play: int, dur: string,
 }
 
 // Colours and fonts are the system's (the theme chosen in Settings), like
@@ -153,6 +155,21 @@ export global Nova {
     // a picture on the whole screen
     in-out property <bool> viewing;
     in-out property <image> viewer;
+    // the photos of the chat, one after the other in the viewer
+    in property <int> viewer-count;
+    in property <int> viewer-index;
+    // a video playing in Novagram's own player
+    in-out property <bool> video-on;
+    in property <image> video-frame;
+    in property <bool> video-playing;
+    in property <float> video-pos;
+    in property <string> video-time;
+    // music of a chat playing, in a bar over the chat
+    in property <bool> audio-on;
+    in property <string> audio-title;
+    in property <bool> audio-playing;
+    in property <float> audio-pos;
+    in property <string> audio-time;
     in-out property <bool> confirm-delete;
     // a Telegram call: 0 ringing here, 1 ringing there, 2 keys, 3 connecting,
     // 4 talking, 5 reconnecting, 6 over (the reason in call-end)
@@ -216,6 +233,14 @@ export global Nova {
     callback my-profile();
     callback set-photo();
     callback chat-menu-open();
+    callback watch(int);
+    callback viewer-step(int);
+    callback viewer-at(int);
+    callback video-toggle();
+    callback video-seek(float);
+    callback video-close();
+    callback audio-toggle();
+    callback audio-close();
     callback chat-mute(bool);
     callback chat-block(bool);
     callback chat-clear();
@@ -489,10 +514,10 @@ component Bubble inherits Rectangle {
     property <length> pad: 14px;
     property <length> shift: Nova.selecting && !root.m.out ? 34px : 0px;
     property <bool> quoted: root.m.reply-who != "" || root.m.reply-text != "";
-    property <bool> filerow: root.m.media != "" && !root.m.has-photo && !root.m.voice;
+    property <bool> filerow: root.m.media != "" && !root.m.has-photo && !root.m.voice && root.m.play == 0;
     property <length> bw: min(root.maxw - root.shift, max(
         tx.preferred-width, meta.preferred-width + 8px, snd.preferred-width, fw.preferred-width,
-        root.m.has-photo ? 240px : 0px, root.m.voice ? 216px : 0px, root.quoted ? 180px : 0px,
+        root.m.has-photo ? 240px : 0px, root.m.voice ? 216px : 0px, root.quoted ? 180px : 0px, root.m.play == 2 ? 240px : 0px, root.m.play == 3 ? 230px : 0px,
         root.filerow ? md.preferred-width + (root.m.file ? 52px : 0px) : 0px,
         root.m.reacts.length * 62px - 2 * root.pad + 8px) + 2 * root.pad);
     property <length> ph: root.m.has-photo ? min(300px, (root.bw - 8px) * root.m.photo.height / max(1, root.m.photo.width)) : 0px;
@@ -502,7 +527,7 @@ component Bubble inherits Rectangle {
     property <length> o-r: root.o-f + (root.m.fwd != "" ? 20px : 0px);
     property <length> o-p: root.o-r + (root.quoted ? 48px : 0px);
     property <length> o-v: root.o-p + (root.m.has-photo ? root.ph + 8px : 0px);
-    property <length> o-m: root.o-v + (root.m.voice ? 50px : 0px);
+    property <length> o-m: root.o-v + (root.m.voice ? 50px : 0px) + (root.m.play == 2 ? 168px : root.m.play == 3 ? 52px : 0px);
     property <length> o-t: root.o-m + (root.filerow ? (root.m.file ? 46px : 26px) : 0px);
     property <length> o-x: root.o-t + (root.m.text != "" ? tx.preferred-height + 4px : 0px);
     property <length> bh: root.o-x + (root.m.reacts.length > 0 ? 36px : 0px) + 22px;
@@ -570,7 +595,8 @@ component Bubble inherits Rectangle {
                 if (root.drag != 0) { }
                 else if (hold.fired) { hold.fired = false; }
                 else if (Nova.selecting) { Nova.toggle(root.m.id); }
-                else if (root.m.has-photo) { Nova.viewer = root.m.photo; Nova.viewing = true; }
+                else if (root.m.has-photo) { Nova.viewer = root.m.photo; Nova.viewing = true; Nova.viewer-at(root.m.id); }
+                else if (root.m.play > 0) { Nova.watch(root.m.id); }
                 else if (root.m.file) { Nova.download(root.m.id); }
             }
         }
@@ -603,6 +629,25 @@ component Bubble inherits Rectangle {
             Image { width: parent.width; height: parent.height; source: root.m.photo; image-fit: cover; }
         }
         if root.m.voice: VoiceRow { x: root.pad - 4px; y: root.o-v; width: parent.width - 2 * root.pad + 4px; m: root.m; }
+        // a video: a dark tile with play and its length; a tap plays it here
+        if root.m.play == 2: Rectangle {
+            x: 4px; y: root.o-v - (root.o-v == 8px ? 4px : 0px); width: parent.width - 8px; height: 160px; border-radius: 14px; background: #101215;
+            Rectangle { width: 56px; height: 56px; border-radius: 28px; background: #00000080; Ic { d: Ph.play; size: 28px; tint: #ffffff; } }
+            if root.m.dur != "": Rectangle {
+                x: 8px; y: 8px; height: 22px; width: vd.preferred-width + 14px; border-radius: 11px; background: #00000090;
+                vd := Text { text: root.m.dur; color: #ffffff; font-family: Ink.body; font-size: 12px; }
+            }
+        }
+        // music: play, the title, how long
+        if root.m.play == 3: Rectangle {
+            x: root.pad - 4px; y: root.o-v; width: parent.width - 2 * root.pad + 4px; height: 44px;
+            Rectangle {
+                width: 44px; height: 44px; x: 0; border-radius: 22px; background: root.m.out ? Theme.on-primary-container.with-alpha(0.16) : Ink.amber;
+                Ic { d: Ph.play; size: 20px; tint: root.m.out ? Theme.on-primary-container : Ink.on-amber; }
+            }
+            Text { x: 54px; y: 2px; width: parent.width - 54px; text: root.m.media; overflow: elide; color: root.m.out ? Theme.on-primary-container : Ink.cream; font-family: Ink.body; font-size: 14px; font-weight: 600; }
+            Text { x: 54px; y: 23px; text: root.m.dur; color: root.m.out ? Theme.on-primary-container.with-alpha(0.7) : Ink.muted; font-family: Ink.body; font-size: 12px; }
+        }
         if root.filerow && root.m.file: Rectangle {
             x: root.pad - 4px; y: root.o-m; width: 40px; height: 40px; border-radius: 20px;
             background: root.m.out ? Theme.on-primary-container.with-alpha(0.16) : Ink.amber.with-alpha(0.18);
@@ -844,6 +889,15 @@ component Chat inherits Rectangle {
             }
         }
     }
+    // music playing: its bar under the top
+    if Nova.audio-on: Rectangle {
+        y: 92px; height: 48px; background: Ink.surface;
+        Rectangle { y: parent.height - 2px; height: 2px; width: parent.width * Nova.audio-pos; background: Ink.amber; }
+        IconBtn { x: 4px; y: 2px; icon: Nova.audio-playing ? Ph.pause : Ph.play; clicked => { Nova.audio-toggle(); } }
+        Text { x: 52px; y: 6px; width: parent.width - 110px; text: Nova.audio-title; overflow: elide; color: Ink.cream; font-family: Ink.body; font-size: 14px; font-weight: 600; }
+        Text { x: 52px; y: 25px; text: Nova.audio-time; color: Ink.muted; font-family: Ink.body; font-size: 12px; }
+        IconBtn { x: parent.width - 48px; y: 2px; icon: Ph.x; size: 18px; clicked => { Nova.audio-close(); } }
+    }
     // one message chosen: a reaction one tap away, as in Telegram
     if Nova.selecting && Nova.sel-count == 1 && Nova.chat-kind != 2: Rectangle {
         x: 12px; y: 96px; width: min(parent.width - 24px, 340px); height: 48px; border-radius: 24px; background: Ink.surface-hi;
@@ -991,6 +1045,82 @@ component NewChat inherits Rectangle {
 }
 
 // The whole app, for a window of its own or for a place inside the shell
+// A photo on the whole screen: two fingers or a double tap zoom it, one
+// finger moves it when zoomed, a swipe goes to the photo before or after
+component PhotoViewer inherits Rectangle {
+    background: #000000;
+    property <float> zoom: 1;
+    property <float> z0: 1;
+    property <length> ox;
+    property <length> oy;
+    property <length> lx;
+    property <length> ly;
+    property <length> sx;
+    property <bool> chrome: true;
+    property <image> shown: Nova.viewer;
+    changed shown => { root.zoom = 1; root.ox = 0; root.oy = 0; }
+    Image {
+        width: parent.width * root.zoom; height: parent.height * root.zoom;
+        x: (parent.width - self.width) / 2 + root.ox; y: (parent.height - self.height) / 2 + root.oy;
+        source: Nova.viewer; image-fit: contain;
+    }
+    pinch := ScaleRotateGestureHandler {
+        started => { root.z0 = root.zoom; }
+        updated => { root.zoom = max(1, min(6, root.z0 * self.scale)); if (root.zoom == 1) { root.ox = 0; root.oy = 0; } }
+        TouchArea {
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) { root.lx = self.mouse-x; root.ly = self.mouse-y; root.sx = self.mouse-x; }
+                if (e.kind == PointerEventKind.up && root.zoom == 1 && !pinch.active) {
+                    let d = self.mouse-x - root.sx;
+                    if (d < -80px) { Nova.viewer-step(1); } else if (d > 80px) { Nova.viewer-step(-1); }
+                }
+            }
+            moved => {
+                if (pinch.active || root.zoom == 1) { return; }
+                root.ox += self.mouse-x - root.lx; root.oy += self.mouse-y - root.ly;
+                root.lx = self.mouse-x; root.ly = self.mouse-y;
+            }
+            clicked => { root.chrome = !root.chrome; }
+            double-clicked => { if (root.zoom > 1) { root.zoom = 1; root.ox = 0; root.oy = 0; } else { root.zoom = 2.5; } }
+        }
+    }
+    if root.chrome: Rectangle {
+        height: 90px; y: 0; background: @linear-gradient(180deg, #000000b0 0%, #00000000 100%);
+        IconBtn { x: 6px; y: 38px; icon: Ph.x; tint: #ffffff; clicked => { Nova.viewing = false; } }
+        if Nova.viewer-count > 1: Text { x: 60px; y: 38px; height: 44px; vertical-alignment: center; text: (Nova.viewer-index + 1) + " / " + Nova.viewer-count; color: #ffffff; font-family: Ink.body; font-size: 15px; }
+    }
+}
+
+// Novagram's own video player: play and pause, a bar to move in it, close
+component VideoPlayer inherits Rectangle {
+    background: #000000;
+    property <bool> chrome: true;
+    TouchArea { clicked => { root.chrome = !root.chrome; } }
+    Image { width: parent.width; height: parent.height; source: Nova.video-frame; image-fit: contain; }
+    if root.chrome: Rectangle {
+        height: 90px; y: 0; background: @linear-gradient(180deg, #000000b0 0%, #00000000 100%);
+        IconBtn { x: 6px; y: 38px; icon: Ph.x; tint: #ffffff; clicked => { Nova.video-close(); } }
+    }
+    if root.chrome: Rectangle {
+        y: parent.height - 120px; height: 120px; background: @linear-gradient(0deg, #000000c0 0%, #00000000 100%);
+        Rectangle {
+            x: 20px; y: 30px; width: 56px; height: 56px; border-radius: 28px; background: #ffffff30;
+            Ic { d: Nova.video-playing ? Ph.pause : Ph.play; size: 28px; tint: #ffffff; }
+            TouchArea { clicked => { Nova.video-toggle(); } }
+        }
+        Text { x: parent.width - self.width - 20px; y: 44px; text: Nova.video-time; color: #ffffff; font-family: Ink.body; font-size: 13px; }
+        bar := Rectangle {
+            x: 90px; y: 56px; width: parent.width - 200px; height: 4px; border-radius: 2px; background: #ffffff40;
+            Rectangle { x: 0; width: parent.width * Nova.video-pos; height: parent.height; border-radius: 2px; background: Ink.amber; }
+            Rectangle { x: parent.width * Nova.video-pos - 8px; y: -6px; width: 16px; height: 16px; border-radius: 8px; background: Ink.amber; }
+        }
+        TouchArea {
+            x: bar.x; width: bar.width; y: 36px; height: 44px;
+            clicked => { Nova.video-seek(max(0, min(1, self.mouse-x / bar.width))); }
+        }
+    }
+}
+
 export component NovaApp inherits Rectangle {
     background: Ink.bg;
     init => { Nova.opened(); }
@@ -1057,12 +1187,8 @@ export component NovaApp inherits Rectangle {
         }
     }
     // a picture on the whole screen; a tap closes it
-    if Nova.viewing: Rectangle {
-        background: #000000;
-        Image { width: parent.width; height: parent.height; source: Nova.viewer; image-fit: contain; }
-        TouchArea { clicked => { Nova.viewing = false; } }
-        IconBtn { x: 6px; y: 38px; icon: Ph.x; tint: #ffffff; clicked => { Nova.viewing = false; } }
-    }
+    if Nova.viewing: PhotoViewer { }
+    if Nova.video-on: VideoPlayer { }
     // what a bot answered, waiting for OK
     if Nova.alert != "": Rectangle {
         background: #000000a0;

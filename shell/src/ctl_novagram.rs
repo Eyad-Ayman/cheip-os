@@ -97,6 +97,11 @@ pub fn wire(ui: &Win) {
         pause: voice::pause,
         play_pos: voice::play_pos,
         stop: voice::stop,
+        video_open: video::open,
+        video_toggle: video::toggle,
+        video_seek: video::seek,
+        video_close: video::close,
+        video_state: video::state,
         ring: |on| {
             if let Some(st) = crate::controller::shared() {
                 if let Ok(mut st) = st.try_borrow_mut() {
@@ -288,4 +293,77 @@ pub fn forget() {
 /// Screenshots: chats and one conversation, nothing from the network
 pub fn preview(ui: &Win) {
     ui::demo(ui);
+}
+
+
+/// Novagram's video player: the system's player (GStreamer), its pictures
+/// into the Novagram window
+mod video {
+    use super::Win;
+    use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer};
+    use std::cell::RefCell;
+
+    thread_local! {
+        static P: RefCell<Option<crate::player::Player>> = const { RefCell::new(None) };
+    }
+
+    pub fn open(ui: &Win, path: &str) -> bool {
+        close();
+        let weak = std::sync::Mutex::new(ui.as_weak());
+        let p = crate::player::Player::new(720, move |w, h, data| {
+            let weak = weak.lock().map(|g| g.clone()).ok();
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = weak.and_then(|w| w.upgrade()) else { return };
+                let n = ui.global::<crate::Nova>();
+                if n.get_video_on() {
+                    n.set_video_frame(Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&data, w, h)));
+                }
+            });
+        });
+        let Ok(mut p) = p else { return false };
+        if p.load(std::path::Path::new(path)).is_err() {
+            return false;
+        }
+        p.set_playing(true);
+        P.with(|x| *x.borrow_mut() = Some(p));
+        true
+    }
+
+    pub fn toggle() {
+        P.with(|x| {
+            if let Some(p) = x.borrow_mut().as_mut() {
+                let on = !p.is_playing();
+                p.set_playing(on);
+            }
+        });
+    }
+
+    pub fn seek(f: f32) {
+        P.with(|x| {
+            if let Some(p) = x.borrow().as_ref() {
+                p.seek_fraction(f);
+            }
+        });
+    }
+
+    pub fn close() {
+        P.with(|x| {
+            if let Some(mut p) = x.borrow_mut().take() {
+                p.stop();
+            }
+        });
+    }
+
+    /// seconds played, length, playing; the end of the video stops it
+    pub fn state() -> (f64, f64, bool) {
+        P.with(|x| {
+            let mut g = x.borrow_mut();
+            let Some(p) = g.as_mut() else { return (0.0, 0.0, false) };
+            if matches!(p.poll(), crate::player::Event::Eos) {
+                p.set_playing(false);
+                p.seek_fraction(0.0);
+            }
+            (p.position() as f64, p.duration() as f64, p.is_playing())
+        })
+    }
 }

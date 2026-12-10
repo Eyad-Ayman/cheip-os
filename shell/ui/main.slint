@@ -434,6 +434,7 @@ export component AppWindow inherits Window {
             if (Shell.app-id == "maps" && Maps.searching) { Maps.searching = false; return; }
             if (Shell.app-id == "maps" && Maps.steps-open) { Maps.steps-open = false; return; }
             if (Shell.app-id == "maps" && (Maps.place-open || Maps.route-shown) && !Maps.navigating) { Maps.clear(); return; }
+            if (Shell.app-id == "novagram" && Nova.video-on) { Nova.video-close(); return; }
             if (Shell.app-id == "novagram" && Nova.viewing) { Nova.viewing = false; return; }
             if (Shell.app-id == "novagram" && Nova.profile-open) { Nova.profile-open = false; return; }
             if (Shell.app-id == "novagram" && Nova.chat-ask > 0) { Nova.chat-ask = 0; return; }
