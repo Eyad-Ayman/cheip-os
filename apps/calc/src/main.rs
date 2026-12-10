@@ -54,7 +54,14 @@ fn haptic() -> std::sync::mpsc::Sender<u16> {
 fn main() -> Result<(), slint::PlatformError> {
     // the shell's compositor finds the window by this id (set before the
     // window exists)
-    slint::BackendSelector::new().select()?;
+    // GPU first; CHEIP_APP_CPU=1 or a GL that does not start: CPU
+    let t0 = std::time::Instant::now();
+    let gpu = std::env::var_os("CHEIP_APP_CPU").is_none()
+        && slint::BackendSelector::new().renderer_name("femtovg".into()).select().is_ok();
+    if !gpu {
+        slint::BackendSelector::new().renderer_name("software".into()).select()?;
+    }
+    eprintln!("cheip-calc: {} renderer, backend ready in {} ms", if gpu { "GPU" } else { "CPU" }, t0.elapsed().as_millis());
     if let Err(e) = slint::set_xdg_app_id("org.cheipos.calc") {
         eprintln!("cheip-calc: app id: {e}");
     }
