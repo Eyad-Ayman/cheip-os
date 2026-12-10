@@ -19,10 +19,19 @@ sdm660-mainline kernel plus the patches in `kernel/`.
 **Not tested:** headphone jack, earpiece, Bluetooth pairing and audio, SIM and
 SMS, SD card, infrared with a TV, autofocus (no clear result).
 
-Updates over the air: the official channel has builds for the Lumia only, so
-`nitrogen-ota-guard` takes it out of apk's repository list. A fork whose owner
-sets the secret `CHEIP_APK_KEY` gets its own signed channel from the workflow
-`nitrogen-cheip.yml` (unofficial, see docs/OTA.md). The kernel is never updated
+Updates over the air: since 0.6.35 the official channel has the shared
+aarch64 packages (the interface and the apps, no kernel and no device
+package), and this phone takes them like every other Cheip OS phone.
+`nitrogen-ota-guard` only steps in when a build sets its own channel in
+`/usr/share/cheip/ota-base` (unofficial forks, see docs/OTA.md): then that
+channel replaces the official one.
+
+A Mi MAX 3 installed before 0.6.35 has the old guard, which removed the
+official channel. One time, on the phone:
+
+```sh
+doas sh -c 'printf "#!/bin/sh\nexit 0\n" | tee /usr/libexec/cheip/nitrogen-ota-guard /etc/apk/commit_hooks.d/nitrogen-ota.sh >/dev/null; grep -q cheip-os/ota/stable /etc/apk/repositories || echo https://cheipstudio-cmyk.github.io/cheip-os/ota/stable >> /etc/apk/repositories; apk update && apk upgrade'
+``` The kernel is never updated
 over the air: flash `boot.img` and the system image of the same build.
 
 Only the Tianma (ILI7807D) screen is supported. A Mi MAX 3 with another panel
