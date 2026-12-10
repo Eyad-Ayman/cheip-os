@@ -2,6 +2,12 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.40
+- Xiaomi Mi MAX 3: the interface starts (the 64-bit build now runs on every 64-bit processor, the Snapdragon 636/660 included), Wi-Fi, both speakers, the headphone jack and the infrared remote work
+- Remote, a new app on phones with an infrared blaster: power, volume, mute and channels for about 100 TV brands, your own TVs, a test screen to find the right codes
+- Automatic sleep on phones that support it: with the screen off and nothing going on, the phone sleeps and wakes up in time for alarms, timers and reminders; never during a call, music, Maps guidance or a Novagram call
+- Lumia web installer: the boot files are on the site again (the 640 XL setup stopped with "not on the site yet")
+
 ## 0.6.39
 - Maps: guiding in 3D, the road ahead seen from behind the car with the buildings standing up, the way in blue, day and night looks; a 2D/3D button on the guidance bar
 - Notifications: Reply opens a card at the top with the message and the field, the keyboard opens under it and no longer covers what you write; Reply and Play are real buttons with an icon, also on the notification that drops in from the top
