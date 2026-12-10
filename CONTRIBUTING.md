@@ -53,7 +53,7 @@ the rest) can be improved by anyone. Where each app lives, the rules they all
 follow (Rust and Slint, Material 3 with the phone's accent colour, upright
 and sideways, fast on 1 GB of RAM, every word translatable) and how two
 people avoid working on the same thing without knowing it are in
-[docs/SYSTEM-APPS.md](docs/SYSTEM-APPS.md).
+[docs/SYSTEM-APPS.md](docs/SYSTEM-APPS.md). Never written code? [Do it with Claude](docs/APPS-WITH-CLAUDE.md).
 
 In short:
 

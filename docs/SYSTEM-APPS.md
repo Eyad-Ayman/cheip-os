@@ -7,6 +7,10 @@ Cheip OS update, never as an update of one app.
 
 The owner approves every change. Nothing reaches phones without that review.
 
+Never written code? [Do it with Claude](APPS-WITH-CLAUDE.md)
+([italiano](APPS-WITH-CLAUDE.it.md)): the steps and the messages to paste,
+for a change to an app and for a new app.
+
 ## Where each app lives
 
 | App | Interface | Logic |
