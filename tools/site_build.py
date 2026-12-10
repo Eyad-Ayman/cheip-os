@@ -220,7 +220,7 @@ DEVICES += ports_in_progress()
 IT = json.load(open(os.path.join(SRC, "it.json")))
 GH = "https://github.com/cheipstudio-cmyk/cheip-os"
 # the bot's Cloudflare worker, which serves the port images with CORS ("" = downloads only)
-PORTS_DL = ""
+PORTS_DL = "https://cheipbot.cheipstudio.workers.dev/ports/"
 TG = "https://t.me/cheipos"
 
 STAR = ("<svg viewBox='0 0 100 100' aria-hidden='true'><path fill='#9fe0cf' d='"

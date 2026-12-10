@@ -323,7 +323,7 @@ window.CHEIP_LANG = "en";
     const box = $("other-ways"); box.textContent = "";
     $("other-guide").hidden = !(d.steps && d.steps.length);
     $("other-warn").textContent = d.img ? "The image is ready: Cheip OS " + d.img.ver + ", built for this phone. Download the files, unpack the .img.xz, then follow the steps with fastboot. The phone is erased: back it up first. First password: 147147." : "Steps written by whoever ports this device, for people who know what they are doing: the port is still in testing and the official image is not out yet.";
-    if (d.img && d.img.plan && "") {
+    if (d.img && d.img.plan && "https://cheipbot.cheipstudio.workers.dev/ports/") {
       const one = mk("div", "oneclick");
       const go = mk("button", "btn solid", "Install Cheip OS");
       const st = mk("p", "note", "Start the phone in fastboot mode, connect it to this computer with the cable, then press Install. Chrome or Edge.");
@@ -333,7 +333,7 @@ window.CHEIP_LANG = "en";
         if (!window.cheipPortInstall) return;
         go.disabled = true;
         await window.cheipPortInstall({ id: d.id, name: d.name, plan: d.img.plan }, {
-          base: "",
+          base: "https://cheipbot.cheipstudio.workers.dev/ports/",
           status: (text, kind) => { st.textContent = text; st.dataset.kind = kind; },
           progress: (p) => { pb.style.display = "block"; pb.firstChild.style.width = (p * 100).toFixed(1) + "%"; },
         });
