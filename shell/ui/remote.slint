@@ -1,0 +1,231 @@
+// ---------- TV remote ----------
+// Shown only on devices that ship the infrared helper (ctl_remote.rs)
+import { Theme } from "theme.slint";
+import { Remote, Shell } from "data.slint";
+import { Icon, Icons, StatusBar, AppGear, Segmented, Field, ListRow } from "components.slint";
+
+component RKey inherits Rectangle {
+    in property <string> label;
+    in property <string> icon;
+    in property <string> key;
+    in property <bool> primary: false;
+    border-radius: ta.pressed ? self.height * 0.25 : self.height / 2;
+    background: root.primary ? Theme.primary : (ta.pressed ? Theme.container-highest : Theme.container-high);
+    animate border-radius { duration: 300ms; easing: spring(0.35); }
+    if root.icon != "": Icon { d: root.icon; size: root.height * 0.45; tint: root.primary ? Theme.on-primary : Theme.on-surface; }
+    if root.label != "": Text {
+        text: root.label; color: Theme.on-surface;
+        font-family: Theme.display; font-weight: 500;
+        font-size: root.label == "Mute" ? root.height * 0.24 : root.height * 0.45;
+    }
+    ta := TouchArea {
+        pointer-event(ev) => { if (ev.kind == PointerEventKind.down) { Shell.haptic(); } }
+        clicked => { Remote.send(root.key); }
+    }
+}
+
+component RCaption inherits Text {
+    color: Theme.on-surface-variant;
+    font-family: Theme.body; font-size: 14px; font-weight: 600;
+    horizontal-alignment: center; vertical-alignment: center;
+}
+
+component RBtn inherits Rectangle {
+    in property <string> label;
+    in property <bool> on: false;
+    in property <color> fill: Theme.container-high;
+    in property <color> ink: Theme.on-surface;
+    callback clicked();
+    height: 40px; border-radius: 20px;
+    background: ta.pressed ? Theme.container-highest : (root.on ? root.fill : Theme.container-high);
+    Text { text: root.label; color: root.on ? root.ink : Theme.on-surface; font-family: Theme.body; font-size: 14px; font-weight: 600; }
+    ta := TouchArea {
+        pointer-event(ev) => { if (ev.kind == PointerEventKind.down) { Shell.haptic(); } }
+        clicked => { root.clicked(); }
+    }
+}
+
+// Every code set of the TV: send it, then say if it worked
+component TestScreen inherits Rectangle {
+    background: Theme.surface;
+    TouchArea { }
+    StatusBar { y: 0; width: parent.width; }
+    Rectangle {
+        x: 8px; y: 34px; width: 48px; height: 48px; border-radius: 24px;
+        background: bk.pressed ? Theme.on-surface.with-alpha(0.1) : transparent;
+        Icon { d: Icons.back; size: 22px; tint: Theme.on-surface; }
+        bk := TouchArea { clicked => { Remote.testing = false; } }
+    }
+    Text {
+        x: 64px; y: 34px; height: 48px; width: parent.width - 80px;
+        text: "Test codes"; color: Theme.on-surface;
+        font-family: Theme.display; font-size: 22px; font-weight: 500; vertical-alignment: center;
+    }
+    Text {
+        x: 20px; y: 88px; width: parent.width - 40px;
+        text: "Point the phone at the TV. Tap Send, then say if the TV reacted. The remote then uses the code marked Works.";
+        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; wrap: word-wrap;
+    }
+    Segmented {
+        x: 12px; y: 142px; width: min(root.width - 24px, 520px);
+        items: ["Power", "Vol +", "Vol −", "Mute", "Ch +", "Ch −"];
+        selected <=> Remote.test-key;
+    }
+    if Remote.custom: RBtn { x: root.width - 152px; y: 38px; width: 140px; label: "Delete this TV"; clicked => { Remote.delete-custom(); } }
+    Text {
+        x: 12px; y: 190px; width: root.width - 24px;
+        text: Remote.status; color: Theme.error;
+        font-family: Theme.body; font-size: 13px; horizontal-alignment: center; overflow: elide;
+    }
+    Flickable {
+        y: 214px; height: root.height - 214px;
+        viewport-height: lst.preferred-height + 24px;
+        lst := VerticalLayout {
+            x: 0; width: parent.width; spacing: 6px;
+            for name[i] in Remote.sets: Rectangle {
+                height: 64px;
+                Rectangle {
+                    x: 12px; width: parent.width - 24px; border-radius: 20px;
+                    background: Remote.marks[i] == "ok" ? Theme.primary-container : (Remote.marks[i] == "bad" ? Theme.error-container : Theme.container-low);
+                    Text {
+                        x: 16px; width: parent.width - 252px; text: name; overflow: elide;
+                        color: Theme.on-surface; font-family: Theme.body; font-size: 15px; vertical-alignment: center;
+                    }
+                    RBtn { x: parent.width - 236px; y: 12px; width: 70px; label: "Send"; clicked => { Remote.test(i); } }
+                    RBtn { x: parent.width - 160px; y: 12px; width: 76px; label: "Works"; on: Remote.marks[i] == "ok"; fill: Theme.primary; ink: Theme.on-primary;
+                        clicked => { Remote.mark(i, Remote.marks[i] == "ok" ? "clear" : "ok"); } }
+                    RBtn { x: parent.width - 78px; y: 12px; width: 68px; label: "No"; on: Remote.marks[i] == "bad"; fill: Theme.error; ink: Theme.on-error;
+                        clicked => { Remote.mark(i, Remote.marks[i] == "bad" ? "clear" : "bad"); } }
+                }
+            }
+        }
+    }
+}
+
+// Your own TV: protocol and codes in hex
+component AddScreen inherits Rectangle {
+    background: Theme.surface;
+    property <int> proto: 0;
+    TouchArea { }
+    StatusBar { y: 0; width: parent.width; }
+    Rectangle {
+        x: 8px; y: 34px; width: 48px; height: 48px; border-radius: 24px;
+        background: bk.pressed ? Theme.on-surface.with-alpha(0.1) : transparent;
+        Icon { d: Icons.back; size: 22px; tint: Theme.on-surface; }
+        bk := TouchArea { clicked => { Remote.adding = false; } }
+    }
+    Text {
+        x: 64px; y: 34px; height: 48px; width: parent.width - 80px;
+        text: "Add your TV"; color: Theme.on-surface;
+        font-family: Theme.display; font-size: 22px; font-weight: 500; vertical-alignment: center;
+    }
+    Flickable {
+        y: 92px; height: root.height - 92px;
+        viewport-height: col.preferred-height + 24px;
+        col := VerticalLayout {
+            x: 0; width: parent.width; spacing: 10px; padding-left: 16px; padding-right: 16px;
+            nm := Field { placeholder: "Name of the TV"; }
+            Text { text: "Protocol"; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; }
+            Segmented { items: ["NEC", "NEC ext", "Samsung", "Sony", "RC5", "RC6"]; selected <=> root.proto; }
+            ad := Field { placeholder: root.proto == 1 ? "Address, 2 bytes (04 F4)" : "Address in hex (04)"; }
+            Text { text: "Codes in hex. Leave empty a key you do not know."; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; }
+            c0 := Field { placeholder: "Power"; }
+            c1 := Field { placeholder: "Volume +"; }
+            c2 := Field { placeholder: "Volume −"; }
+            c3 := Field { placeholder: "Mute"; }
+            c4 := Field { placeholder: "Channel +"; }
+            c5 := Field { placeholder: "Channel −"; }
+            RBtn {
+                label: "Save"; on: true; fill: Theme.primary; ink: Theme.on-primary;
+                clicked => {
+                    Remote.add-custom(nm.text, ["nec", "necext", "samsung", "sirc", "rc5", "rc6"][root.proto], ad.text,
+                        c0.text, c1.text, c2.text, c3.text, c4.text, c5.text);
+                }
+            }
+        }
+    }
+}
+
+export component RemoteApp inherits Rectangle {
+    background: Theme.surface;
+    // three columns, four rows of square cells, centred under the brands
+    property <length> top: 150px;
+    property <length> cell: min(112px, min((root.width - 32px) / 3, (root.height - root.top - 16px) / 4));
+    property <length> side: root.cell - 12px;
+    property <length> x0: (root.width - 3 * root.cell) / 2 + 6px;
+    property <length> y0: root.top + (root.height - root.top - 4 * root.cell) / 2 + 6px;
+
+    StatusBar { y: 0; width: parent.width; }
+    Text {
+        x: 20px; y: 30px; height: 44px;
+        text: "TV remote"; color: Theme.on-surface;
+        font-family: Theme.display; font-size: 24px; font-weight: 500; vertical-alignment: center;
+    }
+    AppGear { x: root.width - 56px; y: 30px; app: "remote"; }
+    Rectangle {
+        x: root.width - 152px; y: 30px; width: 44px; height: 44px; border-radius: 22px;
+        background: ts.pressed ? Theme.on-surface.with-alpha(0.12) : transparent;
+        Icon { d: Icons.check; size: 22px; tint: Theme.on-surface; }
+        ts := TouchArea { clicked => { Remote.open-test(); } }
+    }
+    Rectangle {
+        x: root.width - 104px; y: 30px; width: 44px; height: 44px; border-radius: 22px;
+        background: ps.pressed ? Theme.on-surface.with-alpha(0.12) : transparent;
+        Icon { d: Icons.plus; size: 22px; tint: Theme.on-surface; }
+        ps := TouchArea { clicked => { Remote.adding = true; } }
+    }
+    Rectangle {
+        x: 12px; y: 84px; width: min(root.width - 24px, 520px); height: 44px; border-radius: 22px;
+        background: bp.pressed ? Theme.container-highest : Theme.secondary-container;
+        Text {
+            x: 20px; width: parent.width - 60px; text: Remote.brand-name;
+            color: Theme.on-secondary-container; font-family: Theme.body; font-size: 16px; font-weight: 600;
+            vertical-alignment: center; overflow: elide;
+        }
+        Icon { x: parent.width - 36px; d: Icons.chevron; size: 22px; tint: Theme.on-secondary-container; }
+        bp := TouchArea { clicked => { Remote.picking = true; } }
+    }
+    Text {
+        x: 12px; y: 132px; width: root.width - 24px;
+        text: Remote.status; color: Theme.error;
+        font-family: Theme.body; font-size: 13px; horizontal-alignment: center; overflow: elide;
+    }
+
+    RKey { x: root.x0 + root.cell; y: root.y0; width: root.side; height: root.side; icon: Icons.power; key: "power"; primary: true; }
+
+    RKey { x: root.x0; y: root.y0 + root.cell; width: root.side; height: root.side; label: "+"; key: "volup"; }
+    RCaption { x: root.x0; y: root.y0 + 2 * root.cell; width: root.side; height: root.side; text: "Volume"; }
+    RKey { x: root.x0; y: root.y0 + 3 * root.cell; width: root.side; height: root.side; label: "−"; key: "voldown"; }
+
+    RKey { x: root.x0 + root.cell; y: root.y0 + 2 * root.cell; width: root.side; height: root.side; label: "Mute"; key: "mute"; }
+
+    RKey { x: root.x0 + 2 * root.cell; y: root.y0 + root.cell; width: root.side; height: root.side; label: "+"; key: "chup"; }
+    RCaption { x: root.x0 + 2 * root.cell; y: root.y0 + 2 * root.cell; width: root.side; height: root.side; text: "Channel"; }
+    RKey { x: root.x0 + 2 * root.cell; y: root.y0 + 3 * root.cell; width: root.side; height: root.side; label: "−"; key: "chdown"; }
+    if Remote.picking: Rectangle {
+        background: Theme.surface;
+        TouchArea { }
+        StatusBar { y: 0; width: parent.width; }
+        Text { x: 64px; y: 34px; height: 48px; text: "Choose your TV"; color: Theme.on-surface; font-family: Theme.display; font-size: 22px; font-weight: 500; vertical-alignment: center; }
+        Rectangle {
+            x: 8px; y: 34px; width: 48px; height: 48px; border-radius: 24px;
+            background: pk.pressed ? Theme.on-surface.with-alpha(0.1) : transparent;
+            Icon { d: Icons.back; size: 22px; tint: Theme.on-surface; }
+            pk := TouchArea { clicked => { Remote.picking = false; } }
+        }
+        Flickable {
+            y: 92px; height: root.height - 92px;
+            viewport-height: bl.preferred-height + 24px;
+            bl := VerticalLayout {
+                x: 0; width: parent.width; padding-left: 8px; padding-right: 8px;
+                for b[i] in Remote.brands: ListRow {
+                    label: b;
+                    icon: i == Remote.brand ? Icons.check : "";
+                    clicked => { Remote.brand = i; Remote.pick(i); Remote.picking = false; }
+                }
+            }
+        }
+    }
+    if Remote.testing: TestScreen { }
+    if Remote.adding: AddScreen { }
+}

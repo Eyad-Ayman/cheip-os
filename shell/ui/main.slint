@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Setup, Calc, Style, Clock, Sys, Shell, Cal, Notes, Cam, Phone, Msg, Web, Files, Settings, ScreenId, AppEntry, NotifItem, ToggleItem, RecentItem, DayCell, EventItem, NoteItem, CallRow, ContactRow, ThreadRow, Bubble, WebBlock, TabRow, LogSection, FileRow, WifiRow, CatRow, AlarmRow, CityRow, LapRow, SRow, Swatch, StoreG, DetoxG, WebG, Audio, Radio, Weather, AppOpts, Pick, SimG, MailG } from "data.slint";
+import { Setup, Calc, Style, Clock, Sys, Shell, Cal, Notes, Cam, Remote, Phone, Msg, Web, Files, Settings, ScreenId, AppEntry, NotifItem, ToggleItem, RecentItem, DayCell, EventItem, NoteItem, CallRow, ContactRow, ThreadRow, Bubble, WebBlock, TabRow, LogSection, FileRow, WifiRow, CatRow, AlarmRow, CityRow, LapRow, SRow, Swatch, StoreG, DetoxG, WebG, Audio, Radio, Weather, AppOpts, Pick, SimG, MailG } from "data.slint";
 import { LockScreen, HomeScreen, ControlsPanel, SwitcherScreen } from "screens.slint";
 import { CalendarApp, NotesApp, CameraApp, WlView } from "apps.slint";
 import { PhoneApp, CallOverlay } from "phone.slint";
@@ -13,6 +13,7 @@ import { WebBar, WebTop, WebAddress, WebTabs, WebMenu, WebHomeSheet, WebSelBar }
 import { TwentyApp, TowerApp } from "games.slint";
 import { WeatherApp } from "weather.slint";
 import { MailApp } from "mail.slint";
+import { RemoteApp } from "remote.slint";
 import { NovaApp, NovaCall, NovaCallBar, Nova, NovaChat, NovaMsg, NovaReact, NovaLink, Ink } from "../../apps/novagram/ui/app.slint";
 export { Nova, NovaChat, NovaMsg, NovaReact, NovaLink }
 import { MapsApp, Maps, MapTile, MapLabel, MapPlace, MapStep, MapMark } from "../../apps/maps/ui/app.slint";
@@ -32,7 +33,7 @@ import { ShareSheet } from "share.slint";
 import { SimPinScreen } from "sim.slint";
 
 export { ShareG, SimG, Pick, PickEntry, StoreG, StoreItem, WlLayer, DetoxG, DetoxItem, WebG, WebTab, Games, TileCell, TowerBlock, Weather, WxHour, WxDay, WxPlace, Audio, Music, Radio, MediaRow, AppOpts, OptRow, MailG, MailRow, MailBox, MailAtt } from "data.slint";
-export { Setup, Calc, Kbd, Theme, Icons, Style, Clock, Sys, Shell, Cal, Notes, Cam, Phone, Msg, Web, Files, Settings, ScreenId, AppEntry, NotifItem, ToggleItem, RecentItem, DayCell, EventItem, NoteItem, CallRow, ContactRow, ThreadRow, Bubble, WebBlock, TabRow, FileRow, WifiRow, CatRow, AlarmRow, CityRow, LapRow, SRow, Swatch }
+export { Setup, Calc, Kbd, Theme, Icons, Style, Clock, Sys, Shell, Cal, Notes, Cam, Remote, Phone, Msg, Web, Files, Settings, ScreenId, AppEntry, NotifItem, ToggleItem, RecentItem, DayCell, EventItem, NoteItem, CallRow, ContactRow, ThreadRow, Bubble, WebBlock, TabRow, FileRow, WifiRow, CatRow, AlarmRow, CityRow, LapRow, SRow, Swatch }
 
 // System log: what the phone is doing (cores, clock, charger, USB, network, input)
 component LogApp inherits Rectangle {
@@ -131,7 +132,7 @@ export component AppWindow inherits Window {
     // clock and battery updates cost almost nothing (0.6.0 kept redrawing
     // the whole interface behind it: battery drain while locked)
     property <bool> awake: !Shell.screen-off;
-    property <bool> system-app: Shell.app-id == "calendar" || Shell.app-id == "notes" || Shell.app-id == "camera" || Shell.app-id == "settings" || Shell.app-id == "phone" || Shell.app-id == "messages" || Shell.app-id == "browser" || Shell.app-id == "files" || Shell.app-id == "clock" || Shell.app-id == "calculator" || Shell.app-id == "store" || Shell.app-id == "detox" || Shell.app-id == "2048" || Shell.app-id == "tower" || Shell.app-id == "weather" || Shell.app-id == "music" || Shell.app-id == "radio" || Shell.app-id == "mail" || Shell.app-id == "novagram" || Shell.app-id == "maps" || Shell.app-id == "code";
+    property <bool> system-app: Shell.app-id == "calendar" || Shell.app-id == "notes" || Shell.app-id == "camera" || Shell.app-id == "settings" || Shell.app-id == "phone" || Shell.app-id == "messages" || Shell.app-id == "browser" || Shell.app-id == "files" || Shell.app-id == "clock" || Shell.app-id == "calculator" || Shell.app-id == "store" || Shell.app-id == "detox" || Shell.app-id == "2048" || Shell.app-id == "tower" || Shell.app-id == "weather" || Shell.app-id == "music" || Shell.app-id == "radio" || Shell.app-id == "mail" || Shell.app-id == "novagram" || Shell.app-id == "maps" || Shell.app-id == "code" || Shell.app-id == "remote";
 
     // Avanzamento del gesto di chiusura (0 = app intera, 1 = scheda piccola)
     property <float> drag-p: min(1, max(0, Shell.close-drag / 420px));
@@ -335,6 +336,7 @@ export component AppWindow inherits Window {
             if Shell.app-id == "tower": TowerApp { }
             if Shell.app-id == "weather": WeatherApp { }
             if Shell.app-id == "mail": MailApp { }
+            if Shell.app-id == "remote": RemoteApp { }
             // Novagram (apps/novagram): its own colours, the system's bar on top
             if Shell.app-id == "novagram": Rectangle {
                 NovaApp { }
@@ -452,6 +454,9 @@ export component AppWindow inherits Window {
             if (Shell.app-id == "novagram" && Nova.selecting) { Nova.select-clear(); return; }
             if (Shell.app-id == "novagram" && Nova.menu) { Nova.menu = false; return; }
             if (Shell.app-id == "novagram" && Nova.chatting) { Nova.close(); return; }
+            if (Shell.app-id == "remote" && Remote.picking) { Remote.picking = false; return; }
+            if (Shell.app-id == "remote" && Remote.adding) { Remote.adding = false; return; }
+            if (Shell.app-id == "remote" && Remote.testing) { Remote.testing = false; return; }
             if (Shell.app-id == "mail" && MailG.composing) { MailG.composing = false; return; }
             if (Shell.app-id == "mail" && MailG.drawer) { MailG.drawer = false; return; }
             if (Shell.app-id == "mail" && MailG.reading) { MailG.close-reading(); return; }

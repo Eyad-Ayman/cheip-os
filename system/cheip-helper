@@ -1065,6 +1065,12 @@ PY
 			[ -w "$f" ] && echo 1000 > "$f" 2>/dev/null
 		done
 		;;
+	sleep)
+		# Automatic sleep (ctl_sleep.rs): only devices that ship the helper
+		case "${2:-}" in ""|*[!0-9]*) echo "uso: sleep <seconds>" >&2; exit 2 ;; esac
+		[ -x /usr/libexec/cheip/cheip-sleep ] || exit 1
+		exec /usr/libexec/cheip/cheip-sleep "$2"
+		;;
 	boost)
 		mkdir -p /etc/cheip
 		case "${2:-}" in

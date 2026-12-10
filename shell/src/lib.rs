@@ -69,12 +69,16 @@ pub mod store;
 pub mod style;
 pub mod ctl_style;
 pub mod ctl_clock;
+#[cfg(feature = "native")]
+pub mod ctl_sleep;
 pub mod ctl_detox;
 pub mod ctl_share;
 pub mod linux_apps;
 pub mod games;
 pub mod ctl_games;
 pub mod ctl_weather;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ctl_remote;
 pub mod ctl_audio;
 pub mod sensorproxy;
 pub mod system;

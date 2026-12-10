@@ -130,7 +130,7 @@ pub fn when(ts: i64, now: NaiveDateTime) -> String {
 }
 
 /// App di sistema: (id, nome, nel dock)
-pub const SYSTEM_APPS: [(&str, &str, bool); 21] = [
+pub const SYSTEM_APPS: [(&str, &str, bool); 22] = [
     ("phone", "Phone", true),
     ("messages", "Messages", true),
     ("browser", "Browser", true),
@@ -152,7 +152,20 @@ pub const SYSTEM_APPS: [(&str, &str, bool); 21] = [
     ("novagram", "Novagram", false),
     ("maps", "Maps", false),
     ("code", "Code", false),
+    ("remote", "Remote", false),
 ];
+
+/// Apps for hardware not every device has: they exist only where the device
+/// ships their helper
+pub fn supported(id: &str) -> bool {
+    match id {
+        #[cfg(not(target_arch = "wasm32"))]
+        "remote" => crate::ctl_remote::available(),
+        #[cfg(target_arch = "wasm32")]
+        "remote" => false,
+        _ => true,
+    }
+}
 
 /// Cheip apps that start out of the home: installed from the Store
 pub const OPTIONAL_APPS: [&str; 8] = ["music", "radio", "weather", "2048", "tower", "novagram", "maps", "code"];
@@ -195,6 +208,9 @@ pub static REMOVED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::n
 pub static OPTIONAL_ON: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 pub fn removed(id: &str) -> bool {
+    if !supported(id) {
+        return true;
+    }
     if OPTIONAL_APPS.contains(&id) {
         return !OPTIONAL_ON.lock().map(|r| r.iter().any(|x| x == id)).unwrap_or(false);
     }
@@ -235,6 +251,7 @@ pub fn glyph(ui: &AppWindow, id: &str) -> SharedString {
         "music" => i.get_app_music(),
         "radio" => i.get_app_radio(),
         "mail" => i.get_app_mail(),
+        "remote" => i.get_app_remote(),
         "novagram" => i.get_app_novagram(),
         "maps" => i.get_app_maps(),
         "code" => i.get_app_code(),
@@ -2329,6 +2346,22 @@ fn time_minutes(t: &str) -> i64 {
     h.parse::<i64>().unwrap_or(0) * 60 + m.parse::<i64>().unwrap_or(0)
 }
 
+/// The next calendar reminder still to be shown (Unix seconds)
+pub fn next_reminder(events: &[crate::store::Event]) -> Option<i64> {
+    let now = Local::now().naive_local();
+    events
+        .iter()
+        .filter(|e| e.remind > 0 && !e.reminded)
+        .filter_map(|e| {
+            let day = NaiveDate::parse_from_str(&e.date, "%Y-%m-%d").ok()?;
+            let start = day.and_hms_opt(0, 0, 0)? + chrono::Duration::minutes(time_minutes(&e.time));
+            // started already: calendar_reminders drops it without ringing
+            (now < start + chrono::Duration::minutes(1)).then(|| start - chrono::Duration::minutes(e.remind as i64))
+        })
+        .filter_map(crate::ctl_clock::unix_secs)
+        .min()
+}
+
 /// Every minute: events whose reminder time came (and not started yet more
 /// than a minute ago) ring once, like Google Calendar
 fn calendar_reminders(ui: &AppWindow) {
@@ -4076,6 +4109,10 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
     crate::ctl_games::wire(ui, &st);
     crate::ctl_appopts::wire(ui, &st);
     crate::ctl_weather::wire(ui, &st);
+    #[cfg(not(target_arch = "wasm32"))]
+    if live {
+        crate::ctl_remote::wire(ui, &st);
+    }
     #[cfg(feature = "native")]
     crate::ctl_mail::wire(ui, &st);
     #[cfg(feature = "native")]
@@ -4364,6 +4401,8 @@ pub fn start_timers(ui: &AppWindow, st: &Shared) -> Vec<slint::Timer> {
     let mut v = vec![clock, hw, plug, ota];
     v.extend(crate::ctl_comm::timers(ui, st));
     v.push(crate::ctl_files::timer(ui, st));
+    #[cfg(feature = "native")]
+    v.push(crate::ctl_sleep::timer(ui, st));
     v
 }
 

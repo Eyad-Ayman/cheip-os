@@ -489,6 +489,31 @@ export global Cam {
     callback close-review();
 }
 
+// TV remote, filled by ctl_remote.rs on devices that ship an infrared helper
+export global Remote {
+    in property <[string]> brands;
+    in-out property <int> brand: 0;
+    // why the last press was not sent
+    in property <string> status: "";
+    callback pick(int);
+    callback send(string);
+    // test screen: the code sets of the TV, each with a mark ("", "ok", "bad")
+    in-out property <bool> testing: false;
+    in-out property <bool> picking: false;
+    in property <string> brand-name;
+    in property <[string]> sets;
+    in property <[string]> marks;
+    in property <bool> custom: false;
+    in-out property <int> test-key: 0;
+    callback open-test();
+    callback test(int);
+    callback mark(int, string);
+    // add your own TV: name, protocol, address, power, then volume +, -, mute, channel +, -
+    in-out property <bool> adding: false;
+    callback add-custom(string, string, string, string, string, string, string, string, string);
+    callback delete-custom();
+}
+
 export global Phone {
     in property <bool> modem-ok: false;
     in property <string> modem-label: "Modem not available";
