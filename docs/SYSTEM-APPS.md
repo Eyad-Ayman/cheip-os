@@ -97,3 +97,30 @@ Two people changing the same app without knowing it lose work. So:
 The owner reviews every app pull request (CODEOWNERS), checks it on a phone
 when it changes how the app behaves, and merges. It reaches phones with the
 next Cheip OS update.
+
+## A new app
+
+New apps are welcome too: a new system app, or a client made for Cheip OS
+of a service people use (a chat, a forum, a social network), written in
+Rust and Slint so it is light and fast on the phone.
+
+1. Open an issue "New app" first: what it does, why it belongs in Cheip OS,
+   which service it talks to and how (its official API, and its terms).
+2. The app lives in `apps/<name>/`, built like Novagram and Maps:
+   - `ui/app.slint`: the interface, with its own global for its data
+   - `src/ui.rs`: the screen's logic, with a `Host` struct for what it asks
+     of the system (files, sound, position, notifications)
+   - `src/` the rest (network, storage), off the interface thread
+   - `src/main.rs`: the app on its own, to try it on a computer
+     (`cargo run`), and a `demo` mode for the screenshots
+   - `Cargo.toml` with only what it needs
+3. Joining it to the system (`shell/src/ctl_<name>.rs`, its place in
+   `shell/src/controller.rs` and `shell/ui/main.slint`) can be in the same
+   pull request or left to the owner.
+4. The owner tries it on a phone before it goes into a build. A new app
+   comes in the Store as an app to add, never forced on everyone.
+
+A client of someone else's service only through what that service allows:
+its public API and its terms. A client that breaks them (for example by
+copying the official app's private protocol) can get its users' accounts
+banned, and is not merged.
