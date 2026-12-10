@@ -145,9 +145,12 @@ jobs:
           if [ -d "devices/$DEV/device-$PMDEV" ]; then rm -rf "$APORTS/device/testing/device-$PMDEV"; cp -r "devices/$DEV/device-$PMDEV" "$APORTS/device/testing/"; fi
           if [ -d "devices/$DEV/hexagonrpcd" ]; then rm -rf "$APORTS/device/testing/hexagonrpcd"; cp -r "devices/$DEV/hexagonrpcd" "$APORTS/device/testing/"; fi
           if [ -f "devices/$DEV/build/prepare-aports.sh" ]; then sh "devices/$DEV/build/prepare-aports.sh" "$APORTS" "$PWD"; fi
-          pmbootstrap config device "$PMDEV"
+          ls "$APORTS/device/testing" | grep -E "$PMDEV|sm8150|sdm660|sdm845" || true
+          pmbootstrap config device "$PMDEV" || { tail -n 40 "$WORK/log.txt"; exit 1; }
           pmbootstrap config ui cheip
-          pmbootstrap checksum cheip-shell postmarketos-ui-cheip $EXTRA
+          for pk in cheip-shell postmarketos-ui-cheip $EXTRA; do
+            pmbootstrap checksum "$pk" || { echo "::error::checksum $pk"; tail -n 60 "$WORK/log.txt"; exit 1; }
+          done
           pmbootstrap build --arch aarch64 cheip-shell postmarketos-ui-cheip $EXTRA || { tail -n 120 "$WORK/log.txt"; exit 1; }
       - name: Device kernel and image
         run: |
