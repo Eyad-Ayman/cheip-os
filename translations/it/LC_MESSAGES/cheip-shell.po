@@ -27,7 +27,7 @@ msgstr "Rimuovi"
 msgid "Options"
 msgstr "Opzioni"
 
-#: shell/ui/apps.slint:77 apps/novagram/src/tg.rs:271 shell/src/ctl_weather.rs:153
+#: shell/ui/apps.slint:77 apps/novagram/src/tg.rs:298 shell/src/ctl_weather.rs:153
 msgid "Today"
 msgstr "Oggi"
 
@@ -170,7 +170,7 @@ msgstr " elementi spuntati"
 msgid "Starting camera…"
 msgstr "Avvio della fotocamera…"
 
-#: shell/ui/audio.slint:42 apps/novagram/ui/app.slint:925
+#: shell/ui/audio.slint:42 apps/novagram/ui/app.slint:1063
 msgid "Connecting…"
 msgstr "Connessione…"
 
@@ -178,7 +178,7 @@ msgstr "Connessione…"
 msgid "LIVE"
 msgstr "IN DIRETTA"
 
-#: shell/ui/audio.slint:123 shell/ui/screens.slint:630 apps/novagram/src/tg.rs:293
+#: shell/ui/audio.slint:123 shell/ui/screens.slint:630 apps/novagram/src/tg.rs:320
 msgid "Music"
 msgstr "Musica"
 
@@ -258,7 +258,7 @@ msgstr "Sveglia"
 msgid "Select time"
 msgstr "Scegli l'ora"
 
-#: shell/ui/clock.slint:166 apps/novagram/ui/app.slint:866
+#: shell/ui/clock.slint:166 apps/novagram/ui/app.slint:999
 msgid "OK"
 msgstr "OK"
 
@@ -658,7 +658,7 @@ msgstr "Scrivi qui"
 msgid "Search in "
 msgstr "Cerca in "
 
-#: shell/ui/mail.slint:241 apps/novagram/ui/app.slint:623 apps/novagram/ui/app.slint:631
+#: shell/ui/mail.slint:241 apps/novagram/ui/app.slint:700 apps/novagram/ui/app.slint:708
 msgid "Loading..."
 msgstr "Caricamento..."
 
@@ -702,7 +702,7 @@ msgstr "  a "
 msgid "Show as web page"
 msgstr "Mostra come pagina web"
 
-#: shell/ui/mail.slint:318 apps/novagram/src/ui.rs:161
+#: shell/ui/mail.slint:318 apps/novagram/src/ui.rs:174
 msgid "Reply"
 msgstr "Rispondi"
 
@@ -734,55 +734,55 @@ msgstr ", aggiornato ogni pochi secondi"
 msgid "Cheip OS"
 msgstr "Cheip OS"
 
-#: shell/ui/main.slint:858
+#: shell/ui/main.slint:861
 msgid "Power off"
 msgstr "Spegni"
 
-#: shell/ui/main.slint:859 shell/ui/screens.slint:2154
+#: shell/ui/main.slint:862 shell/ui/screens.slint:2154
 msgid "Restart"
 msgstr "Riavvia"
 
-#: shell/ui/main.slint:860
+#: shell/ui/main.slint:863
 msgid "Lock"
 msgstr "Blocca"
 
-#: shell/ui/main.slint:887
+#: shell/ui/main.slint:890
 msgid "Restarting"
 msgstr "Riavvio"
 
-#: shell/ui/main.slint:887
+#: shell/ui/main.slint:890
 msgid "Powering off"
 msgstr "Spegnimento"
 
-#: shell/ui/main.slint:906 shell/ui/screens.slint:2144 shell/ui/settings.slint:333
+#: shell/ui/main.slint:909 shell/ui/screens.slint:2144 shell/ui/settings.slint:333
 msgid "Cheip OS "
 msgstr "Cheip OS "
 
-#: shell/ui/main.slint:906
+#: shell/ui/main.slint:909
 msgid " is ready"
 msgstr " è pronto"
 
-#: shell/ui/main.slint:911
+#: shell/ui/main.slint:914
 msgid "Restart the "
 msgstr "Riavvia il "
 
-#: shell/ui/main.slint:911
+#: shell/ui/main.slint:914
 msgid " to finish the update. Your apps and data stay as they are."
 msgstr " per finire l'aggiornamento. App e dati restano come sono."
 
-#: shell/ui/main.slint:916
+#: shell/ui/main.slint:919
 msgid "Later"
 msgstr "Più tardi"
 
-#: shell/ui/main.slint:917 shell/ui/settings.slint:814
+#: shell/ui/main.slint:920 shell/ui/settings.slint:814
 msgid "Restart now"
 msgstr "Riavvia ora"
 
-#: shell/ui/main.slint:939 shell/ui/screens.slint:861
+#: shell/ui/main.slint:942 shell/ui/screens.slint:861
 msgid "Charging · "
 msgstr "In carica · "
 
-#: shell/ui/main.slint:939 shell/ui/screens.slint:628 shell/ui/screens.slint:861
+#: shell/ui/main.slint:942 shell/ui/screens.slint:628 shell/ui/screens.slint:861
 msgid "Charging"
 msgstr "In carica"
 
@@ -846,7 +846,7 @@ msgstr "Ancora nessun contatto"
 msgid "Type a number in To"
 msgstr "Scrivi un numero in A"
 
-#: shell/ui/messages.slint:302 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:687
+#: shell/ui/messages.slint:302 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:764
 msgid "Message"
 msgstr "Messaggio"
 
@@ -866,7 +866,7 @@ msgstr "Telefono"
 msgid "Recents"
 msgstr "Recenti"
 
-#: shell/ui/phone.slint:141 shell/ui/phone.slint:340 apps/novagram/ui/app.slint:811
+#: shell/ui/phone.slint:141 shell/ui/phone.slint:340 apps/novagram/ui/app.slint:901
 msgid "Contacts"
 msgstr "Contatti"
 
@@ -890,7 +890,7 @@ msgstr "Qui compaiono le chiamate fatte e ricevute"
 msgid "Tap Contact to add one"
 msgstr "Tocca Contatto per aggiungerne uno"
 
-#: shell/ui/phone.slint:325 apps/novagram/src/tg.rs:305
+#: shell/ui/phone.slint:325 apps/novagram/src/tg.rs:332
 msgid "Contact"
 msgstr "Contatto"
 
@@ -958,11 +958,11 @@ msgstr "Chiamata in arrivo"
 msgid "On hold"
 msgstr "In attesa"
 
-#: shell/ui/phone.slint:548 shell/ui/phone.slint:554 apps/novagram/ui/app.slint:946
+#: shell/ui/phone.slint:548 shell/ui/phone.slint:554 apps/novagram/ui/app.slint:1084
 msgid "Decline"
 msgstr "Rifiuta"
 
-#: shell/ui/phone.slint:567 shell/ui/phone.slint:573 apps/novagram/ui/app.slint:947
+#: shell/ui/phone.slint:567 shell/ui/phone.slint:573 apps/novagram/ui/app.slint:1085
 msgid "Answer"
 msgstr "Rispondi"
 
@@ -970,11 +970,11 @@ msgstr "Rispondi"
 msgid "Unmute"
 msgstr "Riattiva microfono"
 
-#: shell/ui/phone.slint:608 apps/novagram/ui/app.slint:965
+#: shell/ui/phone.slint:608 apps/novagram/ui/app.slint:1103
 msgid "Mute"
 msgstr "Silenzia"
 
-#: shell/ui/phone.slint:610 apps/novagram/ui/app.slint:966
+#: shell/ui/phone.slint:610 apps/novagram/ui/app.slint:1104
 msgid "Speaker"
 msgstr "Vivavoce"
 
@@ -1478,7 +1478,7 @@ msgstr "Sicurezza e blocco schermo"
 msgid "PIN, pattern, lock screen shortcuts"
 msgstr "PIN, sequenza, scorciatoie della schermata di blocco"
 
-#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:307 shell/src/controller.rs:297
+#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:334 shell/src/controller.rs:297
 msgid "Location"
 msgstr "Posizione"
 
@@ -2026,7 +2026,7 @@ msgstr "L'orologio lo segue, ora legale compresa."
 msgid "Back"
 msgstr "Indietro"
 
-#: shell/ui/setup.slint:130 shell/ui/setup.slint:199 apps/novagram/ui/app.slint:274
+#: shell/ui/setup.slint:130 shell/ui/setup.slint:199 apps/novagram/ui/app.slint:309
 msgid "Next"
 msgstr "Avanti"
 
@@ -2234,7 +2234,7 @@ msgstr "Meteo usa il GPS per trovare dove sei. Puoi spegnerlo di nuovo dalle imp
 msgid "Turn on"
 msgstr "Attiva"
 
-#: shell/ui/webchrome.slint:38 shell/ui/webchrome.slint:107 apps/novagram/ui/app.slint:402
+#: shell/ui/webchrome.slint:38 shell/ui/webchrome.slint:107 apps/novagram/ui/app.slint:438
 msgid "Loading…"
 msgstr "Caricamento…"
 
@@ -2282,219 +2282,231 @@ msgstr "Icona"
 msgid "Site"
 msgstr "Sito"
 
-#: apps/novagram/ui/app.slint:252 apps/novagram/ui/app.slint:905 shell/src/controller.rs:152
+#: apps/novagram/ui/app.slint:287 apps/novagram/ui/app.slint:1043 shell/src/controller.rs:152
 msgid "Novagram"
 msgstr "Novagram"
 
-#: apps/novagram/ui/app.slint:254
+#: apps/novagram/ui/app.slint:289
 msgid "To get started you need API credentials. Go to my.telegram.org, sign in, create an application and paste your api_id and api_hash here."
 msgstr "Per iniziare servono le credenziali API. Vai su my.telegram.org, accedi, crea un'applicazione e incolla qui api_id e api_hash."
 
-#: apps/novagram/ui/app.slint:255
+#: apps/novagram/ui/app.slint:290
 msgid "Enter your phone number to receive the code."
 msgstr "Scrivi il tuo numero di telefono per ricevere il codice."
 
-#: apps/novagram/ui/app.slint:256
+#: apps/novagram/ui/app.slint:291
 msgid "Check the Telegram app or your SMS. Sent to "
 msgstr "Guarda nell'app Telegram o negli SMS. Inviato a "
 
-#: apps/novagram/ui/app.slint:257
+#: apps/novagram/ui/app.slint:292
 msgid "Enter your 2FA password."
 msgstr "Scrivi la password della verifica in due passaggi."
 
-#: apps/novagram/ui/app.slint:257
+#: apps/novagram/ui/app.slint:292
 msgid " Hint: "
 msgstr " Suggerimento: "
 
-#: apps/novagram/ui/app.slint:258
+#: apps/novagram/ui/app.slint:293
 msgid "Connecting."
 msgstr "Connessione."
 
-#: apps/novagram/ui/app.slint:263
+#: apps/novagram/ui/app.slint:298
 msgid "API ID"
 msgstr "API ID"
 
-#: apps/novagram/ui/app.slint:263
+#: apps/novagram/ui/app.slint:298
 msgid "Phone number (with country code)"
 msgstr "Numero di telefono (con prefisso)"
 
-#: apps/novagram/ui/app.slint:263
+#: apps/novagram/ui/app.slint:298
 msgid "Code received"
 msgstr "Codice ricevuto"
 
-#: apps/novagram/ui/app.slint:263
+#: apps/novagram/ui/app.slint:298
 msgid "2FA password"
 msgstr "Password due passaggi"
 
-#: apps/novagram/ui/app.slint:268
+#: apps/novagram/ui/app.slint:303
 msgid "API Hash"
 msgstr "API Hash"
 
-#: apps/novagram/ui/app.slint:271
+#: apps/novagram/ui/app.slint:306
 msgid "Change number"
 msgstr "Cambia numero"
 
-#: apps/novagram/ui/app.slint:271
+#: apps/novagram/ui/app.slint:306
 msgid "Start over"
 msgstr "Ricomincia"
 
-#: apps/novagram/ui/app.slint:274
+#: apps/novagram/ui/app.slint:309
 msgid "Continue"
 msgstr "Continua"
 
-#: apps/novagram/ui/app.slint:274
+#: apps/novagram/ui/app.slint:309
 msgid "Sending…"
 msgstr "Invio…"
 
-#: apps/novagram/ui/app.slint:274
+#: apps/novagram/ui/app.slint:309
 msgid "Send code"
 msgstr "Invia codice"
 
-#: apps/novagram/ui/app.slint:274
+#: apps/novagram/ui/app.slint:309
 msgid "Verifying…"
 msgstr "Verifica…"
 
-#: apps/novagram/ui/app.slint:281
+#: apps/novagram/ui/app.slint:316
 msgid "Novagram talks only to Telegram's servers. The account key stays on this device."
 msgstr "Novagram parla solo con i server di Telegram. La chiave dell'account resta su questo dispositivo."
 
-#: apps/novagram/ui/app.slint:308
+#: apps/novagram/ui/app.slint:343
 msgid "You: "
 msgstr "Tu: "
 
-#: apps/novagram/ui/app.slint:352
+#: apps/novagram/ui/app.slint:388
 msgid "Chats"
 msgstr "Chat"
 
-#: apps/novagram/ui/app.slint:352
+#: apps/novagram/ui/app.slint:388
 msgid "Groups"
 msgstr "Gruppi"
 
-#: apps/novagram/ui/app.slint:352
+#: apps/novagram/ui/app.slint:388
 msgid "Channels"
 msgstr "Canali"
 
-#: apps/novagram/ui/app.slint:371 apps/novagram/ui/app.slint:773
+#: apps/novagram/ui/app.slint:407 apps/novagram/ui/app.slint:863
 msgid "Search chats"
 msgstr "Cerca chat"
 
-#: apps/novagram/ui/app.slint:402
+#: apps/novagram/ui/app.slint:438
 msgid "No results for “"
 msgstr "Nessun risultato per “"
 
-#: apps/novagram/ui/app.slint:402
+#: apps/novagram/ui/app.slint:438
 msgid "No chats yet."
 msgstr "Ancora nessuna chat."
 
-#: apps/novagram/ui/app.slint:402
+#: apps/novagram/ui/app.slint:438
 msgid "No groups."
 msgstr "Nessun gruppo."
 
-#: apps/novagram/ui/app.slint:402
+#: apps/novagram/ui/app.slint:438
 msgid "No channels."
 msgstr "Nessun canale."
 
-#: apps/novagram/ui/app.slint:543
+#: apps/novagram/ui/app.slint:616
 msgid "edited "
 msgstr "modificato "
 
-#: apps/novagram/ui/app.slint:623
+#: apps/novagram/ui/app.slint:700
 msgid "Earlier messages"
 msgstr "Messaggi precedenti"
 
-#: apps/novagram/ui/app.slint:631
+#: apps/novagram/ui/app.slint:708
 msgid "No messages here yet"
 msgstr "Ancora nessun messaggio qui"
 
-#: apps/novagram/ui/app.slint:671
+#: apps/novagram/ui/app.slint:748
 msgid "Only admins can write here"
 msgstr "Qui possono scrivere solo gli admin"
 
-#: apps/novagram/ui/app.slint:707
+#: apps/novagram/ui/app.slint:784
 msgid "‹  Slide to cancel"
 msgstr "‹  Scorri per annullare"
 
-#: apps/novagram/ui/app.slint:759
+#: apps/novagram/ui/app.slint:849
 msgid "Delete this message?"
 msgstr "Eliminare questo messaggio?"
 
-#: apps/novagram/ui/app.slint:759
+#: apps/novagram/ui/app.slint:849
 msgid " messages?"
 msgstr " messaggi?"
 
-#: apps/novagram/ui/app.slint:760
+#: apps/novagram/ui/app.slint:850
 msgid "They go away for everyone in the chat."
 msgstr "Spariscono per tutti nella chat."
 
-#: apps/novagram/ui/app.slint:760
+#: apps/novagram/ui/app.slint:850
 msgid "Your own go away for everyone; the others only here, where Telegram allows it."
 msgstr "I tuoi spariscono per tutti; gli altri solo qui, dove Telegram lo permette."
 
-#: apps/novagram/ui/app.slint:772
+#: apps/novagram/ui/app.slint:862
 msgid "Forward to"
 msgstr "Inoltra a"
 
-#: apps/novagram/ui/app.slint:772
+#: apps/novagram/ui/app.slint:862
 msgid "Send to"
 msgstr "Invia a"
 
-#: apps/novagram/ui/app.slint:796
+#: apps/novagram/ui/app.slint:886
 msgid "New message"
 msgstr "Nuovo messaggio"
 
-#: apps/novagram/ui/app.slint:798
+#: apps/novagram/ui/app.slint:888
 msgid "Name or @username"
 msgstr "Nome o @username"
 
-#: apps/novagram/ui/app.slint:807
+#: apps/novagram/ui/app.slint:897
 msgid "Look for @"
 msgstr "Cerca @"
 
-#: apps/novagram/ui/app.slint:807
+#: apps/novagram/ui/app.slint:897
 msgid " on Telegram"
 msgstr " su Telegram"
 
-#: apps/novagram/ui/app.slint:823
+#: apps/novagram/ui/app.slint:913
 msgid "No contact with this name. Look for the @name above."
 msgstr "Nessun contatto con questo nome. Cerca il @nome qui sopra."
 
-#: apps/novagram/ui/app.slint:823
+#: apps/novagram/ui/app.slint:913
 msgid "No contacts in this account yet."
 msgstr "Ancora nessun contatto in questo account."
 
-#: apps/novagram/ui/app.slint:843
+#: apps/novagram/ui/app.slint:933
 msgid "Pick a chat"
 msgstr "Scegli una chat"
 
-#: apps/novagram/ui/app.slint:887
+#: apps/novagram/ui/app.slint:967
+msgid "Bio"
+msgstr "Bio"
+
+#: apps/novagram/ui/app.slint:974
+msgid "Change profile photo"
+msgstr "Cambia foto profilo"
+
+#: apps/novagram/ui/app.slint:1020
 msgid "Signed in on this device"
 msgstr "Connesso su questo dispositivo"
 
-#: apps/novagram/ui/app.slint:891
+#: apps/novagram/ui/app.slint:1024
+msgid "My profile and photo"
+msgstr "Il mio profilo e la foto"
+
+#: apps/novagram/ui/app.slint:1029
 msgid "Refresh chats"
 msgstr "Aggiorna chat"
 
-#: apps/novagram/ui/app.slint:896
+#: apps/novagram/ui/app.slint:1034
 msgid "Sign out"
 msgstr "Esci"
 
-#: apps/novagram/ui/app.slint:924
+#: apps/novagram/ui/app.slint:1062
 msgid "Telegram call"
 msgstr "Chiamata Telegram"
 
-#: apps/novagram/ui/app.slint:924
+#: apps/novagram/ui/app.slint:1062
 msgid "Ringing…"
 msgstr "Squilla…"
 
-#: apps/novagram/ui/app.slint:924
+#: apps/novagram/ui/app.slint:1062
 msgid "Exchanging keys…"
 msgstr "Scambio delle chiavi…"
 
-#: apps/novagram/ui/app.slint:925
+#: apps/novagram/ui/app.slint:1063
 msgid "Reconnecting…"
 msgstr "Riconnessione…"
 
-#: apps/novagram/ui/app.slint:929
+#: apps/novagram/ui/app.slint:1067
 msgid "End-to-end encrypted"
 msgstr "Crittografata end-to-end"
 
@@ -2778,351 +2790,379 @@ msgstr "Niente di questo tipo qui vicino"
 msgid "Dropped pin"
 msgstr "Segnaposto"
 
-#: apps/novagram/src/tg.rs:273
+#: apps/novagram/src/tg.rs:300
 msgid "Yesterday"
 msgstr "Ieri"
 
-#: apps/novagram/src/tg.rs:285
+#: apps/novagram/src/tg.rs:312
 msgid "Photo"
 msgstr "Foto"
 
-#: apps/novagram/src/tg.rs:286
+#: apps/novagram/src/tg.rs:313
 msgid "Sticker"
 msgstr "Sticker"
 
-#: apps/novagram/src/tg.rs:290
+#: apps/novagram/src/tg.rs:317
 msgid "Voice message"
 msgstr "Messaggio vocale"
 
-#: apps/novagram/src/tg.rs:298
+#: apps/novagram/src/tg.rs:325
 msgid "GIF"
 msgstr "GIF"
 
-#: apps/novagram/src/tg.rs:300
+#: apps/novagram/src/tg.rs:327
 msgid "Video"
 msgstr "Video"
 
-#: apps/novagram/src/tg.rs:302
+#: apps/novagram/src/tg.rs:329
 msgid "File"
 msgstr "File"
 
-#: apps/novagram/src/tg.rs:306
+#: apps/novagram/src/tg.rs:333
 msgid "Poll"
 msgstr "Sondaggio"
 
-#: apps/novagram/src/tg.rs:308
+#: apps/novagram/src/tg.rs:335
 msgid "Place"
 msgstr "Luogo"
 
-#: apps/novagram/src/tg.rs:309
+#: apps/novagram/src/tg.rs:336
 msgid "Dice"
 msgstr "Dado"
 
-#: apps/novagram/src/tg.rs:311
+#: apps/novagram/src/tg.rs:338
 msgid "Attachment"
 msgstr "Allegato"
 
-#: apps/novagram/src/tg.rs:317 apps/novagram/src/tg.rs:935
+#: apps/novagram/src/tg.rs:344 apps/novagram/src/tg.rs:1039
 msgid "Someone"
 msgstr "Qualcuno"
 
-#: apps/novagram/src/tg.rs:319
+#: apps/novagram/src/tg.rs:346
 msgid "%1 created the group “%2”"
 msgstr "%1 ha creato il gruppo “%2”"
 
-#: apps/novagram/src/tg.rs:320
+#: apps/novagram/src/tg.rs:347
 msgid "Channel created"
 msgstr "Canale creato"
 
-#: apps/novagram/src/tg.rs:321
+#: apps/novagram/src/tg.rs:348
 msgid "%1 changed the name to “%2”"
 msgstr "%1 ha cambiato il nome in “%2”"
 
-#: apps/novagram/src/tg.rs:322
+#: apps/novagram/src/tg.rs:349
 msgid "%1 changed the picture"
 msgstr "%1 ha cambiato la foto"
 
-#: apps/novagram/src/tg.rs:323
+#: apps/novagram/src/tg.rs:350
 msgid "%1 removed the picture"
 msgstr "%1 ha tolto la foto"
 
-#: apps/novagram/src/tg.rs:324
+#: apps/novagram/src/tg.rs:351
 msgid "%1 added someone"
 msgstr "%1 ha aggiunto qualcuno"
 
-#: apps/novagram/src/tg.rs:325
+#: apps/novagram/src/tg.rs:352
 msgid "%1 left"
 msgstr "%1 è uscito"
 
-#: apps/novagram/src/tg.rs:326
+#: apps/novagram/src/tg.rs:353
 msgid "%1 joined"
 msgstr "%1 è entrato"
 
-#: apps/novagram/src/tg.rs:327
+#: apps/novagram/src/tg.rs:354
 msgid "%1 pinned a message"
 msgstr "%1 ha fissato un messaggio"
 
-#: apps/novagram/src/tg.rs:328
+#: apps/novagram/src/tg.rs:355
 msgid "Video call"
 msgstr "Videochiamata"
 
-#: apps/novagram/src/tg.rs:328
+#: apps/novagram/src/tg.rs:355
 msgid "Voice call"
 msgstr "Chiamata"
 
-#: apps/novagram/src/tg.rs:329
+#: apps/novagram/src/tg.rs:356
 msgid "%1 joined Telegram"
 msgstr "%1 è su Telegram"
 
-#: apps/novagram/src/tg.rs:330 shell/src/ctl_appopts.rs:291
+#: apps/novagram/src/tg.rs:357 shell/src/ctl_appopts.rs:291
 msgid "History cleared"
 msgstr "Cronologia cancellata"
 
-#: apps/novagram/src/tg.rs:331
+#: apps/novagram/src/tg.rs:358
 msgid "Service message"
 msgstr "Messaggio di servizio"
 
-#: apps/novagram/src/tg.rs:432
+#: apps/novagram/src/tg.rs:517
 msgid "Forwarded from %1"
 msgstr "Inoltrato da %1"
 
-#: apps/novagram/src/tg.rs:433
+#: apps/novagram/src/tg.rs:518
 msgid "Forwarded"
 msgstr "Inoltrato"
 
-#: apps/novagram/src/tg.rs:515
+#: apps/novagram/src/tg.rs:600
 msgid "Saved Messages"
 msgstr "Messaggi salvati"
 
-#: apps/novagram/src/tg.rs:515 apps/novagram/src/tg.rs:1211
+#: apps/novagram/src/tg.rs:600 apps/novagram/src/tg.rs:1437
 msgid "Deleted account"
 msgstr "Account eliminato"
 
-#: apps/novagram/src/tg.rs:533
+#: apps/novagram/src/tg.rs:618
 msgid "That phone number is not valid. Write it with the country code, like +39 333 1234567"
 msgstr "Il numero non è valido. Scrivilo col prefisso, tipo +39 333 1234567"
 
-#: apps/novagram/src/tg.rs:535
+#: apps/novagram/src/tg.rs:620
 msgid "Telegram has blocked this number"
 msgstr "Telegram ha bloccato questo numero"
 
-#: apps/novagram/src/tg.rs:537 apps/novagram/src/tg.rs:1328
+#: apps/novagram/src/tg.rs:622 apps/novagram/src/tg.rs:1555
 msgid "The code is not right"
 msgstr "Il codice non è giusto"
 
-#: apps/novagram/src/tg.rs:539
+#: apps/novagram/src/tg.rs:624
 msgid "The code expired. Go back and ask for a new one"
 msgstr "Il codice è scaduto. Torna indietro e chiedine uno nuovo"
 
-#: apps/novagram/src/tg.rs:541 apps/novagram/src/tg.rs:1330 apps/novagram/src/tg.rs:1344
+#: apps/novagram/src/tg.rs:626 apps/novagram/src/tg.rs:1557 apps/novagram/src/tg.rs:1571
 msgid "The password is not right"
 msgstr "La password non è giusta"
 
-#: apps/novagram/src/tg.rs:544
+#: apps/novagram/src/tg.rs:629
 msgid "Too many tries. Telegram asks to wait %1 minutes"
 msgstr "Troppi tentativi. Telegram chiede di aspettare %1 minuti"
 
-#: apps/novagram/src/tg.rs:544
+#: apps/novagram/src/tg.rs:629
 msgid "Too many tries. Wait %1 seconds"
 msgstr "Troppi tentativi. Aspetta %1 secondi"
 
-#: apps/novagram/src/tg.rs:546
+#: apps/novagram/src/tg.rs:631
 msgid "Telegram refused this app's key (api_id and api_hash)"
 msgstr "Telegram ha rifiutato la chiave dell'app (api_id e api_hash)"
 
-#: apps/novagram/src/tg.rs:548
+#: apps/novagram/src/tg.rs:633
 msgid "This device was signed out of the account. Sign in again"
 msgstr "Questo dispositivo è stato disconnesso dall'account. Accedi di nuovo"
 
-#: apps/novagram/src/tg.rs:550
+#: apps/novagram/src/tg.rs:635
 msgid "You cannot write in this chat"
 msgstr "Non puoi scrivere in questa chat"
 
-#: apps/novagram/src/tg.rs:552
+#: apps/novagram/src/tg.rs:637
 msgid "This message cannot be deleted"
 msgstr "Questo messaggio non si può eliminare"
 
-#: apps/novagram/src/tg.rs:554
+#: apps/novagram/src/tg.rs:639
 msgid "No connection to Telegram. Check Wi-Fi or data"
 msgstr "Nessuna connessione a Telegram. Controlla Wi-Fi o dati"
 
-#: apps/novagram/src/tg.rs:814
+#: apps/novagram/src/tg.rs:918
 msgid "You are already in a call"
 msgstr "Sei già in una chiamata"
 
-#: apps/novagram/src/tg.rs:818 apps/novagram/src/tg.rs:826
+#: apps/novagram/src/tg.rs:922 apps/novagram/src/tg.rs:930
 msgid "Could not start the call"
 msgstr "Non sono riuscito a far partire la chiamata"
 
-#: apps/novagram/src/tg.rs:822 apps/novagram/src/tg.rs:876 apps/novagram/src/tg.rs:913
+#: apps/novagram/src/tg.rs:926 apps/novagram/src/tg.rs:980 apps/novagram/src/tg.rs:1017
 msgid "Calls need the call engine: it comes with the next update"
 msgstr "Per le chiamate serve il motore delle chiamate: arriva col prossimo aggiornamento"
 
-#: apps/novagram/src/tg.rs:859
+#: apps/novagram/src/tg.rs:963
 msgid "This person does not take calls"
 msgstr "Questa persona non accetta chiamate"
 
-#: apps/novagram/src/tg.rs:861
+#: apps/novagram/src/tg.rs:965
 msgid "Their Telegram app is too old for calls"
 msgstr "La sua app Telegram è troppo vecchia per le chiamate"
 
-#: apps/novagram/src/tg.rs:951 apps/novagram/src/tg.rs:986
+#: apps/novagram/src/tg.rs:1055 apps/novagram/src/tg.rs:1090
 msgid "The call could not be secured"
 msgstr "Non sono riuscito a proteggere la chiamata"
 
-#: apps/novagram/src/tg.rs:1001
+#: apps/novagram/src/tg.rs:1105
 msgid "Busy"
 msgstr "Occupato"
 
-#: apps/novagram/src/tg.rs:1002 apps/novagram/src/tg.rs:1560
+#: apps/novagram/src/tg.rs:1106 apps/novagram/src/tg.rs:1791
 msgid "No answer"
 msgstr "Nessuna risposta"
 
-#: apps/novagram/src/tg.rs:1003 apps/novagram/src/tg.rs:1047 apps/novagram/src/tg.rs:1431
+#: apps/novagram/src/tg.rs:1107 apps/novagram/src/tg.rs:1151 apps/novagram/src/tg.rs:1658
 msgid "Call ended"
 msgstr "Chiamata terminata"
 
-#: apps/novagram/src/tg.rs:1007
+#: apps/novagram/src/tg.rs:1111
 msgid "Missed Telegram call"
 msgstr "Chiamata Telegram persa"
 
-#: apps/novagram/src/tg.rs:1038
+#: apps/novagram/src/tg.rs:1142
 msgid "The connection was lost"
 msgstr "La connessione si è persa"
 
-#: apps/novagram/src/tg.rs:1047
+#: apps/novagram/src/tg.rs:1151
 msgid "The call engine stopped"
 msgstr "Il motore delle chiamate si è fermato"
 
-#: apps/novagram/src/tg.rs:1105
-msgid "This button needs the account password: use the official app"
-msgstr "Questo pulsante chiede la password dell'account: usa l'app ufficiale"
+#: apps/novagram/src/tg.rs:1236
+msgid "%1 subscribers"
+msgstr "%1 iscritti"
 
-#: apps/novagram/src/tg.rs:1131 apps/novagram/src/ui.rs:880 shell/src/ctl_browser.rs:377
-msgid "Copied"
-msgstr "Copiato"
+#: apps/novagram/src/tg.rs:1236 apps/novagram/src/tg.rs:1246
+msgid "%1 members"
+msgstr "%1 membri"
 
-#: apps/novagram/src/tg.rs:1133 apps/novagram/src/tg.rs:1145
-msgid "This button works only in the official app for now"
-msgstr "Per ora questo pulsante funziona solo nell'app ufficiale"
+#: apps/novagram/src/tg.rs:1282
+msgid "Changing the profile photo"
+msgstr "Cambio la foto profilo"
 
-#: apps/novagram/src/tg.rs:1167
-msgid "Saving %1"
-msgstr "Salvo %1"
-
-#: apps/novagram/src/tg.rs:1174
-msgid "Nothing to save in this message"
-msgstr "In questo messaggio non c'è niente da salvare"
-
-#: apps/novagram/src/tg.rs:1177
-msgid "Could not save it: %1"
-msgstr "Non sono riuscito a salvarlo: %1"
-
-#: apps/novagram/src/tg.rs:1194
-msgid "Could not load the voice message"
-msgstr "Non sono riuscito a caricare il vocale"
-
-#: apps/novagram/src/tg.rs:1247
-msgid "Write at least 4 letters of the @name"
-msgstr "Scrivi almeno 4 lettere del @nome"
-
-#: apps/novagram/src/tg.rs:1250
-msgid "Looking for @%1"
-msgstr "Cerco @%1"
-
-#: apps/novagram/src/tg.rs:1251
-msgid "Nobody is called @%1 on Telegram"
-msgstr "Su Telegram nessuno si chiama @%1"
-
-#: apps/novagram/src/tg.rs:1267
-msgid "@%1 cannot be opened"
-msgstr "@%1 non si può aprire"
-
-#: apps/novagram/src/tg.rs:1301
-msgid "Write your phone number with the country code, like +39 333 1234567"
-msgstr "Scrivi il numero col prefisso, tipo +39 333 1234567"
-
-#: apps/novagram/src/tg.rs:1329
-msgid "This number has no Telegram account yet. Make one with the official app first"
-msgstr "Questo numero non ha ancora un account Telegram. Crealo prima con l'app ufficiale"
-
-#: apps/novagram/src/tg.rs:1375
-msgid "Sending %1 of %2"
-msgstr "Invio %1 di %2"
-
-#: apps/novagram/src/tg.rs:1375 apps/novagram/src/tg.rs:1393
-msgid "Sending"
-msgstr "Invio"
-
-#: apps/novagram/src/tg.rs:1379
+#: apps/novagram/src/tg.rs:1287 apps/novagram/src/tg.rs:1606
 msgid "Could not read %1: %2"
 msgstr "Non riesco a leggere %1: %2"
 
-#: apps/novagram/src/tg.rs:1399
+#: apps/novagram/src/tg.rs:1298
+msgid "Profile photo changed"
+msgstr "Foto profilo cambiata"
+
+#: apps/novagram/src/tg.rs:1331
+msgid "This button needs the account password: use the official app"
+msgstr "Questo pulsante chiede la password dell'account: usa l'app ufficiale"
+
+#: apps/novagram/src/tg.rs:1357 apps/novagram/src/ui.rs:973 shell/src/ctl_browser.rs:377
+msgid "Copied"
+msgstr "Copiato"
+
+#: apps/novagram/src/tg.rs:1359 apps/novagram/src/tg.rs:1371
+msgid "This button works only in the official app for now"
+msgstr "Per ora questo pulsante funziona solo nell'app ufficiale"
+
+#: apps/novagram/src/tg.rs:1393
+msgid "Saving %1"
+msgstr "Salvo %1"
+
+#: apps/novagram/src/tg.rs:1400
+msgid "Nothing to save in this message"
+msgstr "In questo messaggio non c'è niente da salvare"
+
+#: apps/novagram/src/tg.rs:1403
+msgid "Could not save it: %1"
+msgstr "Non sono riuscito a salvarlo: %1"
+
+#: apps/novagram/src/tg.rs:1420
+msgid "Could not load the voice message"
+msgstr "Non sono riuscito a caricare il vocale"
+
+#: apps/novagram/src/tg.rs:1473
+msgid "Write at least 4 letters of the @name"
+msgstr "Scrivi almeno 4 lettere del @nome"
+
+#: apps/novagram/src/tg.rs:1476
+msgid "Looking for @%1"
+msgstr "Cerco @%1"
+
+#: apps/novagram/src/tg.rs:1477
+msgid "Nobody is called @%1 on Telegram"
+msgstr "Su Telegram nessuno si chiama @%1"
+
+#: apps/novagram/src/tg.rs:1493
+msgid "@%1 cannot be opened"
+msgstr "@%1 non si può aprire"
+
+#: apps/novagram/src/tg.rs:1528
+msgid "Write your phone number with the country code, like +39 333 1234567"
+msgstr "Scrivi il numero col prefisso, tipo +39 333 1234567"
+
+#: apps/novagram/src/tg.rs:1556
+msgid "This number has no Telegram account yet. Make one with the official app first"
+msgstr "Questo numero non ha ancora un account Telegram. Crealo prima con l'app ufficiale"
+
+#: apps/novagram/src/tg.rs:1602
+msgid "Sending %1 of %2"
+msgstr "Invio %1 di %2"
+
+#: apps/novagram/src/tg.rs:1602 apps/novagram/src/tg.rs:1620
+msgid "Sending"
+msgstr "Invio"
+
+#: apps/novagram/src/tg.rs:1626
 msgid "Could not read the recording: %1"
 msgstr "Non riesco a leggere la registrazione: %1"
 
-#: apps/novagram/src/tg.rs:1417
+#: apps/novagram/src/tg.rs:1644
 msgid "Forwarded to %1"
 msgstr "Inoltrato a %1"
 
-#: apps/novagram/src/tg.rs:1468
+#: apps/novagram/src/tg.rs:1699
 msgid "Group"
 msgstr "Gruppo"
 
-#: apps/novagram/src/tg.rs:1469
+#: apps/novagram/src/tg.rs:1700
 msgid "Channel"
 msgstr "Canale"
 
-#: apps/novagram/src/tg.rs:1470
+#: apps/novagram/src/tg.rs:1701
 msgid "Bot"
 msgstr "Bot"
 
-#: apps/novagram/src/tg.rs:1471
+#: apps/novagram/src/tg.rs:1702
 msgid "your own notes and files"
 msgstr "le tue note e i tuoi file"
 
-#: apps/novagram/src/tg.rs:1489
+#: apps/novagram/src/tg.rs:1720
 msgid "Both come from my.telegram.org: a number and a long code"
 msgstr "Entrambi arrivano da my.telegram.org: un numero e un codice lungo"
 
-#: apps/novagram/src/tg.rs:1584
+#: apps/novagram/src/tg.rs:1815
 msgid "Could not start: %1"
 msgstr "Non riesco a partire: %1"
 
-#: apps/novagram/src/ui.rs:157
+#: apps/novagram/src/ui.rs:170
 msgid "You"
 msgstr "Tu"
 
-#: apps/novagram/src/ui.rs:161
+#: apps/novagram/src/ui.rs:174
 msgid "An earlier message"
 msgstr "Un messaggio precedente"
 
-#: apps/novagram/src/ui.rs:334
+#: apps/novagram/src/ui.rs:371
 msgid "%1 files"
 msgstr "%1 file"
 
-#: apps/novagram/src/ui.rs:491
+#: apps/novagram/src/ui.rs:584
 msgid "Saved in Downloads: %1"
 msgstr "Salvato in Download: %1"
 
-#: apps/novagram/src/ui.rs:552
+#: apps/novagram/src/ui.rs:645
 msgid "Could not play it"
 msgstr "Non riesco a riprodurlo"
 
-#: apps/novagram/src/ui.rs:717
+#: apps/novagram/src/ui.rs:810
 msgid "Network is turned off for Novagram in Settings > Apps"
 msgstr "La rete è spenta per Novagram in Impostazioni > App"
 
-#: apps/novagram/src/ui.rs:948
+#: apps/novagram/src/ui.rs:1032
+msgid "Looking for the message"
+msgstr "Cerco il messaggio"
+
+#: apps/novagram/src/ui.rs:1035
+msgid "That message is no longer here"
+msgstr "Quel messaggio non c'è più"
+
+#: apps/novagram/src/ui.rs:1076
+msgid "Choosing a photo is not available here"
+msgstr "Qui non si può scegliere una foto"
+
+#: apps/novagram/src/ui.rs:1127
 msgid "Voice messages play in Novagram on Cheip OS"
 msgstr "I vocali si ascoltano in Novagram su Cheip OS"
 
-#: apps/novagram/src/ui.rs:1014
+#: apps/novagram/src/ui.rs:1193
 msgid "The microphone recorded nothing"
 msgstr "Il microfono non ha registrato niente"
 
-#: apps/novagram/src/ui.rs:1024
+#: apps/novagram/src/ui.rs:1203
 msgid "Hold the microphone to record, let go to send"
 msgstr "Tieni premuto il microfono per registrare, lascia per inviare"
 

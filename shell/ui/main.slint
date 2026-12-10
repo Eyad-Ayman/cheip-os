@@ -13,8 +13,8 @@ import { WebBar, WebTop, WebAddress, WebTabs, WebMenu, WebHomeSheet, WebSelBar }
 import { TwentyApp, TowerApp } from "games.slint";
 import { WeatherApp } from "weather.slint";
 import { MailApp } from "mail.slint";
-import { NovaApp, NovaCall, Nova, NovaChat, NovaMsg, Ink } from "../../apps/novagram/ui/app.slint";
-export { Nova, NovaChat, NovaMsg }
+import { NovaApp, NovaCall, Nova, NovaChat, NovaMsg, NovaReact, Ink } from "../../apps/novagram/ui/app.slint";
+export { Nova, NovaChat, NovaMsg, NovaReact }
 import { MapsApp, Maps, MapTile, MapLabel, MapPlace, MapStep, MapMark } from "../../apps/maps/ui/app.slint";
 export { Maps, MapTile, MapLabel, MapPlace, MapStep, MapMark }
 import { MusicApp, RadioApp } from "audio.slint";
@@ -434,6 +434,9 @@ export component AppWindow inherits Window {
             if (Shell.app-id == "maps" && Maps.searching) { Maps.searching = false; return; }
             if (Shell.app-id == "maps" && Maps.steps-open) { Maps.steps-open = false; return; }
             if (Shell.app-id == "maps" && (Maps.place-open || Maps.route-shown) && !Maps.navigating) { Maps.clear(); return; }
+            if (Shell.app-id == "novagram" && Nova.viewing) { Nova.viewing = false; return; }
+            if (Shell.app-id == "novagram" && Nova.profile-open) { Nova.profile-open = false; return; }
+            if (Shell.app-id == "novagram" && Nova.selecting) { Nova.select-clear(); return; }
             if (Shell.app-id == "novagram" && Nova.menu) { Nova.menu = false; return; }
             if (Shell.app-id == "novagram" && Nova.chatting) { Nova.close(); return; }
             if (Shell.app-id == "mail" && MailG.composing) { MailG.composing = false; return; }

@@ -60,7 +60,29 @@ pub enum Cmd {
     Mute(bool),
     /// a line from the call engine
     Engine(String),
+    /// a reaction on a message of the open chat: the emoji, or empty to take
+    /// mine away
+    React(i32, String),
+    /// who a chat is: the big photo, the bio, the members (0: me)
+    Profile(i64),
+    /// a new profile photo of mine, from the phone
+    SetPhoto(String),
+    /// a chat's photo is on disk (from the worker's own downloads)
+    AvatarDone(i64, String),
     Logout,
+}
+
+/// Who a chat is, for its page
+#[derive(Clone, Default, Debug)]
+pub struct ProfileInfo {
+    pub id: i64,
+    pub name: String,
+    /// @name, phone, "1 234 members"
+    pub sub: String,
+    pub about: String,
+    /// the big photo on disk, when there is one
+    pub photo: String,
+    pub mine: bool,
 }
 
 #[derive(Clone, Default, Debug)]
@@ -112,6 +134,8 @@ pub struct MsgRow {
     pub voice: bool,
     pub secs: i32,
     pub wave: Vec<u8>,
+    /// the reactions under it: emoji, how many, one of them is mine
+    pub reacts: Vec<(String, i32, bool)>,
 }
 
 pub enum Ev {
@@ -152,6 +176,9 @@ pub enum Ev {
     Call(CallInfo),
     /// the call is over: chat, why
     CallEnd(i64, String),
+    /// the small photo of a chat (0: me) is on disk
+    Avatar(i64, String),
+    Profile(ProfileInfo),
 }
 
 #[derive(Clone, Default, Debug)]
@@ -375,7 +402,65 @@ fn msg_row(m: &Message, group: bool) -> MsgRow {
         voice: v.is_some(),
         secs: v.as_ref().map(|x| x.0).unwrap_or(0),
         wave: v.map(|x| x.1).unwrap_or_default(),
+        reacts: reacts_of(m),
     }
+}
+
+/// The emoji reactions of a message (custom emoji and stars are left out:
+/// there is nothing to draw them with)
+fn reacts_of(m: &Message) -> Vec<(String, i32, bool)> {
+    let tl::enums::Message::Message(x) = &m.raw else { return Vec::new() };
+    let Some(tl::enums::MessageReactions::Reactions(r)) = &x.reactions else { return Vec::new() };
+    r.results
+        .iter()
+        .filter_map(|c| {
+            let tl::enums::ReactionCount::Count(c) = c;
+            match &c.reaction {
+                tl::enums::Reaction::Emoji(e) => Some((e.emoticon.clone(), c.count, c.chosen_order.is_some())),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
+/// Where a chat's small photo is kept: one file per photo, so a new photo
+/// is fetched again and an old one is never shown
+fn avatar_path(id: i64, photo: i64) -> PathBuf {
+    data_dir().join("avatars").join(format!("{id}_{photo}.jpg"))
+}
+
+fn photo_id(p: &Peer) -> Option<i64> {
+    match p {
+        Peer::User(u) => u.photo().map(|x| x.photo_id),
+        Peer::Group(g) => g.photo().map(|x| x.photo_id),
+        Peer::Channel(c) => c.photo().map(|x| x.photo_id),
+        _ => None,
+    }
+}
+
+/// The small photos of the chats, fetched one after the other on the side
+/// (the worker keeps answering meanwhile)
+fn fetch_avatars(client: Client, list: Vec<(i64, Peer)>, tx: mpsc::UnboundedSender<Cmd>) {
+    tokio::spawn(async move {
+        let _ = std::fs::create_dir_all(data_dir().join("avatars"));
+        for (id, peer) in list {
+            let Some(pid) = photo_id(&peer) else { continue };
+            let path = avatar_path(id, pid);
+            if !path.exists() {
+                let Ok(Some(ph)) = peer.photo(false).await else { continue };
+                let tmp = path.with_extension("part");
+                if client.download_media(&ph, &tmp).await.is_ok() && std::fs::metadata(&tmp).map(|m| m.len() > 0).unwrap_or(false) {
+                    let _ = std::fs::rename(&tmp, &path);
+                } else {
+                    let _ = std::fs::remove_file(&tmp);
+                    continue;
+                }
+            }
+            if tx.send(Cmd::AvatarDone(id, path.to_string_lossy().to_string())).is_err() {
+                return;
+            }
+        }
+    });
 }
 
 /// Seconds and waveform of a voice message
@@ -591,6 +676,7 @@ impl Worker {
     async fn chats(&mut self) {
         let mut it = self.client.iter_dialogs();
         let mut rows = Vec::new();
+        let mut faces = Vec::new();
         loop {
             match it.next().await {
                 Ok(Some(d)) => {
@@ -599,6 +685,9 @@ impl Worker {
                         continue;
                     }
                     let row = chat_row(&d);
+                    if photo_id(&d.peer).is_some() {
+                        faces.push((row.id, d.peer.clone()));
+                    }
                     self.peers.insert(row.id, (d.peer_ref(), row.clone()));
                     rows.push(row);
                     if rows.len() >= 200 {
@@ -617,6 +706,7 @@ impl Worker {
         }
         self.push_chats();
         self.session.save();
+        fetch_avatars(self.client.clone(), faces, self.tx.clone());
     }
 
     /// The list as it is now: pinned first, then the newest
@@ -747,6 +837,20 @@ impl Worker {
                 }
             }
             Update::Raw(r) => match &r.raw {
+                tl::enums::Update::MessageReactions(x) => {
+                    let pid = match &x.peer {
+                        tl::enums::Peer::User(u) => u.user_id,
+                        tl::enums::Peer::Chat(c) => c.chat_id,
+                        tl::enums::Peer::Channel(c) => c.channel_id,
+                    };
+                    let mid = x.msg_id;
+                    let here = self.open.as_ref().filter(|o| o.peer.id.bare_id() == Some(pid)).map(|o| (o.id, o.group));
+                    if let Some((id, group)) = here {
+                        if let Some(m) = self.one(mid).await {
+                            self.ev(Ev::Message(id, msg_row(&m, group)));
+                        }
+                    }
+                }
                 tl::enums::Update::PhoneCall(c) => self.call_update(c.phone_call.clone()).await,
                 tl::enums::Update::PhoneCallSignalingData(d) => {
                     if self.call.as_ref().is_some_and(|c| c.id == d.phone_call_id) {
@@ -1077,6 +1181,128 @@ impl Worker {
         }
     }
 
+    /// Put my reaction on a message, or take it away, then show it as it is now
+    async fn react(&mut self, mid: i32, emoji: String) {
+        let Some(o) = self.open.as_ref() else { return };
+        let (peer, id, group) = (o.peer, o.id, o.group);
+        let r = if emoji.is_empty() { self.client.send_reactions(peer, mid, Vec::<tl::enums::Reaction>::new()).await } else { self.client.send_reactions(peer, mid, emoji.as_str()).await };
+        if let Err(e) = r {
+            self.ev(Ev::Error(explain(&e)));
+            return;
+        }
+        if let Some(m) = self.one(mid).await {
+            self.ev(Ev::Message(id, msg_row(&m, group)));
+        }
+    }
+
+    /// Who a chat is: name, @name or phone, bio or description, members, the big photo
+    async fn profile(&mut self, id: i64) {
+        let mine = id == 0;
+        let peer = if mine {
+            match self.client.get_me().await {
+                Ok(me) => Peer::User(me),
+                Err(e) => {
+                    self.ev(Ev::Error(explain(&e)));
+                    return;
+                }
+            }
+        } else {
+            let Some((pr, _)) = self.peers.get(&id).or_else(|| self.people.get(&id)).cloned() else { return };
+            match self.client.resolve_peer(pr).await {
+                Ok(p) => p,
+                Err(e) => {
+                    self.ev(Ev::Error(explain(&e)));
+                    return;
+                }
+            }
+        };
+        let mut info = ProfileInfo { id, mine, name: peer.name().unwrap_or("").to_string(), ..Default::default() };
+        let user_name = peer.usernames().first().map(|u| format!("@{u}"));
+        let pr = peer.to_ref().await.ok().flatten();
+        match (&peer, pr) {
+            (Peer::User(u), Some(pr)) => {
+                let phone = u.phone().map(|p| format!("+{p}"));
+                info.sub = [user_name.clone(), phone].into_iter().flatten().collect::<Vec<_>>().join("  ·  ");
+                if let Ok(tl::enums::users::UserFull::Full(f)) = self.client.invoke(&tl::functions::users::GetFullUser { id: pr.into() }).await {
+                    let tl::enums::UserFull::Full(full) = f.full_user;
+                    info.about = full.about.unwrap_or_default();
+                }
+            }
+            (Peer::Channel(_), Some(pr)) | (Peer::Group(_), Some(pr)) if pr.id.kind() == grammers_client::session::types::PeerKind::Channel => {
+                if let Ok(tl::enums::messages::ChatFull::Full(f)) = self.client.invoke(&tl::functions::channels::GetFullChannel { channel: pr.into() }).await {
+                    if let tl::enums::ChatFull::ChannelFull(c) = f.full_chat {
+                        info.about = c.about;
+                        let n = c.participants_count.unwrap_or(0);
+                        let members = if matches!(peer, Peer::Channel(_)) { trf("%1 subscribers", &[&n.to_string()]) } else { trf("%1 members", &[&n.to_string()]) };
+                        info.sub = [user_name.clone(), (n > 0).then_some(members)].into_iter().flatten().collect::<Vec<_>>().join("  ·  ");
+                    }
+                }
+            }
+            (Peer::Group(_), Some(pr)) => {
+                if let Ok(tl::enums::messages::ChatFull::Full(f)) = self.client.invoke(&tl::functions::messages::GetFullChat { chat_id: pr.id.bare_id().unwrap_or(0) }).await {
+                    if let tl::enums::ChatFull::Full(c) = f.full_chat {
+                        info.about = c.about;
+                        if let tl::enums::ChatParticipants::Participants(p) = c.participants {
+                            info.sub = trf("%1 members", &[&p.participants.len().to_string()]);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+        self.ev(Ev::Profile(info.clone()));
+        // then the big photo, when there is one
+        if let Some(pid) = photo_id(&peer) {
+            let dir = data_dir().join("avatars");
+            let _ = std::fs::create_dir_all(&dir);
+            let path = dir.join(format!("{}_{pid}_big.jpg", if mine { 0 } else { id }));
+            if !path.exists() {
+                if let Ok(Some(ph)) = peer.photo(true).await {
+                    let tmp = path.with_extension("part");
+                    if self.client.download_media(&ph, &tmp).await.is_ok() {
+                        let _ = std::fs::rename(&tmp, &path);
+                    }
+                }
+            }
+            if path.exists() {
+                info.photo = path.to_string_lossy().to_string();
+                self.ev(Ev::Profile(info));
+            }
+        }
+    }
+
+    /// My small photo, for the chats screen
+    async fn my_avatar(&mut self) {
+        let Ok(me) = self.client.get_me().await else { return };
+        fetch_avatars(self.client.clone(), vec![(0, Peer::User(me))], self.tx.clone());
+    }
+
+    /// A picture of the phone becomes my profile photo
+    async fn set_photo(&mut self, path: String) {
+        self.ev(Ev::Status(tr("Changing the profile photo")));
+        let up = match self.client.upload_file(&path).await {
+            Ok(u) => u,
+            Err(e) => {
+                self.ev(Ev::Status(String::new()));
+                self.ev(Ev::Error(trf("Could not read %1: %2", &[&file_name(&path), &e.to_string()])));
+                return;
+            }
+        };
+        let r = self
+            .client
+            .invoke(&tl::functions::photos::UploadProfilePhoto { fallback: false, bot: None, file: Some(up.raw), video: None, video_start_ts: None, video_emoji_markup: None })
+            .await;
+        self.ev(Ev::Status(String::new()));
+        match r {
+            Ok(_) => {
+                self.ev(Ev::Toast(tr("Profile photo changed")));
+                self.my_avatar().await;
+                self.profile(0).await;
+            }
+            Err(e) => self.ev(Ev::Error(explain(&e))),
+        }
+    }
+
     async fn one(&self, mid: i32) -> Option<Message> {
         let o = self.open.as_ref()?;
         match self.client.get_messages_by_id(o.peer, &[mid]).await {
@@ -1289,6 +1515,7 @@ impl Worker {
         }
         self.ev(Ev::Auth(4, String::new()));
         self.chats().await;
+        self.my_avatar().await;
     }
 
     /// true: the account was signed out, the worker starts again
@@ -1440,6 +1667,10 @@ impl Worker {
                 self.call_ev();
             }
             Cmd::Engine(l) => self.engine_line(l).await,
+            Cmd::React(mid, e) => self.react(mid, e).await,
+            Cmd::Profile(id) => self.profile(id).await,
+            Cmd::SetPhoto(p) => self.set_photo(p).await,
+            Cmd::AvatarDone(id, path) => self.ev(Ev::Avatar(id, path)),
             Cmd::OpenUser(uid) => {
                 if !self.peers.contains_key(&uid) {
                     let Some(p) = self.people.get(&uid).cloned() else { return false };
