@@ -139,6 +139,12 @@ jobs:
             EXTRA="cheip-device-$DEV"
           fi
           echo "EXTRA=$EXTRA" >> "$GITHUB_ENV"
+          # the update key the phone trusts goes in the UI package
+          cp keys/cheip-os.rsa.pub "$APORTS/cheip/postmarketos-ui-cheip/"
+          # a device that is not in pmaports yet: its own folder goes there first
+          if [ -d "devices/$DEV/device-$PMDEV" ]; then rm -rf "$APORTS/device/testing/device-$PMDEV"; cp -r "devices/$DEV/device-$PMDEV" "$APORTS/device/testing/"; fi
+          if [ -d "devices/$DEV/hexagonrpcd" ]; then rm -rf "$APORTS/device/testing/hexagonrpcd"; cp -r "devices/$DEV/hexagonrpcd" "$APORTS/device/testing/"; fi
+          if [ -f "devices/$DEV/build/prepare-aports.sh" ]; then sh "devices/$DEV/build/prepare-aports.sh" "$APORTS" "$PWD"; fi
           pmbootstrap config device "$PMDEV"
           pmbootstrap config ui cheip
           pmbootstrap checksum cheip-shell postmarketos-ui-cheip $EXTRA
