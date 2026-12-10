@@ -4,6 +4,7 @@
 import { Ph } from "phosphor.slint";
 import { Theme } from "../../../shell/ui/theme.slint";
 import { Icons } from "../../../shell/ui/icons.slint";
+import { CheipLoader } from "../../../shell/ui/components.slint";
 
 component Ic inherits Path {
     in property <string> d;
@@ -490,9 +491,13 @@ component ChatList inherits Rectangle {
         Ic { d: Ph.pencil-simple; tint: Ink.on-amber; }
         fb := TouchArea { clicked => { Nova.contacts-open(); } }
     }
-    if Nova.chats.length == 0: Text {
+    if Nova.chats.length == 0 && !Nova.chats-loaded: CheipLoader {
+        x: (parent.width - self.width) / 2; y: root.top + (parent.height - root.top - 80px - self.height) / 2;
+        size: 56px; tint: Ink.amber;
+    }
+    if Nova.chats.length == 0 && Nova.chats-loaded: Text {
         y: root.top; height: parent.height - root.top - 80px; width: parent.width;
-        text: !Nova.chats-loaded ? @tr("Loading…") : Nova.filter != "" ? @tr("No results for \u{201c}") + Nova.filter + "\u{201d}." : Nova.tab == 0 ? @tr("No chats yet.") : Nova.tab == 1 ? @tr("No groups.") : @tr("No channels.");
+        text: Nova.filter != "" ? @tr("No results for \u{201c}") + Nova.filter + "\u{201d}." : Nova.tab == 0 ? @tr("No chats yet.") : Nova.tab == 1 ? @tr("No groups.") : @tr("No channels.");
         color: Ink.faint; font-family: Ink.body; font-size: 15px; horizontal-alignment: center; vertical-alignment: center;
     }
 }
@@ -784,15 +789,20 @@ component Chat inherits Rectangle {
             alignment: start;
             if Nova.more: Rectangle {
                 height: 52px;
-                Button { x: (parent.width - self.width) / 2; y: 6px; height: 40px; solid: false; label: Nova.loading ? @tr("Loading...") : @tr("Earlier messages"); enabled: !Nova.loading; clicked => { root.prepending = true; root.stick = false; Nova.older(); } }
+                Button { x: (parent.width - self.width) / 2; y: 6px; height: 40px; solid: false; visible: !Nova.loading; label: @tr("Earlier messages"); enabled: !Nova.loading; clicked => { root.prepending = true; root.stick = false; Nova.older(); } }
+                if Nova.loading: CheipLoader { x: (parent.width - self.width) / 2; y: 8px; size: 36px; tint: Ink.amber; }
             }
             for m in Nova.msgs: Bubble { m: m; maxw: min(root.width * 0.82, 320px); }
             Rectangle { height: 8px; }
         }
     }
-    if Nova.msgs.length == 0: Text {
+    if Nova.msgs.length == 0 && Nova.loading: CheipLoader {
+        x: (parent.width - self.width) / 2; y: 92px + (parent.height - 92px - bar.height - self.height) / 2;
+        size: 56px; tint: Ink.amber;
+    }
+    if Nova.msgs.length == 0 && !Nova.loading: Text {
         y: 92px; height: parent.height - 92px - bar.height; width: parent.width;
-        text: Nova.loading ? @tr("Loading...") : @tr("No messages here yet"); color: Ink.faint; font-family: Ink.body; font-size: 15px; horizontal-alignment: center; vertical-alignment: center;
+        text: @tr("No messages here yet"); color: Ink.faint; font-family: Ink.body; font-size: 15px; horizontal-alignment: center; vertical-alignment: center;
     }
     // sending, saving
     if Nova.status != "": Rectangle {
@@ -1061,9 +1071,12 @@ component NewChat inherits Rectangle {
             open => { Nova.open-user(c.id); }
         }
     }
-    if Nova.contacts.length == 0: Text {
+    if Nova.contacts.length == 0 && !Nova.contacts-loaded: CheipLoader {
+        x: (parent.width - self.width) / 2; y: root.top + 56px; size: 56px; tint: Ink.amber;
+    }
+    if Nova.contacts.length == 0 && Nova.contacts-loaded: Text {
         y: root.top + 24px; height: 120px; width: parent.width; horizontal-alignment: center; vertical-alignment: center;
-        text: !Nova.contacts-loaded ? @tr("Loading…") : Nova.people-filter != "" ? @tr("No contact with this name. Look for the @name above.") : @tr("No contacts in this account yet.");
+        text: Nova.people-filter != "" ? @tr("No contact with this name. Look for the @name above.") : @tr("No contacts in this account yet.");
         color: Ink.faint; font-family: Ink.body; font-size: 14px; wrap: word-wrap;
     }
 }
@@ -1197,7 +1210,7 @@ export component NovaApp inherits Rectangle {
                         pa := Text { x: 16px; y: 32px; width: parent.width - 32px; text: Nova.profile-about; color: Ink.cream; font-family: Ink.body; font-size: 15px; wrap: word-wrap; }
                     }
                 }
-                if Nova.profile-busy: Text { height: 40px; horizontal-alignment: center; text: @tr("Loading..."); color: Ink.muted; font-family: Ink.body; font-size: 14px; }
+                if Nova.profile-busy: Rectangle { height: 56px; CheipLoader { size: 40px; tint: Ink.amber; } }
                 if Nova.profile-mine: Rectangle {
                     height: 72px;
                     Button { x: 16px; y: 12px; width: parent.width - 32px; label: @tr("Change profile photo"); clicked => { Nova.set-photo(); } }

@@ -170,7 +170,7 @@ msgstr ""
 msgid "Starting camera…"
 msgstr ""
 
-#: shell/ui/audio.slint:42 apps/novagram/ui/app.slint:1300 apps/novagram/ui/app.slint:1378
+#: shell/ui/audio.slint:42 apps/novagram/ui/app.slint:1313 apps/novagram/ui/app.slint:1391
 msgid "Connecting…"
 msgstr ""
 
@@ -258,7 +258,7 @@ msgstr ""
 msgid "Select time"
 msgstr ""
 
-#: shell/ui/clock.slint:166 apps/novagram/ui/app.slint:1224 apps/code/ui/app.slint:586
+#: shell/ui/clock.slint:166 apps/novagram/ui/app.slint:1237 apps/code/ui/app.slint:586
 msgid "OK"
 msgstr ""
 
@@ -658,7 +658,7 @@ msgstr ""
 msgid "Search in "
 msgstr ""
 
-#: shell/ui/mail.slint:241 apps/novagram/ui/app.slint:787 apps/novagram/ui/app.slint:795
+#: shell/ui/mail.slint:241
 msgid "Loading..."
 msgstr ""
 
@@ -850,7 +850,7 @@ msgstr ""
 msgid "Type a number in To"
 msgstr ""
 
-#: shell/ui/messages.slint:302 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:851
+#: shell/ui/messages.slint:302 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:861
 msgid "Message"
 msgstr ""
 
@@ -870,7 +870,7 @@ msgstr ""
 msgid "Recents"
 msgstr ""
 
-#: shell/ui/phone.slint:141 shell/ui/phone.slint:340 apps/novagram/ui/app.slint:1054
+#: shell/ui/phone.slint:141 shell/ui/phone.slint:340 apps/novagram/ui/app.slint:1064
 msgid "Contacts"
 msgstr ""
 
@@ -962,11 +962,11 @@ msgstr ""
 msgid "On hold"
 msgstr ""
 
-#: shell/ui/phone.slint:548 shell/ui/phone.slint:554 apps/novagram/ui/app.slint:1321
+#: shell/ui/phone.slint:548 shell/ui/phone.slint:554 apps/novagram/ui/app.slint:1334
 msgid "Decline"
 msgstr ""
 
-#: shell/ui/phone.slint:567 shell/ui/phone.slint:573 apps/novagram/ui/app.slint:1322
+#: shell/ui/phone.slint:567 shell/ui/phone.slint:573 apps/novagram/ui/app.slint:1335
 msgid "Answer"
 msgstr ""
 
@@ -974,11 +974,11 @@ msgstr ""
 msgid "Unmute"
 msgstr ""
 
-#: shell/ui/phone.slint:608 apps/novagram/ui/app.slint:1340
+#: shell/ui/phone.slint:608 apps/novagram/ui/app.slint:1353
 msgid "Mute"
 msgstr ""
 
-#: shell/ui/phone.slint:610 apps/novagram/ui/app.slint:1341
+#: shell/ui/phone.slint:610 apps/novagram/ui/app.slint:1354
 msgid "Speaker"
 msgstr ""
 
@@ -1906,7 +1906,7 @@ msgstr ""
 msgid "Suspend"
 msgstr ""
 
-#: shell/ui/settings.slint:777 apps/maps/ui/app.slint:432
+#: shell/ui/settings.slint:777 apps/maps/ui/app.slint:434
 msgid "Start"
 msgstr ""
 
@@ -2034,7 +2034,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: shell/ui/setup.slint:130 shell/ui/setup.slint:199 apps/novagram/ui/app.slint:366
+#: shell/ui/setup.slint:130 shell/ui/setup.slint:199 apps/novagram/ui/app.slint:367
 msgid "Next"
 msgstr ""
 
@@ -2050,7 +2050,7 @@ msgstr ""
 msgid "Your home is almost here"
 msgstr ""
 
-#: shell/ui/share.slint:20 shell/ui/webchrome.slint:273 apps/maps/ui/app.slint:406
+#: shell/ui/share.slint:20 shell/ui/webchrome.slint:273 apps/maps/ui/app.slint:407
 msgid "Share"
 msgstr ""
 
@@ -2230,7 +2230,7 @@ msgstr ""
 msgid "   Your places"
 msgstr ""
 
-#: shell/ui/weather.slint:192 apps/maps/ui/app.slint:524
+#: shell/ui/weather.slint:192 apps/maps/ui/app.slint:526
 msgid "Turn on location?"
 msgstr ""
 
@@ -2238,11 +2238,11 @@ msgstr ""
 msgid "Weather uses the GPS to find where you are. You can turn it off again from the quick settings."
 msgstr ""
 
-#: shell/ui/weather.slint:194 apps/maps/ui/app.slint:526
+#: shell/ui/weather.slint:194 apps/maps/ui/app.slint:528
 msgid "Turn on"
 msgstr ""
 
-#: shell/ui/webchrome.slint:38 shell/ui/webchrome.slint:107 apps/novagram/ui/app.slint:495
+#: shell/ui/webchrome.slint:38 shell/ui/webchrome.slint:107
 msgid "Loading…"
 msgstr ""
 
@@ -2290,383 +2290,379 @@ msgstr ""
 msgid "Site"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:344 apps/novagram/ui/app.slint:1268 shell/src/controller.rs:152
+#: apps/novagram/ui/app.slint:345 apps/novagram/ui/app.slint:1281 shell/src/controller.rs:152
 msgid "Novagram"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:346
+#: apps/novagram/ui/app.slint:347
 msgid "To get started you need API credentials. Go to my.telegram.org, sign in, create an application and paste your api_id and api_hash here."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:347
+#: apps/novagram/ui/app.slint:348
 msgid "Enter your phone number to receive the code."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:348
+#: apps/novagram/ui/app.slint:349
 msgid "Check the Telegram app or your SMS. Sent to "
 msgstr ""
 
-#: apps/novagram/ui/app.slint:349
+#: apps/novagram/ui/app.slint:350
 msgid "Enter your 2FA password."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:349
+#: apps/novagram/ui/app.slint:350
 msgid " Hint: "
 msgstr ""
 
-#: apps/novagram/ui/app.slint:350
+#: apps/novagram/ui/app.slint:351
 msgid "Connecting."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:355
+#: apps/novagram/ui/app.slint:356
 msgid "API ID"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:355
+#: apps/novagram/ui/app.slint:356
 msgid "Phone number (with country code)"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:355
+#: apps/novagram/ui/app.slint:356
 msgid "Code received"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:355
+#: apps/novagram/ui/app.slint:356
 msgid "2FA password"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:360
+#: apps/novagram/ui/app.slint:361
 msgid "API Hash"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:363
+#: apps/novagram/ui/app.slint:364
 msgid "Change number"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:363
+#: apps/novagram/ui/app.slint:364
 msgid "Start over"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:366
+#: apps/novagram/ui/app.slint:367
 msgid "Continue"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:366
+#: apps/novagram/ui/app.slint:367
 msgid "Sending…"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:366
+#: apps/novagram/ui/app.slint:367
 msgid "Send code"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:366
+#: apps/novagram/ui/app.slint:367
 msgid "Verifying…"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:373
+#: apps/novagram/ui/app.slint:374
 msgid "Novagram talks only to Telegram's servers. The account key stays on this device."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:400
+#: apps/novagram/ui/app.slint:401
 msgid "You: "
 msgstr ""
 
-#: apps/novagram/ui/app.slint:445
+#: apps/novagram/ui/app.slint:446
 msgid "Chats"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:445
+#: apps/novagram/ui/app.slint:446
 msgid "Groups"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:445
+#: apps/novagram/ui/app.slint:446
 msgid "Channels"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:464 apps/novagram/ui/app.slint:1016
+#: apps/novagram/ui/app.slint:465 apps/novagram/ui/app.slint:1026
 msgid "Search chats"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:495
+#: apps/novagram/ui/app.slint:500
 msgid "No results for “"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:495
+#: apps/novagram/ui/app.slint:500
 msgid "No chats yet."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:495
+#: apps/novagram/ui/app.slint:500
 msgid "No groups."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:495
+#: apps/novagram/ui/app.slint:500
 msgid "No channels."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:702
+#: apps/novagram/ui/app.slint:707
 msgid "edited "
 msgstr ""
 
-#: apps/novagram/ui/app.slint:787
+#: apps/novagram/ui/app.slint:792
 msgid "Earlier messages"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:795
+#: apps/novagram/ui/app.slint:805
 msgid "No messages here yet"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:835
+#: apps/novagram/ui/app.slint:845
 msgid "Only admins can write here"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:871
+#: apps/novagram/ui/app.slint:881
 msgid "‹  Slide to cancel"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:950
+#: apps/novagram/ui/app.slint:960
 msgid "Turn notifications on"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:950
+#: apps/novagram/ui/app.slint:960
 msgid "Mute notifications"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:956
+#: apps/novagram/ui/app.slint:966
 msgid "View profile"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:956
+#: apps/novagram/ui/app.slint:966
 msgid "Info"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:962
+#: apps/novagram/ui/app.slint:972
 msgid "Unblock"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:962
+#: apps/novagram/ui/app.slint:972
 msgid "Block"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:968
+#: apps/novagram/ui/app.slint:978
 msgid "Clear chat"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:974
+#: apps/novagram/ui/app.slint:984
 msgid "Leave group"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:974
+#: apps/novagram/ui/app.slint:984
 msgid "Leave channel"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:974
+#: apps/novagram/ui/app.slint:984
 msgid "Delete chat"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:988
+#: apps/novagram/ui/app.slint:998
 msgid "Clear all the messages of this chat? Only for you, the others keep them."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:989
+#: apps/novagram/ui/app.slint:999
 msgid "Leave this group?"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:989
+#: apps/novagram/ui/app.slint:999
 msgid "Leave this channel?"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:989
+#: apps/novagram/ui/app.slint:999
 msgid "Delete this chat? Only for you."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:991 shell/src/calendar.rs
+#: apps/novagram/ui/app.slint:1001 shell/src/calendar.rs
 msgid "Clear"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:991
+#: apps/novagram/ui/app.slint:1001
 msgid "Leave"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1002
+#: apps/novagram/ui/app.slint:1012
 msgid "Delete this message?"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1002
+#: apps/novagram/ui/app.slint:1012
 msgid " messages?"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1003
+#: apps/novagram/ui/app.slint:1013
 msgid "They go away for everyone in the chat."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1003
+#: apps/novagram/ui/app.slint:1013
 msgid "Your own go away for everyone; the others only here, where Telegram allows it."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1015
+#: apps/novagram/ui/app.slint:1025
 msgid "Forward to"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1015
+#: apps/novagram/ui/app.slint:1025
 msgid "Send to"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1039
+#: apps/novagram/ui/app.slint:1049
 msgid "New message"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1041
+#: apps/novagram/ui/app.slint:1051
 msgid "Name or @username"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1050
+#: apps/novagram/ui/app.slint:1060
 msgid "Look for @"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1050
+#: apps/novagram/ui/app.slint:1060
 msgid " on Telegram"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1066
+#: apps/novagram/ui/app.slint:1079
 msgid "No contact with this name. Look for the @name above."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1066
+#: apps/novagram/ui/app.slint:1079
 msgid "No contacts in this account yet."
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1162
+#: apps/novagram/ui/app.slint:1175
 msgid "Pick a chat"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1196
+#: apps/novagram/ui/app.slint:1209
 msgid "Bio"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1203
+#: apps/novagram/ui/app.slint:1216
 msgid "Change profile photo"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1245
+#: apps/novagram/ui/app.slint:1258
 msgid "Signed in on this device"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1249
+#: apps/novagram/ui/app.slint:1262
 msgid "My profile and photo"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1254
+#: apps/novagram/ui/app.slint:1267
 msgid "Refresh chats"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1259
+#: apps/novagram/ui/app.slint:1272
 msgid "Sign out"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1299
+#: apps/novagram/ui/app.slint:1312
 msgid "Telegram call"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1299
+#: apps/novagram/ui/app.slint:1312
 msgid "Ringing…"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1299
+#: apps/novagram/ui/app.slint:1312
 msgid "Exchanging keys…"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1300
+#: apps/novagram/ui/app.slint:1313
 msgid "Reconnecting…"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1304
+#: apps/novagram/ui/app.slint:1317
 msgid "End-to-end encrypted"
 msgstr ""
 
-#: apps/novagram/ui/app.slint:1358
+#: apps/novagram/ui/app.slint:1371
 msgid "Novagram call"
 msgstr ""
 
-#: apps/maps/ui/app.slint:307
+#: apps/maps/ui/app.slint:308
 msgid "Restaurants"
 msgstr ""
 
-#: apps/maps/ui/app.slint:308
+#: apps/maps/ui/app.slint:309
 msgid "Cafés"
 msgstr ""
 
-#: apps/maps/ui/app.slint:309
+#: apps/maps/ui/app.slint:310
 msgid "Supermarkets"
 msgstr ""
 
-#: apps/maps/ui/app.slint:310
+#: apps/maps/ui/app.slint:311
 msgid "Fuel"
 msgstr ""
 
-#: apps/maps/ui/app.slint:311
+#: apps/maps/ui/app.slint:312
 msgid "Pharmacies"
 msgstr ""
 
-#: apps/maps/ui/app.slint:312
+#: apps/maps/ui/app.slint:313
 msgid "Parking"
 msgstr ""
 
-#: apps/maps/ui/app.slint:313
+#: apps/maps/ui/app.slint:314
 msgid "Hotels"
 msgstr ""
 
-#: apps/maps/ui/app.slint:353
+#: apps/maps/ui/app.slint:354
 msgid "Search here"
 msgstr ""
 
-#: apps/maps/ui/app.slint:390
+#: apps/maps/ui/app.slint:391
 msgid "© OpenStreetMap · OpenFreeMap"
 msgstr ""
 
-#: apps/maps/ui/app.slint:394
+#: apps/maps/ui/app.slint:395
 msgid "The map needs the network the first time. The places you see stay on the phone for later."
 msgstr ""
 
-#: apps/maps/ui/app.slint:405 apps/maps/ui/app.slint:422
+#: apps/maps/ui/app.slint:406 apps/maps/ui/app.slint:423
 msgid "Finding the way…"
 msgstr ""
 
-#: apps/maps/ui/app.slint:405
+#: apps/maps/ui/app.slint:406
 msgid "Directions"
 msgstr ""
 
-#: apps/maps/ui/app.slint:427
+#: apps/maps/ui/app.slint:429
 msgid "arrival "
 msgstr ""
 
-#: apps/maps/ui/app.slint:433
+#: apps/maps/ui/app.slint:435
 msgid "Hide steps"
 msgstr ""
 
-#: apps/maps/ui/app.slint:433
+#: apps/maps/ui/app.slint:435
 msgid "Steps"
 msgstr ""
 
-#: apps/maps/ui/app.slint:456
+#: apps/maps/ui/app.slint:458
 msgid "Then: "
 msgstr ""
 
-#: apps/maps/ui/app.slint:484
+#: apps/maps/ui/app.slint:486
 msgid "Places, addresses, streets"
 msgstr ""
 
-#: apps/maps/ui/app.slint:500 shell/src/ctl_settings.rs:655
-msgid "Searching…"
-msgstr ""
-
-#: apps/maps/ui/app.slint:501
+#: apps/maps/ui/app.slint:503
 msgid "Nothing found. Try with the town too"
 msgstr ""
 
-#: apps/maps/ui/app.slint:525
+#: apps/maps/ui/app.slint:527
 msgid "Maps shows where you are and guides you from there. The position stays on the phone."
 msgstr ""
 
-#: apps/maps/ui/app.slint:527
+#: apps/maps/ui/app.slint:529
 msgid "Not now"
 msgstr ""
 
@@ -3784,6 +3780,10 @@ msgstr ""
 
 #: shell/src/ctl_settings.rs:649
 msgid "Available devices"
+msgstr ""
+
+#: shell/src/ctl_settings.rs:655
+msgid "Searching…"
 msgstr ""
 
 #: shell/src/ctl_settings.rs:655

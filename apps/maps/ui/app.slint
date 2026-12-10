@@ -3,6 +3,7 @@
 // you turn by turn. Colours and fonts are the system's.
 import { Theme } from "../../../shell/ui/theme.slint";
 import { MapIcons } from "icons.slint";
+import { CheipLoader } from "../../../shell/ui/components.slint";
 
 component Ic inherits Path {
     in property <string> d;
@@ -419,9 +420,10 @@ export component MapsApp inherits Rectangle {
             ModeChip { k: 2; icon: MapIcons.directions-bike; }
         }
         Text {
-            x: 24px; y: 78px; text: Maps.routing ? @tr("Finding the way…") : Maps.route-time;
+            x: Maps.routing ? 64px : 24px; y: 78px; text: Maps.routing ? @tr("Finding the way…") : Maps.route-time;
             color: Maps.routing ? Theme.on-surface-variant : #2f9e5b; font-family: Theme.display; font-size: 26px;
         }
+        if Maps.routing: CheipLoader { x: 24px; y: 80px; size: 30px; }
         Text {
             x: 24px; y: 114px; width: parent.width - 48px; overflow: elide;
             text: Maps.routing ? "" : Maps.route-dist + "  ·  " + @tr("arrival ") + Maps.route-eta;
@@ -497,7 +499,7 @@ export component MapsApp inherits Rectangle {
             }
         }
         if Maps.query == "" && !Maps.busy: Kinds { y: 104px; width: parent.width; raised: false; }
-        if Maps.busy: Text { y: 110px; width: parent.width; horizontal-alignment: center; text: @tr("Searching…"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; }
+        if Maps.busy: CheipLoader { x: (parent.width - self.width) / 2; y: 112px; size: 48px; }
         if !Maps.busy && Maps.no-results: Text { y: 110px; width: parent.width; horizontal-alignment: center; text: @tr("Nothing found. Try with the town too"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; }
         rl := Flickable {
             visible: Maps.query != "" || Maps.busy;
