@@ -55,7 +55,7 @@ Something else in a drawer? [Ask for it](https://github.com/cheipstudio-cmyk/che
 
 ## On every device
 
-Current stable version: **0.6.35**.
+Current stable version: **0.6.40**.
 
 - Screen and home: widgets, folders, a big clock, portrait and landscape with auto-rotate, every app laid out for a turned phone and for tablets, eleven wallpapers, four icon styles, five icon shapes, light and dark, Night Light, adaptive brightness, gestures or three buttons, smooth GPU graphics, screenshots
 - System: quick settings, notifications, lock screen with PIN or pattern, app switcher with memory per app, Do Not Disturb, airplane mode, Detox (one big clock and only the apps you choose), keyboard with copy, paste and clipboard, battery page, compressed swap, signed updates over the air, Windows 10 Mobile kept next to Cheip OS
