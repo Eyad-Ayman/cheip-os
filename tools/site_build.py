@@ -237,6 +237,9 @@ WORKS = [
     (("Apps", "App"), [
         ("Store with Android and Linux apps", "Store con app Android e Linux"),
         ("Web browser with tabs, light YouTube", "Browser web con schede, YouTube leggero"),
+        ("Novagram: Telegram with calls, voice messages, reactions", "Novagram: Telegram con chiamate, vocali, reazioni"),
+        ("Maps: search, places nearby, walking and driving directions", "Mappe: ricerca, posti vicini, percorsi a piedi e in auto"),
+        ("Code: editor, error checks, assistant and terminal (0.6.37)", "Code: editor, controllo errori, assistente e terminale (0.6.37)"),
         ("Mail: Gmail, iCloud, Libero, any IMAP mailbox", "Mail: Gmail, iCloud, Libero, ogni casella IMAP"),
         ("Files: photos, videos, PDF and Word documents", "File: foto, video, PDF e documenti Word"),
         ("Music, Radio and Podcasts", "Musica, Radio e Podcast"),
@@ -388,15 +391,18 @@ def device_list(p):
 def index(p):
     t = p.t
     looks = [
-        ("out-front-lock", t("Lock screen", "Schermata di blocco")),
+        ("out-front-novagram-chat", t("Novagram: Telegram, built for Cheip OS", "Novagram: Telegram, fatto per Cheip OS")),
+        ("out-front-code", t("Code: an editor for real projects, new in 0.6.37", "Code: un editor per progetti veri, nuovo nella 0.6.37")),
+        ("out-front-detox-app", t("Detox: only the apps you choose", "Detox: solo le app che scegli")),
+        ("out-front-novagram-call", t("Telegram calls, like phone calls", "Chiamate Telegram, come quelle del telefono")),
+        ("out-front-code-ai", t("Code: an assistant with your own key", "Code: un assistente con la tua chiave")),
+        ("out-front-code-term", t("Code: a real Linux terminal", "Code: un vero terminale Linux")),
+        ("out-front-novagram", t("Novagram: every chat, avatars and reactions", "Novagram: tutte le chat, avatar e reazioni")),
         ("out-front-first-widgets", t("Widgets you move like apps", "Widget che sposti come app")),
-        ("out-front-detox", t("Detox: one big clock, nothing else", "Detox: un orologio grande, nient’altro")),
         ("out-front-pack1-wp4", t("Your wallpaper, your colours", "Il tuo sfondo, i tuoi colori")),
-        ("out-front-orange", t("Icon styles and shapes", "Stili e forme delle icone")),
-        ("out-front-detox2", t("Detox clocks", "Gli orologi del Detox")),
-        ("out-front-purple", t("Material wallpapers", "Sfondi Material")),
-        ("out-front-bigwidget", t("The big widget", "Il widget grande")),
         ("out-front-switcher2", t("Recent apps and the memory they use", "App recenti e la memoria che usano")),
+        ("out-front-orange", t("Icon styles and shapes", "Stili e forme delle icone")),
+        ("out-front-lock", t("Lock screen", "Schermata di blocco")),
         ("out-front-light-settings", t("Light or dark", "Chiaro o scuro")),
     ]
     strip = "\n      ".join(f'<figure><img src="{p.up}img/r/{f}.webp" alt="{html.escape(c)}" loading="lazy" width="700" height="1300"><figcaption>{html.escape(c)}</figcaption></figure>' for f, c in looks)

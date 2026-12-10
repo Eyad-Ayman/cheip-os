@@ -861,7 +861,7 @@ pub fn demo(ui: &Win) {
     let chats = vec![
         c(1, "Saved Messages", "Photo, cover idea for the 735", 300, 0, 4, true, true),
         c(2, "Cheip OS", "Marco: aarch64 build is green on my Poco", 420, 12, 1, true, false),
-        c(3, "Ghofran", "Porto io il pane, tu pensa al dolce", 3600, 2, 0, false, false),
+        c(3, "Tom", "Porto io il pane, tu pensa al dolce", 3600, 2, 0, false, false),
         c(4, "Fred", "The pins look right now, thanks", 3 * 3600, 0, 0, false, true),
         c(5, "postmarketOS", "v25.12 is out with new device ports", 26 * 3600, 48, 2, false, false),
         c(6, "Second Dream", "Voice message", 2 * 86400, 0, 1, false, false),
@@ -892,9 +892,9 @@ pub fn demo(ui: &Win) {
     ];
     // a voice message, an answer, a file to save, a bot's buttons
     msgs.push(MsgRow { voice: true, secs: 14, wave: tg::unpack_wave(&tg::pack_wave(&[3, 8, 14, 20, 26, 31, 22, 12, 18, 27, 30, 24, 15, 9, 16, 23, 28, 19, 11, 6, 13, 21, 25, 17, 10, 7, 12, 9, 5, 3])), media: "Voice message".into(), ..m(7, false, "", 300, "Lena", "") });
-    msgs.push(MsgRow { reply: 7, ..m(8, true, "Sounds good, the modem patch goes in 0.6.35", 240, "", "") });
-    msgs.push(MsgRow { file: true, ..m(9, false, "", 200, "Marco", "File: lumia-735-modem.log") });
-    msgs.push(MsgRow { keys: 1, buttons: vec![vec!["Changelog".into(), "Download".into()], vec!["Open the site".into()]], ..m(10, false, "Cheip OS 0.6.35 is ready for testing.", 120, "Cheip Bot", "") });
+    msgs.push(MsgRow { reply: 7, reacts: vec![("🔥".into(), 4, true), ("👍".into(), 2, false)], ..m(8, true, "Sounds good, the modem patch goes in 0.6.37", 240, "", "") });
+    msgs.push(MsgRow { file: true, reacts: vec![("❤️".into(), 3, false)], ..m(9, false, "", 200, "Marco", "File: lumia-735-modem.log") });
+    msgs.push(MsgRow { links: vec!["https://cheipstudio.org/cheip-os".into()], keys: 1, buttons: vec![vec!["Changelog".into(), "Download".into()], vec!["Open the site".into()]], ..m(10, false, "Cheip OS 0.6.37 is ready for testing: cheipstudio.org/cheip-os", 120, "Cheip Bot", "") });
     msgs.insert(3, MsgRow { id: 30, service: true, text: "Lena pinned a message".into(), day: tg::day_label(now - 87000), date: now - 87000, ..Default::default() });
     let app = ui.global::<Nova>();
     app.set_auth(if std::env::var("NOVA_DEMO").as_deref() == Ok("login") { 1 } else { 4 });

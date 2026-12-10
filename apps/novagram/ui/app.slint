@@ -15,6 +15,16 @@ component Ic inherits Path {
     fill: self.tint;
 }
 
+// Novagram's own mark, the N of its launcher icon
+component NovaMark inherits Path {
+    in property <color> tint;
+    in property <length> size: 24px;
+    width: self.size; height: self.size;
+    commands: "M218-200L302-760H432L562-430L612-760H742L658-200H528L398-530L348-200Z";
+    viewbox-x: 0; viewbox-y: -960; viewbox-width: 960; viewbox-height: 960;
+    fill: self.tint;
+}
+
 export struct NovaChat { id: string, name: string, last: string, time: string, unread: int, kind: int, pinned: bool, muted: bool, out: bool, initial: string, hue: int, pic: image, has-pic: bool }
 // a link in a message: the site's name and the address it opens
 export struct NovaLink { site: string, url: string }
@@ -1269,7 +1279,7 @@ export component NovaCall inherits Rectangle {
     // whose call this is: Novagram, not the phone's own
     HorizontalLayout {
         x: 20px; y: 40px; height: 28px; spacing: 8px;
-        Rectangle { width: 28px; height: 28px; border-radius: 14px; background: Ink.amber; Ic { d: Ph.paper-plane-right; size: 16px; tint: Ink.on-amber; } }
+        Rectangle { width: 28px; height: 28px; border-radius: 14px; background: Ink.amber; NovaMark { size: 20px; tint: Ink.on-amber; } }
         Text { text: "Novagram"; color: #f2f2f4; font-family: Ink.body; font-size: 15px; font-weight: 600; vertical-alignment: center; }
     }
     // smaller: back to the phone, the call goes on in a line at the top
@@ -1344,7 +1354,7 @@ export component NovaCallBar inherits Rectangle {
         Text { x: 78px; y: 18px; width: parent.width - 210px; text: Nova.call-who; color: #f2f2f4; font-family: Ink.body; font-size: 17px; font-weight: 600; overflow: elide; }
         HorizontalLayout {
             x: 78px; y: 44px; height: 20px; spacing: 6px;
-            Ic { d: Ph.paper-plane-right; size: 14px; tint: Ink.amber; }
+            NovaMark { size: 16px; tint: Ink.amber; }
             Text { text: @tr("Novagram call"); color: #a9adb6; font-family: Ink.body; font-size: 13px; vertical-alignment: center; }
         }
         Rectangle {

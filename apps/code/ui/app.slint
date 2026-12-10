@@ -25,6 +25,8 @@ export struct CodeFile { name: string, path: string, dir: bool, depth: int, open
 export struct CodeProblem { line: int, col: int, msg: string, error: bool }
 export struct TermSpan { x: int, t: string, fg: color, bg: color, bold: bool }
 export struct TermRow { spans: [TermSpan] }
+// the assistant answer, prose and code blocks apart
+export struct CodeAiPart { code: bool, t: string }
 
 export global CodeG {
     // the open files
@@ -47,6 +49,7 @@ export global CodeG {
     in property <int> reveal-line;
     // the editor is the focused field: the keyboard stays up
     in-out property <bool> typing;
+    in property <bool> demo;
     // panels: 0 none, 1 files, 2 terminal, 3 problems, 4 assistant, 5 search, 6 settings
     in-out property <int> panel;
     in property <[CodeFile]> files;
@@ -63,6 +66,7 @@ export global CodeG {
     // the assistant
     in-out property <string> ai-question;
     in property <string> ai-answer;
+    in property <[CodeAiPart]> ai-parts;
     in property <bool> ai-busy;
     in property <bool> ai-ready;
     in property <bool> ai-has-code;
@@ -309,7 +313,7 @@ component Terminal inherits Rectangle {
     property <int> rows: max(6, floor((root.height - 52px) / root.lh));
     changed cols => { CodeG.term-size(root.cols, root.rows); }
     changed rows => { CodeG.term-size(root.cols, root.rows); }
-    init => { CodeG.term-size(root.cols, root.rows); tfs.focus(); }
+    init => { CodeG.term-size(root.cols, root.rows); if (!CodeG.demo) { tfs.focus(); } }
     Rectangle {
         x: 6px; y: 4px; width: parent.width - 12px; height: parent.height - 52px; clip: true;
         for r[ri] in CodeG.term: Rectangle {
@@ -408,7 +412,7 @@ export component CodeApp inherits Rectangle {
         }
     }
     property <length> keys-h: CodeG.has-doc && CodeG.panel != 2 ? 44px : 0px;
-    property <length> strip-h: CodeG.has-doc && (CodeG.errors + CodeG.warnings) > 0 && CodeG.panel != 3 ? 32px : 0px;
+    property <length> strip-h: CodeG.has-doc && (CodeG.errors + CodeG.warnings) > 0 && CodeG.panel != 3 && CodeG.panel != 2 ? 32px : 0px;
     property <length> body-y: tabs.y + tabs.height;
     property <length> side: root.wide && CodeG.panel > 0 && CodeG.panel != 2 ? min(380px, root.width * 0.42) : 0px;
     property <length> term-h: CodeG.panel == 2 ? (root.wide ? root.height - root.body-y : (root.height - root.body-y) * 0.55) : 0px;
@@ -499,8 +503,26 @@ export component CodeApp inherits Rectangle {
             IconBtn { x: parent.width - 58px; y: 54px; icon: Icons.send; tint: Theme.primary; clicked => { CodeG.ai(0); } }
             Flickable {
                 x: 16px; y: 112px; width: parent.width - 32px; height: parent.height - 112px - (CodeG.ai-has-code ? 56px : 8px);
-                viewport-height: at.preferred-height + 24px;
-                at := Text { width: parent.width; text: CodeG.ai-busy ? @tr("Thinking…") : CodeG.ai-answer; color: Theme.on-surface; font-family: "JetBrains Mono"; font-size: 13px; wrap: word-wrap; }
+                viewport-height: al.preferred-height + 24px;
+                al := VerticalLayout {
+                    width: parent.width; spacing: 10px; alignment: start;
+                    if CodeG.ai-busy: Text { text: @tr("Thinking…"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 15px; }
+                    if !CodeG.ai-busy: VerticalLayout {
+                        spacing: 10px;
+                        for p in CodeG.ai-parts: Rectangle {
+                            background: p.code ? #0f1115 : transparent;
+                            border-radius: p.code ? 12px : 0px;
+                            border-width: p.code ? 1px : 0px; border-color: Theme.outline-variant;
+                            height: pt.preferred-height + (p.code ? 24px : 0px);
+                            pt := Text {
+                                x: p.code ? 12px : 0px; y: p.code ? 12px : 0px; width: parent.width - (p.code ? 24px : 0px);
+                                text: p.t; wrap: word-wrap;
+                                color: p.code ? #d8dee9 : Theme.on-surface;
+                                font-family: p.code ? "JetBrains Mono" : Theme.body; font-size: p.code ? 13px : 15px;
+                            }
+                        }
+                    }
+                }
             }
             if CodeG.ai-has-code && !CodeG.ai-busy: HorizontalLayout {
                 x: 16px; y: parent.height - 48px; height: 40px; spacing: 8px;

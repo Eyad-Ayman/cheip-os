@@ -344,8 +344,8 @@ fn main() {
         ctx.shot("novagram-chat");
         {
             let n = ui.global::<cheip_shell::Nova>();
-            n.set_call_who("Ghofran".into());
-            n.set_call_initial("G".into());
+            n.set_call_who("Tom".into());
+            n.set_call_initial("T".into());
             n.set_call_hue(3);
             n.set_call_incoming(true);
             n.set_call_state(0);
@@ -361,6 +361,24 @@ fn main() {
         ctx.advance(600);
         ctx.shot("novagram-call");
         ui.global::<cheip_shell::Nova>().set_call_on(false);
+        return;
+    }
+    // CHEIP_ONLY=code: the editor on a small project, the files, the
+    // problems, the assistant and the terminal
+    if std::env::var("CHEIP_ONLY").map(|v| v == "code").unwrap_or(false) {
+        ctx.advance(1500);
+        shell.invoke_unlock();
+        ctx.advance(800);
+        if let Ok(mut on) = cheip_shell::controller::OPTIONAL_ON.lock() {
+            on.push("code".into());
+        }
+        open("code");
+        ctx.advance(900);
+        for m in ["", "files", "problems", "ai", "term"] {
+            cheip_shell::ctl_code::preview(&ui, m);
+            ctx.advance(900);
+            ctx.shot(if m.is_empty() { "code".to_string() } else { format!("code-{m}") }.as_str());
+        }
         return;
     }
     // CHEIP_ONLY=maps: the map, a search, a way and the guidance (tiles

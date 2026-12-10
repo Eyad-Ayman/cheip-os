@@ -13,7 +13,7 @@ use super::lint::{self, Diag};
 use super::syntax::{self, Lang};
 use super::term::{self, Term};
 use super::Win;
-use crate::{CodeFile, CodeG, CodeLine, CodeProblem, CodeSel, CodeSpan, CodeTab, TermRow, TermSpan};
+use crate::{CodeAiPart, CodeFile, CodeG, CodeLine, CodeProblem, CodeSel, CodeSpan, CodeTab, TermRow, TermSpan};
 
 /// What the system gives the app
 pub struct Host {
@@ -63,6 +63,8 @@ thread_local! {
 }
 
 static TERM_NEW: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// the sample screens: no real shell behind the terminal
+static DEMO: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 fn st() -> Rc<RefCell<St>> {
     ST.with(|s| s.clone())
@@ -703,10 +705,10 @@ fn run_ai(ui: &Win, mode: i32, system: String, q: String) {
             match r {
                 Ok(t) => {
                     g.set_ai_has_code(!ai::code_blocks(&t).is_empty());
-                    g.set_ai_answer(t.clone().into());
+                    set_answer(&g, &t);
                     st().borrow_mut().answer = t;
                 }
-                Err(e) => g.set_ai_answer(format!("{}\n\n{e}", tr("The assistant did not answer.")).into()),
+                Err(e) => set_answer(&g, &format!("{}\n\n{e}", tr("The assistant did not answer."))),
             }
         });
     });
@@ -1052,6 +1054,9 @@ pub fn wire(ui: &Win) {
     let w = ui.as_weak();
     g.on_term_size(move |cols, rows| {
         let Some(ui) = w.upgrade() else { return };
+        if DEMO.load(std::sync::atomic::Ordering::Relaxed) {
+            return;
+        }
         let sw = st();
         let mut s = sw.borrow_mut();
         let size = (cols.max(10) as usize, rows.max(4) as usize);
@@ -1097,4 +1102,131 @@ pub fn stop() {
     let mut s = sw.borrow_mut();
     s.term = None;
     TERM_TICK.with(|t| t.stop());
+}
+
+/// Sample work for the Store pictures and the layout checks: a small
+/// project, a file with a problem, the terminal, the assistant
+pub fn demo(ui: &Win, mode: &str) {
+    DEMO.store(true, std::sync::atomic::Ordering::Relaxed);
+    ui.global::<CodeG>().set_demo(true);
+    let root = home().join("Code/weather-bot");
+    let _ = std::fs::create_dir_all(root.join("src"));
+    let main = root.join("src/main.rs");
+    let _ = std::fs::write(
+        root.join("Cargo.toml"),
+        "[package]\nname = \"weather-bot\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nureq = { version = \"2\", features = [\"json\"] }\nserde_json = \"1\"\n",
+    );
+    let _ = std::fs::write(root.join("README.md"), "# Weather bot\n\nTells the weather of a city, every morning.\n");
+    let _ = std::fs::write(root.join("deploy.sh"), "#!/bin/sh\n# build and copy to the phone\ncargo build --release\nscp target/release/weather-bot user@172.16.42.1:\n");
+    let _ = std::fs::write(
+        &main,
+        "use serde_json::Value;\n\n/// The temperature of a city, from Open-Meteo\nfn temperature(lat: f64, lon: f64) -> Option<f64> {\n    let url = format!(\n        \"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m\"\n    );\n    let v: Value = ureq::get(&url).call().ok()?.into_json().ok()?;\n    v[\"current\"][\"temperature_2m\"].as_f64()\n}\n\nfn main() {\n    // Sesto Calende\n    let (lat, lon) = (45.7275, 8.6321);\n    match temperature(lat, lon) {\n        Some(t) => println!(\"It is {t:.1} °C outside\"),\n        None => eprintln!(\"No weather right now\"),\n    }\n    let days = vec![\"Mon\", \"Tue\", \"Wed\";\n    for d in &days {\n        println!(\"{d}\");\n    }\n}\n",
+    );
+    {
+        let sw = st();
+        let mut s = sw.borrow_mut();
+        s.root = home().join("Code/weather-bot");
+        s.expanded.insert(root.join("src"));
+        s.started = true;
+    }
+    open_file(ui, &root.join("README.md").to_string_lossy());
+    open_file(ui, &main.to_string_lossy());
+    let g = ui.global::<CodeG>();
+    {
+        let sw = st();
+        let mut s = sw.borrow_mut();
+        let at = s.at;
+        if let Some(o) = s.docs.get_mut(at) {
+            o.doc.place(Pos { line: 18, col: 20 }, false);
+            o.checked_by = "cargo".into();
+            o.diags.clear();
+            o.diags.push(Diag { line: 18, col: 39, msg: "error: expected one of `,`, `.`, `?`, `]`, or an operator, found `;`".into(), error: true });
+            o.diags.sort_by_key(|d| (d.line, d.col));
+        }
+        push_problems(ui, &s);
+        push_view(ui, &s);
+    }
+    g.set_ai_ready(true);
+    match mode {
+        "files" => g.set_panel(1),
+        "problems" => g.set_panel(3),
+        "ai" => {
+            g.set_panel(4);
+            let a = "The vec! on line 19 is missing its closing bracket before the semicolon.\n\n```rust\nlet days = vec![\"Mon\", \"Tue\", \"Wed\"];\n```\n\nThe rest of the file is fine: `temperature` returns None when the network or the answer fails, and main prints either case.";
+            set_answer(&g, a);
+            g.set_ai_has_code(true);
+            st().borrow_mut().answer = a.into();
+        }
+        "term" => {
+            g.set_panel(2);
+            let sw = st();
+            let mut s = sw.borrow_mut();
+            let mut sc = term::Screen::new(52, 18);
+            let mut p = vte::Parser::new();
+            p.advance(&mut sc, b"\x1b[1;32mcheip@cheip\x1b[0m:\x1b[1;34m~/Code/weather-bot\x1b[0m$ cargo run -q\r\nIt is 7.4 \xc2\xb0C outside\r\nMon\r\nTue\r\nWed\r\n\x1b[1;32mcheip@cheip\x1b[0m:\x1b[1;34m~/Code/weather-bot\x1b[0m$ uname -sm\r\nLinux armv7l\r\n\x1b[1;32mcheip@cheip\x1b[0m:\x1b[1;34m~/Code/weather-bot\x1b[0m$ ls\r\n\x1b[1;34msrc\x1b[0m  Cargo.toml  README.md  \x1b[1;32mdeploy.sh\x1b[0m\r\n\x1b[1;32mcheip@cheip\x1b[0m:\x1b[1;34m~/Code/weather-bot\x1b[0m$ ");
+            // shown like a live one, without a shell behind it
+            let screen = std::sync::Arc::new(std::sync::Mutex::new(sc));
+            drop(s);
+            show_screen(ui, &screen);
+        }
+        _ => g.set_panel(0),
+    }
+}
+
+/// The answer as prose and code blocks, so code reads like code
+fn set_answer(g: &CodeG, text: &str) {
+    g.set_ai_answer(text.into());
+    let mut parts: Vec<CodeAiPart> = Vec::new();
+    let mut buf = String::new();
+    let mut code = false;
+    let mut flush = |buf: &mut String, code: bool, parts: &mut Vec<CodeAiPart>| {
+        let t = buf.trim_matches('\n').to_string();
+        if !t.trim().is_empty() {
+            let t = if code { t } else { t.replace('`', "") };
+            parts.push(CodeAiPart { code, t: t.into() });
+        }
+        buf.clear();
+    };
+    for l in text.lines() {
+        if l.trim_start().starts_with("```") {
+            flush(&mut buf, code, &mut parts);
+            code = !code;
+            continue;
+        }
+        buf.push_str(l);
+        buf.push('\n');
+    }
+    flush(&mut buf, code, &mut parts);
+    g.set_ai_parts(ModelRc::new(VecModel::from(parts)));
+}
+
+fn show_screen(ui: &Win, screen: &std::sync::Arc<std::sync::Mutex<term::Screen>>) {
+    let col = |c: u32| slint::Color::from_argb_encoded(c);
+    let Ok(sc) = screen.lock() else { return };
+    let rows: Vec<TermRow> = sc
+        .grid
+        .iter()
+        .map(|r| {
+            let mut spans = Vec::new();
+            let mut i = 0;
+            let end = r.iter().rposition(|c| c.ch != ' ').map(|x| x + 1).unwrap_or(0);
+            while i < end {
+                let c = r[i];
+                let mut j = i;
+                let mut t = String::new();
+                while j < end && r[j].fg == c.fg && r[j].bold == c.bold {
+                    t.push(r[j].ch);
+                    j += 1;
+                }
+                spans.push(TermSpan { x: i as i32, t: t.into(), fg: col(c.fg), bg: slint::Color::from_argb_u8(0, 0, 0, 0), bold: c.bold });
+                i = j;
+            }
+            TermRow { spans: ModelRc::new(VecModel::from(spans)) }
+        })
+        .collect();
+    let g = ui.global::<CodeG>();
+    g.set_term(ModelRc::new(VecModel::from(rows)));
+    g.set_term_cx(sc.cx as i32);
+    g.set_term_cy(sc.cy as i32);
+    g.set_term_cursor(true);
 }

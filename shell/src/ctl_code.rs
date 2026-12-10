@@ -37,3 +37,8 @@ pub fn forget() {
         let _ = std::fs::remove_dir_all(std::path::PathBuf::from(h).join(".config/cheip-code"));
     }
 }
+
+/// The sample work, for the pictures (screens)
+pub fn preview(ui: &Win, mode: &str) {
+    ui::demo(ui, mode);
+}
