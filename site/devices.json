@@ -28,8 +28,8 @@
     "it": "Touch, home con widget e cartelle, verticale e orizzontale con rotazione automatica, Wi-Fi, Bluetooth (cuffie, casse, auto), trasferimento file USB, microSD, ricarica, grafica GPU, altoparlante, capsula e cuffie, tasti volume, suonerie e sveglie, vibrazione, screenshot, impostazioni rapide, notifiche, blocco con PIN, Detox, luce notturna, luminosità adattiva, tastiera con appunti, browser, Store con app Android e Linux, File, Musica, Radio, Orologio, Calendario, Note, Calcolatrice, Meteo, giochi, aggiornamenti via rete, Windows 10 Mobile resta sul telefono"
    },
    "missing": {
-    "en": "Calls, SMS and mobile data arrive with 0.6.38 (the modem already starts and GPS works). Camera, NFC, deep sleep.",
-    "it": "Chiamate, SMS e dati mobili arrivano con la 0.6.38 (il modem parte già e il GPS funziona). Fotocamera, NFC, sospensione profonda."
+    "en": "Calls, SMS and mobile data come next: the modem already starts on the 735.",
+    "it": "Chiamate, SMS e dati mobili sono il prossimo passo: sul 735 il modem parte già."
    },
    "folder": "microsoft-superman-lte"
   },
@@ -59,8 +59,8 @@
     "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
    },
    "missing": {
-    "en": "Calls, SMS and mobile data arrive with 0.6.38.",
-    "it": "Chiamate, SMS e dati mobili arrivano con la 0.6.38."
+    "en": "Calls, SMS and mobile data come next: the modem already starts on the 735.",
+    "it": "Chiamate, SMS e dati mobili sono il prossimo passo: sul 735 il modem parte già."
    },
    "folder": "microsoft-superman-lte",
    "model": "830"
@@ -91,11 +91,45 @@
     "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
    },
    "missing": {
-    "en": "Calls, SMS and mobile data arrive with 0.6.38.",
-    "it": "Chiamate, SMS e dati mobili arrivano con la 0.6.38."
+    "en": "Calls, SMS and mobile data come next: the modem already starts on the 735.",
+    "it": "Chiamate, SMS e dati mobili sono il prossimo passo: sul 735 il modem parte già."
    },
    "folder": "microsoft-superman-lte",
    "model": "640"
+  },
+  {
+   "id": "lumia-640xl",
+   "name": "Lumia 640 XL",
+   "maker": "Microsoft / Nokia",
+   "status": "ready",
+   "codename": "microsoft-makepeace",
+   "arch": "armv7",
+   "soc": "Snapdragon 400",
+   "install": "lumia-sd",
+   "match": {
+    "usb": [
+     "Lumia 640 XL",
+     "RM-1062",
+     "RM-1063",
+     "RM-1064",
+     "RM-1065",
+     "RM-1066",
+     "makepeace"
+    ],
+    "fastboot": [
+     "makepeace"
+    ]
+   },
+   "works": {
+    "en": "The same system as the Lumia 735, with this phone's own device tree: home, apps, Store, updates over the air. Windows Phone stays on the phone.",
+    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
+   },
+   "missing": {
+    "en": "Calls, SMS and mobile data come next: the modem already starts on the 735.",
+    "it": "Chiamate, SMS e dati mobili sono il prossimo passo: sul 735 il modem parte già."
+   },
+   "folder": "microsoft-superman-lte",
+   "model": "640xl"
   },
   {
    "id": "yoga-tab-3",

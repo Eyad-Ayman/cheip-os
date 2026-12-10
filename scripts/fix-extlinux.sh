@@ -36,8 +36,8 @@ fi
 # Lumia 830 (tesla) and 640 (makepeace): the same system, their own device
 # tree, patched the same way. The web installer points extlinux.conf at them
 # by changing the path in place, so each path is exactly as long as the 735's
-# (/lum830/... and /l640/...); cheip-bootfix writes the plain name back later
-for pair in "qcom-msm8926-microsoft-tesla.dtb lum830" "qcom-msm8226-microsoft-dempsey.dtb l640"; do
+# (/lum830/..., /l640/... and /xl/...); cheip-bootfix writes the plain name back later
+for pair in "qcom-msm8926-microsoft-tesla.dtb lum830" "qcom-msm8226-microsoft-dempsey.dtb l640" "qcom-msm8226-microsoft-makepeace.dtb xl"; do
 	set -- $pair
 	rm -f "$TMP/odtb" "$TMP/odtb.new"
 	debugfs -R "dump /$1 $TMP/odtb" "$TMP/boot" >/dev/null 2>&1

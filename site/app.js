@@ -66,9 +66,9 @@ const IT_MSG = {
 "Phone connected, Cheip bootloader, microSD": "Telefono collegato, bootloader di Cheip, microSD",
 "The card is too small: Cheip OS needs": "La scheda è troppo piccola: Cheip OS ha bisogno di",
 "Installing Cheip OS…": "Installazione di Cheip OS…",
-"This image does not have the Lumia 830 and 640 device trees yet: they come with the next release.": "Questa immagine non ha ancora i device tree di Lumia 830 e 640: arrivano con la prossima release.",
+"This image does not have the Lumia 830, 640 and 640 XL device trees yet: they come with the next release.": "Questa immagine non ha ancora i device tree di Lumia 830, 640 e 640 XL: arrivano con la prossima release.",
 "Not in this image yet": "Non ancora in questa immagine",
-"Good: the same Cheip OS as the 735, with this phone's own device tree. Calls, SMS and mobile data come with 0.6.38.": "Bene: lo stesso Cheip OS del 735, con il device tree di questo telefono. Chiamate, SMS e dati mobili arrivano con la 0.6.38.",
+"Good: the same Cheip OS as the 735, with this phone's own device tree. Calls, SMS and mobile data come next.": "Bene: lo stesso Cheip OS del 735, con il device tree di questo telefono. Chiamate, SMS e dati mobili sono il prossimo passo.",
 "Loading the image list…": "Carico l'elenco dei pezzi dell'immagine…",
 "The bootloader is locked: unlock it first, then try again.": "Il bootloader è bloccato: sbloccalo prima, poi riprova.",
 "Nothing was written.": "Non è stato scritto niente.",
@@ -103,10 +103,10 @@ function renderDevices() {
 // The system, the bootloader and the boot menu are built for the Lumia 735
 // only (the 730 has another chip and was never tried). On another Lumia they can stop it from starting, so the
 // boot menu and the install refuse to run until the model is confirmed
-function modelOk() { return ["735", "830", "640"].includes(store.get("cheip-model", "")); }
+function modelOk() { return ["735", "830", "640", "640xl"].includes(store.get("cheip-model", "")); }
 // the 830 and the 640 run the same system with their own device tree: the
 // installer writes its path where extlinux.conf names the 735's (same length)
-const FDT = { "830": "/lum830/qcom-msm8926-microsoft-tesla.dtb", "640": "/l640/qcom-msm8226-microsoft-dempsey.dtb" };
+const FDT = { "830": "/lum830/qcom-msm8926-microsoft-tesla.dtb", "640": "/l640/qcom-msm8226-microsoft-dempsey.dtb", "640xl": "/xl/qcom-msm8226-microsoft-makepeace.dtb" };
 function fdtFix(buf, c) {
   const path = FDT[store.get("cheip-model", "")];
   if (!path || !manifest || !manifest.fdt) return buf;
@@ -128,7 +128,7 @@ function renderModel() {
   if (note) {
     note.dataset.kind = m === "" ? "idle" : modelOk() ? "ok" : "no";
     note.textContent = m === "" ? L("Pick your phone first: the installer only runs on the models Cheip OS supports today.")
-      : m === "830" || m === "640" ? L("Good: the same Cheip OS as the 735, with this phone's own device tree. Calls, SMS and mobile data come with 0.6.38.")
+      : m === "830" || m === "640" || m === "640xl" ? L("Good: the same Cheip OS as the 735, with this phone's own device tree. Calls, SMS and mobile data come next.")
       : modelOk() ? L("Good: Cheip OS is made for this phone.")
       : L("Not yet. Cheip OS for the 735 can stop another Lumia from starting, so the installer stays locked. Ask in the shop to hear when yours is ready.");
   }
@@ -463,8 +463,8 @@ async function installOs(auto) {
   if (!dev || !sd || !manifest || busy) return;
   if (manifest.size > sd.bytes) return log(L("The microSD is too small for Cheip OS."));
   if (FDT[store.get("cheip-model", "")] && !(manifest.fdt && manifest.fdt.length)) {
-    log(L("This image does not have the Lumia 830 and 640 device trees yet: they come with the next release."));
-    return phone("error", L("Not in this image yet"), L("This image does not have the Lumia 830 and 640 device trees yet: they come with the next release."));
+    log(L("This image does not have the Lumia 830, 640 and 640 XL device trees yet: they come with the next release."));
+    return phone("error", L("Not in this image yet"), L("This image does not have the Lumia 830, 640 and 640 XL device trees yet: they come with the next release."));
   }
   const ask = manifest.rescue
     ? L("Repair: only the boot files of Cheip OS are rewritten (kernel, device tree, boot menu). Your apps and data stay. Continue?")

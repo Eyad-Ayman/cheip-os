@@ -18,7 +18,7 @@ oc_dtb() {
 	N=$(cat /var/lib/cheip/lumia-dtb 2>/dev/null)
 	S=/var/lib/cheip/${N%.dtb}-patched.dtb
 	case "$N" in
-		qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb) ;;
+		qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb|qcom-msm8226-microsoft-makepeace.dtb) ;;
 		*) N=qcom-msm8926-microsoft-superman-lte.dtb; S=/var/lib/cheip/superman-patched.dtb ;;
 	esac
 	D=/boot/$N

@@ -76,6 +76,31 @@
    ]
   },
   {
+   "id": "lumia-640xl",
+   "name": "Lumia 640 XL",
+   "maker": "Microsoft / Nokia",
+   "status": "ready",
+   "maintainer": null,
+   "folder": "microsoft-superman-lte",
+   "works": [
+    "display",
+    "touch",
+    "wifi",
+    "bluetooth",
+    "audio",
+    "charging",
+    "gpu",
+    "rotation",
+    "usb",
+    "vibration"
+   ],
+   "missing": [
+    "modem",
+    "camera",
+    "suspend"
+   ]
+  },
+  {
    "id": "yoga-tab-3",
    "name": "Lenovo Yoga Tab 3",
    "maker": "Lenovo",

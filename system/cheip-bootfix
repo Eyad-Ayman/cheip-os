@@ -18,11 +18,11 @@ if [ -s "$L" ]; then
 elif [ -f "$B/extlinux/extlinux.conf" ]; then
 	f=$(sed -n 's|^[[:space:]]*fdt /\(.*/\)\{0,1\}\(qcom-msm8[29]26-microsoft-[a-z-]*\.dtb\)[[:space:]]*$|\2|p' "$B/extlinux/extlinux.conf" | head -n 1)
 	case "$f" in
-		qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb) DTB=$f; echo "$f" > "$L" ;;
+		qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb|qcom-msm8226-microsoft-makepeace.dtb) DTB=$f; echo "$f" > "$L" ;;
 	esac
 fi
 case "$DTB" in
-	qcom-msm8926-microsoft-superman-lte.dtb|qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb) ;;
+	qcom-msm8926-microsoft-superman-lte.dtb|qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb|qcom-msm8226-microsoft-makepeace.dtb) ;;
 	*) DTB=qcom-msm8926-microsoft-superman-lte.dtb ;;
 esac
 SAVE=/var/lib/cheip/superman-patched.dtb
