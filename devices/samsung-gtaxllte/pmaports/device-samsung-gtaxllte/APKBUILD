@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=15
+pkgrel=16
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -35,6 +35,7 @@ source="
 	90-gtaxl-audio.rules
 	gtaxl-macs.initd
 	gtaxl-wifi-mac.conf
+	gtaxl-dns.conf
 "
 
 build() {
@@ -56,6 +57,7 @@ package() {
 	install -Dm644 "$srcdir"/90-gtaxl-audio.rules 		"$pkgdir"/usr/lib/udev/rules.d/90-gtaxl-audio.rules
 	install -Dm755 "$srcdir"/gtaxl-macs.initd 		"$pkgdir"/etc/init.d/gtaxl-macs
 	install -Dm644 "$srcdir"/gtaxl-wifi-mac.conf 		"$pkgdir"/etc/NetworkManager/conf.d/gtaxl-wifi-mac.conf
+	install -Dm644 "$srcdir"/gtaxl-dns.conf "$pkgdir"/etc/NetworkManager/conf.d/gtaxl-dns.conf
 }
 
 sha512sums="
@@ -68,4 +70,5 @@ de595144f1d9f8a97c4536487bbf46349b419e1ffd382dfab426af08250a88c52aa0246b9e212a36
 ebb836e297f8fafe7b0727e1c2b3e7f66130333db27f012e0cd235fea03e191935e61b9697de91f41a58439df21f5368efe1426d1712cdf2df29d8ce75c60562  90-gtaxl-audio.rules
 df81d6384d8281959fd9243004432501e311e4b93a9542e3930347220dc067195626b028c8e3c6371a08ae824f27a0fa33989cb9a8b23b034d55ea9f69b44fd5  gtaxl-macs.initd
 31cd084061fd9192bf8d004e5d3063b3d9087fdb874cc334d5bccdcd1c57b685a09927cb5c6a958bbc03856ce555cf0f9abdcdd2d122a5e5ca0a662211e29984  gtaxl-wifi-mac.conf
+90dd912f5fbb2bf0838d78383fd6df7df522895b8a5685ecaa15744902fefdf6b87dfd1feccaeea9f1e34382dbfb082b77076a094995d723e506c867209873d2  gtaxl-dns.conf
 "
