@@ -1,6 +1,6 @@
 # One-click images for the ported devices that install with fastboot:
 # boot.img and the system image of each, built from this release's shell
-# and the device's own folder, added to the GitHub release of that version.
+# and the device's own folder, put in the pre-release "ports".
 # The porters try them before the installer offers them to everyone.
 #
 # By hand (Actions, Port images, Run workflow), after a release is out.
@@ -185,5 +185,9 @@ jobs:
           xz -T0 -6 -c "$(readlink -f "$DEV.img")" > "$DEV.img.xz"
           sha256sum "$DEV-boot.img" "$DEV.img.xz" > "$DEV.sha256"
           cat "$DEV.sha256"
-          gh release upload "v$VER" "$DEV-boot.img" "$DEV.img.xz" "$DEV.sha256" --clobber
-          echo "::notice::$DEV images in release v$VER"
+          # their own pre-release "ports", always the latest images: it does
+          # not wait for the version's release, the installer links stay the same
+          gh release view ports >/dev/null 2>&1 || gh release create ports --prerelease --target main --title "Port images (testing)" --notes "Images of the ported devices for their porters to try. Not for everyone yet: the installer offers them once tested. First password: 147147."
+          echo "$VER" > "$DEV.version"
+          gh release upload ports "$DEV-boot.img" "$DEV.img.xz" "$DEV.sha256" "$DEV.version" --clobber
+          echo "::notice::$DEV images ($VER) in the release ports"
