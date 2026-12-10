@@ -3,7 +3,10 @@ name: App overlap
 # both, with the link to the other pull request, so they can agree before the
 # review. Issues "Working on an app" get the label of their app.
 on:
-  pull_request_target:
+  # pull_request, not pull_request_target: here every pull_request_target
+  # run ended in "startup failure" before any step (an email each time).
+  # On a fork the token cannot comment: the check then just stays quiet
+  pull_request:
     types: [opened, synchronize, reopened]
   issues:
     types: [opened, edited]
@@ -15,7 +18,8 @@ jobs:
   # plain gh in a shell: actions/github-script never started here (every
   # pull request run ended in "startup failure")
   overlap:
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
+    continue-on-error: true
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -50,7 +54,7 @@ jobs:
             for pair in "$ME $pr" "$pr $ME"; do
               set -- $pair
               gh api "repos/$REPO/issues/$1/comments" -f body="$mark
-          Heads up: #$2 also changes **$both**. Please look at each other's changes and agree who goes first; the second one then updates from main before the review." >/dev/null
+          Heads up: #$2 also changes **$both**. Please look at each other's changes and agree who goes first; the second one then updates from main before the review." >/dev/null || echo "::notice::#$1 and #$2 both change $both"
             done
           done
           # behind main: say it, it is merged only once up to date
