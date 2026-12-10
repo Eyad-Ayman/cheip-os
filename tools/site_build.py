@@ -148,8 +148,22 @@ def ports_in_progress():
             d["hw"] = _hw(found[d["folder"]])
             _hw_fill(d)
             d["steps"] = _steps(d["folder"])
+    # one-click images in the pre-release "ports"
+    try:
+        imgs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "port_images.json")))
+    except (OSError, ValueError):
+        imgs = {}
+    def img(code):
+        v = imgs.get(code)
+        if not isinstance(v, str) or not re.fullmatch(r"[0-9.]{1,12}", v):
+            return None
+        u = "https://github.com/cheipstudio-cmyk/cheip-os/releases/download/ports/"
+        return {"ver": v, "files": [[code + "-boot.img", u + code + "-boot.img"], [code + ".img.xz", u + code + ".img.xz"], [code + ".sha256", u + code + ".sha256"]]}
+    for d in DEVICES:
+        if d.get("folder") in found:
+            d["img"] = img(d["folder"])
     prs = {}
-    out = [_hw_fill(_port(c, i) | {"maintainer": _clean(i.get("maintainer"), 40), "status": "testing", "hw": _hw(i), "steps": _steps(c)}) for c, i in found.items() if c not in known]
+    out = [_hw_fill(_port(c, i) | {"maintainer": _clean(i.get("maintainer"), 40), "status": "testing", "hw": _hw(i), "steps": _steps(c), "img": img(c)}) for c, i in found.items() if c not in known]
 
     # the Telegram bot reads this list from the site: devices, merged ports,
     # what works on each (feature names from its device.json)
@@ -672,7 +686,7 @@ def install(p):
             print("Missing Italian for:\n  " + "\n  ".join(sorted(set(tr.missing))), file=sys.stderr)
             sys.exit(1)
         body = "".join(tr.out)
-    devs = json.dumps([{k: d.get(k) for k in ("id", "name", "maker", "status", "install", "match", "works", "missing", "maintainer")} | {"pct": _pct(d), "steps": (d.get("steps") or {}).get(p.lang)} for d in DEVICES]).replace("<", "\\u003c")
+    devs = json.dumps([{k: d.get(k) for k in ("id", "name", "maker", "status", "install", "match", "works", "missing", "maintainer")} | {"pct": _pct(d), "steps": (d.get("steps") or {}).get(p.lang), "img": d.get("img")} for d in DEVICES]).replace("<", "\\u003c")
     st = json.dumps({k: t(*v) for k, v in STATUS.items()})
     makers = sorted({d["maker"] or "Other" for d in DEVICES}, key=str.lower)
     pick = (f'<label>{t("Brand", "Marca")}<select id="pick-maker"><option value="">{t("All brands", "Tutte le marche")}</option>'
@@ -709,7 +723,7 @@ def install(p):
     </div>
     <div class="guide" id="other-guide" hidden>
       <h3>{t('How it is installed', 'Come si installa')}</h3>
-      <p class="warn">{t('Steps written by whoever ports this device, for people who know what they are doing: the port is still in testing and the official image is not out yet.', 'Passaggi scritti da chi porta questo dispositivo, per chi sa cosa sta facendo: il port è ancora in test e l’immagine ufficiale non è ancora uscita.')}</p>
+      <p class="warn" id="other-warn"></p>
       <div id="other-ways"></div>
     </div>
     <div class="btns">
@@ -810,6 +824,12 @@ window.CHEIP_LANG = "{p.lang}";
   function guide(d) {{
     const box = $("other-ways"); box.textContent = "";
     $("other-guide").hidden = !(d.steps && d.steps.length);
+    $("other-warn").textContent = d.img ? {json.dumps(t("The image is ready: Cheip OS ", "L’immagine è pronta: Cheip OS "))} + d.img.ver + {json.dumps(t(", built for this phone. Download the files, unpack the .img.xz, then follow the steps with fastboot. The phone is erased: back it up first. First password: 147147.", ", fatta per questo telefono. Scarica i file, estrai il .img.xz, poi segui i passaggi con fastboot. Il telefono viene cancellato: fai prima un backup. Prima password: 147147."))} : {json.dumps(t('Steps written by whoever ports this device, for people who know what they are doing: the port is still in testing and the official image is not out yet.', 'Passaggi scritti da chi porta questo dispositivo, per chi sa cosa sta facendo: il port è ancora in test e l’immagine ufficiale non è ancora uscita.'))};
+    if (d.img) {{
+      const dl = mk("div", "btns");
+      d.img.files.forEach((f) => {{ const a = mk("a", "btn tonal small", f[0]); a.href = f[1]; dl.appendChild(a); }});
+      box.appendChild(dl);
+    }}
     (d.steps || []).forEach((w, n) => {{
       const det = document.createElement("details"); det.className = "way"; det.open = n === 0;
       const sm = mk("summary", "", w.name || {json.dumps(t("Steps", "Passaggi"))}); det.appendChild(sm);
