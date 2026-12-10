@@ -177,6 +177,36 @@ case "${1:-}" in
 			grep zram /proc/swaps || echo "no compressed swap"
 		} >> /var/log/cheip-zram.txt 2>&1 || true
 		;;
+	wifi-connect)
+		# A Wi-Fi network with a password, for the shell that runs as the
+		# phone's user: SSID, UUID, SSID bytes and password on stdin (never on
+		# a command line), the keyfile written as root, readable only by root
+		IFS= read -r SSID || exit 2
+		IFS= read -r UUID || exit 2
+		IFS= read -r BYTES || exit 2
+		IFS= read -r PSK || exit 2
+		[ -n "$SSID" ] && [ -n "$BYTES" ] || exit 2
+		case "$UUID" in *[!0-9a-f-]*|"") exit 2 ;; esac
+		case "$BYTES" in *[!0-9\;]*) exit 2 ;; esac
+		nmcli connection delete id "$SSID" >/dev/null 2>&1 || true
+		FILE="/etc/NetworkManager/system-connections/cheip-${UUID}.nmconnection"
+		umask 0177
+		{
+			printf '[connection]\nid=%s\nuuid=%s\ntype=wifi\nautoconnect=true\n\n' "$(printf '%s' "$SSID" | tr '\r\n' '  ')" "$UUID"
+			printf '[wifi]\nmode=infrastructure\nssid=%s\n\n' "$BYTES"
+			printf '[wifi-security]\nkey-mgmt=wpa-psk\npsk=%s\n\n' "$PSK"
+			printf '[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n'
+		} > "$FILE"
+		chmod 600 "$FILE"
+		nmcli connection load "$FILE" >/dev/null 2>&1 || true
+		if ERR=$(nmcli --wait 40 connection up uuid "$UUID" 2>&1); then
+			exit 0
+		fi
+		nmcli connection delete uuid "$UUID" >/dev/null 2>&1 || true
+		rm -f "$FILE"
+		printf '%s\n' "$ERR" >&2
+		exit 1
+		;;
 	wifi-restart)
 		# Settings > Network: the Wi-Fi core is not answering. The audio DSP
 		# stops (it can hold the core's memory) and stays off, then the core

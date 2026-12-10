@@ -1271,6 +1271,33 @@ pub fn wifi_connect(ssid: &str, password: &str) -> Result<(), String> {
     }
     let bytes: String = ssid.bytes().map(|b| format!("{b};")).collect();
     let psk: String = password.chars().filter(|c| *c != '\n' && *c != '\r').collect();
+    // The shell runs as the phone's user (0.6.36): the keyfile folder is
+    // root's, so the helper writes it, the password on its stdin
+    #[cfg(unix)]
+    if unsafe { libc::geteuid() } != 0 {
+        use std::io::Write;
+        let ssid_line = ssid.replace(['\n', '\r'], " ");
+        let mut child = Command::new("doas")
+            .args(["-n", "/usr/libexec/cheip/cheip-helper", "wifi-connect"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .map_err(|_| "Connection failed".to_string())?;
+        if let Some(mut i) = child.stdin.take() {
+            let _ = write!(i, "{ssid_line}\n{uuid}\n{bytes}\n{psk}\n");
+        }
+        let out = child.wait_with_output().map_err(|_| "Connection failed".to_string())?;
+        if out.status.success() {
+            return Ok(());
+        }
+        let err = String::from_utf8_lossy(&out.stderr).to_string();
+        return if err.contains("Secrets were required") || err.contains("secrets") || err.contains("802-1X") {
+            Err("Wrong password".into())
+        } else {
+            Err("Connection failed".into())
+        };
+    }
     let file = format!("/etc/NetworkManager/system-connections/cheip-{uuid}.nmconnection");
     let body = format!(
         "[connection]\nid={}\nuuid={uuid}\ntype=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\nssid={bytes}\n\n[wifi-security]\nkey-mgmt=wpa-psk\npsk={psk}\n\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n",
