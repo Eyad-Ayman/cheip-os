@@ -2,4 +2,5 @@
 rc-update -q add gtaxl-macs default
 rc-update -q add gtaxl-cpufreq default
 rc-update -q add gtaxl-speed default
+rc-update -q add gtaxl-memory default
 exit 0

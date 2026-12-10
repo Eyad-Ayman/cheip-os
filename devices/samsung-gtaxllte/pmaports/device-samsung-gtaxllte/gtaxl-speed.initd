@@ -1,40 +1,63 @@
 #!/sbin/openrc-run
-# Galaxy Tab A 10.1: a quick interface and browser.
-# - the shell, its apps and the browser get the CPU at full speed the moment
-#   they run (utilisation clamp on the shell's supervisor: every process it
-#   starts, again after a restart, inherits it); the rest of the system stays
-#   on the normal governor, so the battery is not drained while idle
-# - the GPU never starts a frame from its slowest step (160 MHz)
+# Galaxy Tab A 10.1: speed first, battery second.
+# - every CPU core and the GPU stay at their top speed (1690 MHz, 1001 MHz)
+# - a heat guard: above 42 C (battery) the CPU goes back to schedutil until
+#   it is under 38 C again (on top of the cpufreq driver's own cap)
+# - the shell, its apps and the browser come first (utilisation clamp and
+#   nice on the shell's supervisor: what it starts, even after a restart,
+#   inherits them)
+# - eMMC without an I/O scheduler, no ModemManager (no modem on mainline)
 # - the browser's "Faster pages" is on unless the user turned it off
 
 description="Faster interface and browser"
+pidfile="/run/gtaxl-speed-guard.pid"
 
 depend() {
 	after cheip-shell gtaxl-cpufreq
 }
 
+gov() {
+	for p in /sys/devices/system/cpu/cpufreq/policy*; do
+		echo "$1" > "$p/scaling_governor" 2>/dev/null
+	done
+}
+
 start() {
 	ebegin "Speeding up the interface"
-	g=/sys/class/devfreq/11400000.gpu/min_freq
-	[ -w "$g" ] && echo 450000000 > "$g"
-	if command -v uclampset >/dev/null; then
-		n=0
-		# the shell may still be starting: wait for its supervisor
-		while [ $n -lt 20 ]; do
-			p=$(pgrep -f "supervise-daemon cheip-shell" | head -1)
-			[ -n "$p" ] && break
-			sleep 1; n=$((n + 1))
-		done
-		for p in $(pgrep -f "supervise-daemon cheip-shell") $(pgrep -f cheip-session) \
-			$(pgrep -f /usr/bin/cheip-shell) $(pgrep -f cheip-web) $(pgrep -f WebKit); do
-			uclampset -a -m 640 -p "$p" >/dev/null 2>&1
-		done
-	fi
+	gov performance
+	g=/sys/class/devfreq/11400000.gpu
+	[ -w "$g/min_freq" ] && cat "$g/max_freq" > "$g/min_freq"
+	for d in /sys/block/mmcblk*/queue/scheduler; do echo none > "$d" 2>/dev/null; done
+	rc-service -q modemmanager stop 2>/dev/null; rc-update -q del modemmanager default 2>/dev/null
+	n=0
+	while [ $n -lt 20 ] && ! pgrep -f "supervise-daemon cheip-shell" >/dev/null; do
+		sleep 1; n=$((n + 1))
+	done
+	for p in $(pgrep -f "supervise-daemon cheip-shell") $(pgrep -f cheip-session) \
+		$(pgrep -f /usr/bin/cheip-shell) $(pgrep -f cheip-web) $(pgrep -f WebKit); do
+		command -v uclampset >/dev/null && uclampset -a -m 1024 -p "$p" >/dev/null 2>&1
+		renice -n -5 -p "$p" >/dev/null 2>&1
+	done
 	for h in /home/*; do
 		f="$h/.local/share/cheip-web/lowres"
 		[ -d "$h" ] && [ ! -e "$f" ] || continue
 		u=$(stat -c %U "$h")
 		mkdir -p "${f%/*}" && echo 1 > "$f" && chown -R "$u": "$h/.local/share/cheip-web"
 	done
+	t=$(ls /sys/class/power_supply/*battery*/temp 2>/dev/null | head -1)
+	( hot=0
+	  while :; do
+		v=$(cat "$t" 2>/dev/null || echo 0)
+		if [ $hot = 0 ] && [ "$v" -gt 420 ]; then hot=1; gov schedutil
+		elif [ $hot = 1 ] && [ "$v" -lt 380 ]; then hot=0; gov performance
+		fi
+		sleep 30
+	  done ) >/dev/null 2>&1 &
+	echo $! > "$pidfile"
 	eend 0
+}
+
+stop() {
+	[ -f "$pidfile" ] && kill "$(cat "$pidfile")" 2>/dev/null; rm -f "$pidfile"
+	gov schedutil
 }

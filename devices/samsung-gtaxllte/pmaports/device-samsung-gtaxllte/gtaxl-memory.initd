@@ -1,0 +1,51 @@
+#!/sbin/openrc-run
+# Galaxy Tab A 10.1: more memory for apps and the browser.
+# - zram (compressed RAM) at 2.5 GB instead of 1 GB
+# - the 25 GB USERDATA partition (Android's, left as it is) is mounted at
+#   /mnt/userdata: a 3 GB swap file there backs the zram, and a Storage
+#   folder in every home holds files
+# - swap tuned for zram: no read-ahead, caches kept a bit longer
+
+description="More memory: zram and swap on USERDATA"
+
+depend() {
+	need localmount
+	after postmarketos-zram-swap swapfile
+	before cheip-shell
+}
+
+start() {
+	ebegin "Adding memory"
+	z=/sys/block/zram0
+	if [ -e $z ] && [ "$(cat $z/disksize)" -lt 2684354560 ]; then
+		swapoff /dev/zram0 2>/dev/null
+		echo 1 > $z/reset && echo 2560M > $z/disksize && mkswap /dev/zram0 >/dev/null && swapon -p 100 /dev/zram0
+	fi
+	echo 0 > /proc/sys/vm/page-cluster
+	echo 50 > /proc/sys/vm/vfs_cache_pressure
+	d=/dev/disk/by-partlabel/USERDATA
+	m=/mnt/userdata
+	mkdir -p $m
+	if [ -e $d ] && { mountpoint -q $m || mount -o noatime,nodev,nosuid $d $m; } && mountpoint -q $m; then
+		f=$m/cheip-swap
+		free=$(df -k $m | awk 'NR==2 {print $4}')
+		if [ ! -e $f ] && [ "${free:-0}" -gt 4194304 ]; then
+			fallocate -l 3G $f && chmod 600 $f && mkswap $f >/dev/null || rm -f $f
+		fi
+		[ -e $f ] && swapon -p 10 $f 2>/dev/null
+		mkdir -p $m/cheip-storage
+		for h in /home/*; do
+			[ -d "$h" ] || continue
+			u=$(stat -c %U "$h")
+			mkdir -p "$m/cheip-storage/$u" && chown "$u": "$m/cheip-storage/$u"
+			[ -e "$h/Storage" ] || ln -s "$m/cheip-storage/$u" "$h/Storage"
+		done
+	fi
+	eend 0
+}
+
+stop() {
+	swapoff /mnt/userdata/cheip-swap 2>/dev/null
+	umount /mnt/userdata 2>/dev/null
+	return 0
+}
