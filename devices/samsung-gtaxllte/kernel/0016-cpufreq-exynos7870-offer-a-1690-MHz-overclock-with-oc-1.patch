@@ -1,0 +1,74 @@
+From 88a93ff225fc5cf4ab9248ad5d379b7d302e34b2 Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Thu, 10 Dec 2026 16:57:49 +0200
+Subject: [PATCH] cpufreq: exynos7870: offer a 1690 MHz overclock with oc=1
+
+1690 MHz at 1.2375 V carries the stock table's voltage slope one step
+further. It passed a five minute all-core hashing test on a SM-T585 with
+no errors; 1794 MHz at 1.3 V froze the tablet. The step is only offered
+when the module is loaded with oc=1, so the default stays stock.
+---
+ drivers/cpufreq/exynos7870-cpufreq.c | 17 ++++++++++++++---
+ 1 file changed, 14 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/cpufreq/exynos7870-cpufreq.c b/drivers/cpufreq/exynos7870-cpufreq.c
+index 7b264f6cd..51e066dcd 100755
+--- a/drivers/cpufreq/exynos7870-cpufreq.c
++++ b/drivers/cpufreq/exynos7870-cpufreq.c
+@@ -56,8 +56,17 @@ static const struct e7_opp opps[] = {
+ 	{ 1352000, 1050000, 156, 3, 0 },
+ 	{ 1482000, 1112500, 171, 3, 0 },
+ 	{ 1586000, 1175000, 183, 3, 0 },
++	/* overclock, only with oc=1: 1690 MHz on this slope passed a stress test, 1794 MHz froze */
++	{ 1690000, 1237500, 195, 3, 0 },
+ };
+ 
++static bool oc;
++module_param(oc, bool, 0444);
++MODULE_PARM_DESC(oc, "Also offer the 1690 MHz overclock");
++
++/* the table entries in use: all of them with oc=1, the stock ones otherwise */
++static int nopps;
++
+ struct e7_cluster {
+ 	void __iomem *cmu;
+ 	int idx;
+@@ -113,7 +122,7 @@ static int e7_find(void __iomem *cmu)
+ 	u32 con0 = readl(cmu + PLL_CON0);
+ 	int i;
+ 
+-	for (i = 0; i < ARRAY_SIZE(opps); i++)
++	for (i = 0; i < nopps; i++)
+ 		if ((con0 & PMS_MASK) == ((opps[i].m << 16) | (opps[i].p << 8) | opps[i].s))
+ 			return i;
+ 	return -1;
+@@ -254,6 +263,8 @@ static int __init e7_cpufreq_init(void)
+ 	if (!of_machine_is_compatible("samsung,exynos7870"))
+ 		return -ENODEV;
+ 
++	nopps = ARRAY_SIZE(opps) - (oc ? 0 : 1);
++
+ 	cl[0].cmu = ioremap(0x10900000, SZ_4K);
+ 	cl[1].cmu = ioremap(0x10800000, SZ_4K);
+ 	if (!cl[0].cmu || !cl[1].cmu) {
+@@ -269,7 +280,7 @@ static int __init e7_cpufreq_init(void)
+ 			ret = -ENODEV;
+ 			goto err_map;
+ 		}
+-		for (j = 0; j < ARRAY_SIZE(opps); j++) {
++		for (j = 0; j < nopps; j++) {
+ 			cl[i].tbl[j].driver_data = j;
+ 			cl[i].tbl[j].frequency = opps[j].khz;
+ 		}
+@@ -293,7 +304,7 @@ static int __init e7_cpufreq_init(void)
+ 	INIT_DELAYED_WORK(&hot_work, e7_hot_work);
+ 	queue_delayed_work(system_freezable_wq, &hot_work, HZ);
+ 	pr_info("exynos7870-cpufreq: %u-%u kHz, buck1 %d uV\n", opps[0].khz,
+-		opps[ARRAY_SIZE(opps) - 1].khz, regulator_get_voltage(vdd));
++		opps[nopps - 1].khz, regulator_get_voltage(vdd));
+ 	return 0;
+ 
+ err_reg:
+-- 
+2.53.0
+

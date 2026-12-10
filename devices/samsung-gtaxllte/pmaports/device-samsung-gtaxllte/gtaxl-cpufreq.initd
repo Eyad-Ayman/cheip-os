@@ -1,0 +1,43 @@
+#!/sbin/openrc-run
+# Cheip OS, Galaxy Tab A 10.1 (2016): CPU frequency scaling, overclocked to
+# 1690 MHz (exynos7870-cpufreq oc=1), with a way back to stock by itself.
+#
+# Each overclocked boot leaves /var/lib/gtaxl-oc.pending behind until it has
+# stayed up for three minutes. A boot that finds the file still there means
+# the previous one did not make it: that boot and every later one load the
+# stock table (343-1586 MHz) until /var/lib/gtaxl-oc.disabled is removed.
+
+description="CPU frequency scaling, overclocked to 1690 MHz with a fall back"
+
+PENDING=/var/lib/gtaxl-oc.pending
+DISABLED=/var/lib/gtaxl-oc.disabled
+
+depend() {
+	after modules localmount
+}
+
+start() {
+	if [ -e "$PENDING" ]; then
+		ewarn "The last overclocked boot did not stay up: stock speeds from now on"
+		rm -f "$PENDING"
+		touch "$DISABLED"
+	fi
+	if [ -e "$DISABLED" ]; then
+		ebegin "Loading CPU frequency scaling (stock, up to 1586 MHz)"
+		modprobe exynos7870-cpufreq
+		eend $?
+		return 0
+	fi
+	ebegin "Loading CPU frequency scaling (overclocked, up to 1690 MHz)"
+	touch "$PENDING"
+	sync
+	if ! modprobe exynos7870-cpufreq oc=1; then
+		rm -f "$PENDING"
+		modprobe exynos7870-cpufreq
+		eend $? "overclock refused, stock speeds"
+		return 0
+	fi
+	# the boot is good once it has stayed up for three minutes
+	( sleep 180; rm -f "$PENDING"; sync ) </dev/null >/dev/null 2>&1 &
+	eend 0
+}

@@ -11,7 +11,7 @@
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=26
+pkgrel=27
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -59,6 +59,7 @@ source="
 	0013-cpufreq-exynos7870-keep-the-thermal-poll-out-of-system-suspend.patch
 	0014-media-exynos7870-camera-work-with-libcamera.patch
 	0015-leds-flash-sm5703-register-the-motor-LDO-as-a-regulator.patch
+	0016-cpufreq-exynos7870-offer-a-1690-MHz-overclock-with-oc-1.patch
 "
 builddir="$srcdir/linux-$_commit"
 
@@ -120,4 +121,5 @@ e84e047309e719eeee76a821073f27c1af986f6ca089a90bb062d114753a0af7bbb1b6b11889b59f
 83815a643c32b65c7ef8033a02c2fcf7b2684e3fe6bc21813b2fbf9d76c7dc7b0f4c642db0fc2eb0506711683b9f5d1bb671bf209d836f67a0bb067582baa2b1  0013-cpufreq-exynos7870-keep-the-thermal-poll-out-of-system-suspend.patch
 c332dc4e66fda041bc5972c270355e323f025c56a9a5b0860d1451f58795abf99384ddfa3ae376e6f8ba0815e68441f32a95f926e3cad487be4b63c434cc69c8  0014-media-exynos7870-camera-work-with-libcamera.patch
 44fc006d78717a3ac9a3d52bd01c0ca16c16a072844598e4162dd804e006c48d4b5fd12d7b248e673cd58fc55e7928461d226e25ff7512a395990263bd1d9fe8  0015-leds-flash-sm5703-register-the-motor-LDO-as-a-regulator.patch
+6a130818113b01fab9f9dc370a6bc0f5875bde91ecd53eb63998472360669cbb546718c46b4087728e9e88fb81bb7dcb895dc1e8be8d5f0258cfcd1f34bb679e  0016-cpufreq-exynos7870-offer-a-1690-MHz-overclock-with-oc-1.patch
 "
