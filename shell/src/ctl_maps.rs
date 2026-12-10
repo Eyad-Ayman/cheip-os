@@ -88,6 +88,7 @@ fn gps_on() -> bool {
 pub fn wire(ui: &Win) {
     let _ = ui::HOST.set(ui::Host {
         location,
+        awake: || !crate::ctl_wl::standby(),
         gps_on,
         gps_enable: |ui| {
             if !gps_on() {

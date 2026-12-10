@@ -20,6 +20,8 @@ use crate::{MapLabel, MapPlace, MapStep, MapTile, Maps};
 /// What the system gives the app: position, voice, language
 pub struct Host {
     pub location: fn() -> Option<(f64, f64)>,
+    /// the screen is on (with it off the map asks for no position, unless guiding)
+    pub awake: fn() -> bool,
     pub gps_on: fn() -> bool,
     pub gps_enable: fn(&Win),
     pub speak: fn(&str),
@@ -500,8 +502,10 @@ fn location_loop(ui: &Win) {
         let nav = NAV_ON.load(std::sync::atomic::Ordering::Relaxed);
         let alive = ALIVE.load(std::sync::atomic::Ordering::Relaxed);
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-        // only while the app is on screen, or guiding
-        if nav || now.saturating_sub(alive) < 8 {
+        // only while the app is on screen with the screen lit, or guiding:
+        // left open under a dark screen it kept the GPS and Wi-Fi lookups
+        // going all night (10/12, the 735 flat by the morning)
+        if nav || (now.saturating_sub(alive) < 8 && (h.awake)()) {
             if let Some(p) = (h.location)().filter(|(a, b)| *a != 0.0 || *b != 0.0) {
                 let w = w.clone();
                 let _ = slint::invoke_from_event_loop(move || {
