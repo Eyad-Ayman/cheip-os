@@ -114,7 +114,7 @@ msgstr "Salva"
 msgid "Notes"
 msgstr "Note"
 
-#: shell/ui/apps.slint:327 shell/ui/mail.slint:319
+#: shell/ui/apps.slint:327 shell/ui/mail.slint:319 apps/code/ui/app.slint:522
 msgid "All"
 msgstr "Tutte"
 
@@ -258,7 +258,7 @@ msgstr "Sveglia"
 msgid "Select time"
 msgstr "Scegli l'ora"
 
-#: shell/ui/clock.slint:166 apps/novagram/ui/app.slint:1200
+#: shell/ui/clock.slint:166 apps/novagram/ui/app.slint:1200 apps/code/ui/app.slint:564
 msgid "OK"
 msgstr "OK"
 
@@ -306,7 +306,7 @@ msgstr "Ferma"
 msgid "Snooze"
 msgstr "Posponi"
 
-#: shell/ui/data.slint:835 shell/ui/files.slint:142 shell/src/controller.rs:138
+#: shell/ui/data.slint:835 shell/ui/files.slint:142 apps/code/ui/app.slint:278
 msgid "Files"
 msgstr "File"
 
@@ -314,7 +314,7 @@ msgstr "File"
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:293
+#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:297
 msgid "Detox"
 msgstr "Detox"
 
@@ -430,7 +430,7 @@ msgstr "Copia"
 msgid "Move"
 msgstr "Sposta"
 
-#: shell/ui/files.slint:333 shell/ui/files.slint:423
+#: shell/ui/files.slint:333 shell/ui/files.slint:423 apps/code/ui/app.slint:535
 msgid "Rename"
 msgstr "Rinomina"
 
@@ -478,7 +478,7 @@ msgstr " elementi?"
 msgid "This can't be undone"
 msgstr "Non si può annullare"
 
-#: shell/ui/files.slint:418
+#: shell/ui/files.slint:418 apps/code/ui/app.slint:444 apps/code/ui/app.slint:560
 msgid "New folder"
 msgstr "Nuova cartella"
 
@@ -718,71 +718,71 @@ msgstr "      Sposta in"
 msgid "Sign out of "
 msgstr "Esci da "
 
-#: shell/ui/main.slint:42
+#: shell/ui/main.slint:44
 msgid "Log"
 msgstr "Registro"
 
-#: shell/ui/main.slint:43
+#: shell/ui/main.slint:45
 msgid "What the "
 msgstr "Cosa sta facendo "
 
-#: shell/ui/main.slint:43
+#: shell/ui/main.slint:45
 msgid " is doing, updated every few seconds"
 msgstr ", aggiornato ogni pochi secondi"
 
-#: shell/ui/main.slint:121 shell/ui/settings.slint:360 shell/ui/splash.slint:74
+#: shell/ui/main.slint:123 shell/ui/settings.slint:360 shell/ui/splash.slint:74
 msgid "Cheip OS"
 msgstr "Cheip OS"
 
-#: shell/ui/main.slint:867
+#: shell/ui/main.slint:877
 msgid "Power off"
 msgstr "Spegni"
 
-#: shell/ui/main.slint:868 shell/ui/screens.slint:2192
+#: shell/ui/main.slint:878 shell/ui/screens.slint:2192
 msgid "Restart"
 msgstr "Riavvia"
 
-#: shell/ui/main.slint:869
+#: shell/ui/main.slint:879
 msgid "Lock"
 msgstr "Blocca"
 
-#: shell/ui/main.slint:896
+#: shell/ui/main.slint:906
 msgid "Restarting"
 msgstr "Riavvio"
 
-#: shell/ui/main.slint:896
+#: shell/ui/main.slint:906
 msgid "Powering off"
 msgstr "Spegnimento"
 
-#: shell/ui/main.slint:915 shell/ui/screens.slint:2182 shell/ui/settings.slint:333
+#: shell/ui/main.slint:925 shell/ui/screens.slint:2182 shell/ui/settings.slint:333
 msgid "Cheip OS "
 msgstr "Cheip OS "
 
-#: shell/ui/main.slint:915
+#: shell/ui/main.slint:925
 msgid " is ready"
 msgstr " è pronto"
 
-#: shell/ui/main.slint:920
+#: shell/ui/main.slint:930
 msgid "Restart the "
 msgstr "Riavvia il "
 
-#: shell/ui/main.slint:920
+#: shell/ui/main.slint:930
 msgid " to finish the update. Your apps and data stay as they are."
 msgstr " per finire l'aggiornamento. App e dati restano come sono."
 
-#: shell/ui/main.slint:925
+#: shell/ui/main.slint:935
 msgid "Later"
 msgstr "Più tardi"
 
-#: shell/ui/main.slint:926 shell/ui/settings.slint:814
+#: shell/ui/main.slint:936 shell/ui/settings.slint:814
 msgid "Restart now"
 msgstr "Riavvia ora"
 
-#: shell/ui/main.slint:948 shell/ui/screens.slint:897
+#: shell/ui/main.slint:958 shell/ui/screens.slint:897
 msgid "Charging · "
 msgstr "In carica · "
 
-#: shell/ui/main.slint:948 shell/ui/screens.slint:664 shell/ui/screens.slint:897
+#: shell/ui/main.slint:958 shell/ui/screens.slint:664 shell/ui/screens.slint:897
 msgid "Charging"
 msgstr "In carica"
 
@@ -1238,7 +1238,7 @@ msgstr "Mostra la barra"
 msgid "Customize "
 msgstr "Personalizza "
 
-#: shell/ui/screens.slint:1635
+#: shell/ui/screens.slint:1635 apps/code/ui/app.slint:538
 msgid "Text size"
 msgstr "Dimensione testo"
 
@@ -1418,7 +1418,7 @@ msgstr "Bluetooth, trasferimento file USB"
 msgid "Recent apps, all apps, Android"
 msgstr "App recenti, tutte le app, Android"
 
-#: shell/ui/settings.slint:319 shell/src/controller.rs:285 shell/src/ctl_settings.rs:684
+#: shell/ui/settings.slint:319 shell/src/controller.rs:289 shell/src/ctl_settings.rs:684
 msgid "Do Not Disturb"
 msgstr "Non disturbare"
 
@@ -1486,7 +1486,7 @@ msgstr "Sicurezza e blocco schermo"
 msgid "PIN, pattern, lock screen shortcuts"
 msgstr "PIN, sequenza, scorciatoie della schermata di blocco"
 
-#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:358 shell/src/controller.rs:297
+#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:358 shell/src/controller.rs:301
 msgid "Location"
 msgstr "Posizione"
 
@@ -1570,7 +1570,7 @@ msgstr "Mostra il pannello del volume"
 msgid "Like pressing a volume key"
 msgstr "Come premere un tasto del volume"
 
-#: shell/ui/settings.slint:387 shell/src/controller.rs:283 shell/src/ctl_settings.rs:605
+#: shell/ui/settings.slint:387 shell/src/controller.rs:287 shell/src/ctl_settings.rs:605
 msgid "Internet"
 msgstr "Internet"
 
@@ -1694,7 +1694,7 @@ msgstr "Mostra la lettera sopra il dito"
 msgid "   Brightness"
 msgstr "   Luminosità"
 
-#: shell/ui/settings.slint:539 shell/src/controller.rs:292 shell/src/ctl_settings.rs:702
+#: shell/ui/settings.slint:539 shell/src/controller.rs:296 shell/src/ctl_settings.rs:702
 msgid "Adaptive brightness"
 msgstr "Luminosità adattiva"
 
@@ -1730,7 +1730,7 @@ msgstr "Serve un driver del sensore"
 msgid "   Night Light"
 msgstr "   Luce notturna"
 
-#: shell/ui/settings.slint:548 shell/src/controller.rs:290 shell/src/ctl_settings.rs:704
+#: shell/ui/settings.slint:548 shell/src/controller.rs:294 shell/src/ctl_settings.rs:704
 msgid "Night Light"
 msgstr "Luce notturna"
 
@@ -1802,7 +1802,7 @@ msgstr " a batteria per un po' per vedere qui le app"
 msgid "   Battery Saver"
 msgstr "   Risparmio energetico"
 
-#: shell/ui/settings.slint:637 shell/src/controller.rs:289
+#: shell/ui/settings.slint:637 shell/src/controller.rs:293
 msgid "Battery Saver"
 msgstr "Risparmio energetico"
 
@@ -2670,6 +2670,150 @@ msgstr "Mappe mostra dove sei e ti guida da lì. La posizione resta sul telefono
 msgid "Not now"
 msgstr "Non ora"
 
+#: apps/code/ui/app.slint:276
+msgid "Open a file from the folder, or make a new one"
+msgstr "Apri un file dalla cartella, o creane uno nuovo"
+
+#: apps/code/ui/app.slint:279 apps/code/ui/app.slint:443 apps/code/ui/app.slint:560
+msgid "New file"
+msgstr "Nuovo file"
+
+#: apps/code/ui/app.slint:280
+msgid "Terminal"
+msgstr "Terminale"
+
+#: apps/code/ui/app.slint:424
+msgid "error"
+msgstr "errore"
+
+#: apps/code/ui/app.slint:424
+msgid "errors"
+msgstr "errori"
+
+#: apps/code/ui/app.slint:424
+msgid "warning"
+msgstr "avviso"
+
+#: apps/code/ui/app.slint:424
+msgid "warnings"
+msgstr "avvisi"
+
+#: apps/code/ui/app.slint:445
+msgid "Open folder"
+msgstr "Apri cartella"
+
+#: apps/code/ui/app.slint:459
+msgid "Problems"
+msgstr "Problemi"
+
+#: apps/code/ui/app.slint:462
+msgid "Check again"
+msgstr "Controlla di nuovo"
+
+#: apps/code/ui/app.slint:463
+msgid "Fix with the assistant"
+msgstr "Correggi con l'assistente"
+
+#: apps/code/ui/app.slint:465
+msgid "No problems found"
+msgstr "Nessun problema"
+
+#: apps/code/ui/app.slint:472
+msgid "Line "
+msgstr "Riga "
+
+#: apps/code/ui/app.slint:479 apps/code/ui/app.slint:544
+msgid "Assistant"
+msgstr "Assistente"
+
+#: apps/code/ui/app.slint:483
+msgid "The assistant uses your own key of an AI service (Anthropic, or one that speaks the OpenAI API). It stays on this phone and goes only to that service, only when you ask."
+msgstr "L'assistente usa la tua chiave di un servizio AI (Anthropic, o uno con l'API di OpenAI). Resta su questo telefono e va solo a quel servizio, solo quando lo chiedi tu."
+
+#: apps/code/ui/app.slint:484
+msgid "Add my key"
+msgstr "Aggiungi la mia chiave"
+
+#: apps/code/ui/app.slint:492
+msgid "Fix the problems"
+msgstr "Correggi i problemi"
+
+#: apps/code/ui/app.slint:493
+msgid "Explain"
+msgstr "Spiega"
+
+#: apps/code/ui/app.slint:494
+msgid "Improve"
+msgstr "Migliora"
+
+#: apps/code/ui/app.slint:495
+msgid "Write tests"
+msgstr "Scrivi i test"
+
+#: apps/code/ui/app.slint:498
+msgid "Ask about this file"
+msgstr "Chiedi qualcosa su questo file"
+
+#: apps/code/ui/app.slint:503
+msgid "Thinking…"
+msgstr "Ci penso…"
+
+#: apps/code/ui/app.slint:507
+msgid "Replace the selection"
+msgstr "Sostituisci la selezione"
+
+#: apps/code/ui/app.slint:507
+msgid "Put it at the cursor"
+msgstr "Mettilo al cursore"
+
+#: apps/code/ui/app.slint:508
+msgid "New file with it"
+msgstr "Nuovo file con questo"
+
+#: apps/code/ui/app.slint:513
+msgid "Find and replace"
+msgstr "Trova e sostituisci"
+
+#: apps/code/ui/app.slint:515
+msgid "Find"
+msgstr "Trova"
+
+#: apps/code/ui/app.slint:519
+msgid "Replace with"
+msgstr "Sostituisci con"
+
+#: apps/code/ui/app.slint:521
+msgid "Replace"
+msgstr "Sostituisci"
+
+#: apps/code/ui/app.slint:526 shell/src/controller.rs:154
+msgid "Code"
+msgstr "Code"
+
+#: apps/code/ui/app.slint:534 apps/code/ui/app.slint:560
+msgid "Save as"
+msgstr "Salva con nome"
+
+#: apps/code/ui/app.slint:545
+msgid "Service: write anthropic, or the address of a service with the OpenAI API (https://…/v1)."
+msgstr "Servizio: scrivi anthropic, oppure l'indirizzo di un servizio con l'API di OpenAI (https://…/v1)."
+
+#: apps/code/ui/app.slint:547
+msgid "Model (empty: the service's default)"
+msgstr "Modello (vuoto: quello del servizio)"
+
+#: apps/code/ui/app.slint:548
+msgid "Your API key"
+msgstr "La tua chiave API"
+
+#: apps/code/ui/app.slint:575
+msgid "This file has changes that are not saved."
+msgstr "Questo file ha modifiche non salvate."
+
+#: apps/code/ui/app.slint:577
+msgid "Discard"
+msgstr "Scarta"
+
 #: shell/src/calendar.rs
 msgid "January"
 msgstr "gennaio"
@@ -2817,6 +2961,58 @@ msgstr "Rovesci di neve"
 #: shell/src/calendar.rs
 msgid "Thunderstorm"
 msgstr "Temporale"
+
+#: apps/code/src/ui.rs:255
+msgid "This file is too big to edit here"
+msgstr "Questo file è troppo grande da modificare qui"
+
+#: apps/code/src/ui.rs:260
+msgid "This is not a text file"
+msgstr "Questo non è un file di testo"
+
+#: apps/code/src/ui.rs:295
+msgid "Could not save"
+msgstr "Non riesco a salvare"
+
+#: apps/code/src/ui.rs:606
+msgid "The terminal could not start"
+msgstr "Il terminale non è partito"
+
+#: apps/code/src/ui.rs:655
+msgid "Add your API key first"
+msgstr "Prima aggiungi la tua chiave API"
+
+#: apps/code/src/ui.rs:658
+msgid "Code is not allowed to use the network (Settings, Apps)"
+msgstr "Code non ha il permesso di usare la rete (Impostazioni, App)"
+
+#: apps/code/src/ui.rs:666
+msgid "Open a file first"
+msgstr "Prima apri un file"
+
+#: apps/code/src/ui.rs:709
+msgid "The assistant did not answer."
+msgstr "L'assistente non ha risposto."
+
+#: apps/code/src/ui.rs:862
+msgid "A file with this name is already there"
+msgstr "C'è già un file con questo nome"
+
+#: apps/code/src/ui.rs:885
+msgid "Could not rename it"
+msgstr "Non riesco a rinominarlo"
+
+#: apps/code/src/ui.rs:902 apps/code/src/ui.rs:908
+msgid "Saved"
+msgstr "Salvato"
+
+#: apps/code/src/ui.rs:927
+msgid "A copy is in Downloads"
+msgstr "Una copia è in Download"
+
+#: apps/code/src/ui.rs:941
+msgid "Checking…"
+msgstr "Controllo…"
 
 #: apps/maps/src/ui.rs:579
 msgid "Waiting for your position: turn on the location and step outside"
@@ -3286,87 +3482,87 @@ msgstr "Il microfono non ha registrato niente"
 msgid "Hold the microphone to record, let go to send"
 msgstr "Tieni premuto il microfono per registrare, lascia per inviare"
 
-#: shell/src/controller.rs:688
+#: shell/src/controller.rs:692
 msgid "Couldn't take a screenshot"
 msgstr "Non sono riuscito a fare lo screenshot"
 
-#: shell/src/controller.rs:716
+#: shell/src/controller.rs:720
 msgid "Couldn't save the screenshot"
 msgstr "Non sono riuscito a salvare lo screenshot"
 
-#: shell/src/controller.rs:1704
+#: shell/src/controller.rs:1708
 msgid "Charging: Battery Saver off"
 msgstr "In carica: risparmio energetico spento"
 
-#: shell/src/controller.rs:2626
+#: shell/src/controller.rs:2630
 msgid "Apps updated. The screen comes back in a moment"
 msgstr "App aggiornate. Lo schermo torna tra un attimo"
 
-#: shell/src/controller.rs:2755
+#: shell/src/controller.rs:2759
 msgid "The screen comes back in a moment with the new size"
 msgstr "Lo schermo torna tra un attimo con la nuova dimensione"
 
-#: shell/src/controller.rs:3225
+#: shell/src/controller.rs:3229
 msgid "Could not change it"
 msgstr "Non sono riuscito a cambiarlo"
 
-#: shell/src/controller.rs:3233
+#: shell/src/controller.rs:3237
 msgid "Android is not part of this system image"
 msgstr "Android non fa parte di questo sistema"
 
-#: shell/src/controller.rs:3238
+#: shell/src/controller.rs:3242
 msgid "Android is busy, wait a moment"
 msgstr "Android è occupato, aspetta un attimo"
 
-#: shell/src/controller.rs:3243
+#: shell/src/controller.rs:3247
 msgid "Downloading Android, about 600 MB. Follow it in the notifications"
 msgstr "Scarico Android, circa 600 MB. Lo segui nelle notifiche"
 
-#: shell/src/controller.rs:3253
+#: shell/src/controller.rs:3257
 msgid "Starting Android"
 msgstr "Avvio Android"
 
-#: shell/src/controller.rs:3522
+#: shell/src/controller.rs:3526
 msgid "Three at most: take one off first"
 msgstr "Al massimo tre: prima togline una"
 
-#: shell/src/controller.rs:3574
+#: shell/src/controller.rs:3578
 msgid "Add the app from the Store first"
 msgstr "Prima aggiungi l'app dallo Store"
 
-#: shell/src/controller.rs:3892
+#: shell/src/controller.rs:3896
 msgid "Give the event a title"
 msgstr "Dai un titolo all'evento"
 
-#: shell/src/controller.rs:3912
+#: shell/src/controller.rs:3916
 msgid "Event deleted"
 msgstr "Evento eliminato"
 
-#: shell/src/controller.rs:284 shell/src/ctl_settings.rs:623
+#: shell/src/controller.rs:288 shell/src/ctl_settings.rs:623
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: shell/src/controller.rs:286
+#: shell/src/controller.rs:290
 msgid "Dark theme"
 msgstr "Tema scuro"
 
-#: shell/src/controller.rs:287
+#: shell/src/controller.rs:291
 msgid "Flashlight"
 msgstr "Torcia"
 
-#: shell/src/controller.rs:288 shell/src/ctl_settings.rs:613 shell/src/ctl_settings.rs:613
+#: shell/src/controller.rs:292 shell/src/ctl_settings.rs:613 shell/src/ctl_settings.rs:613
 msgid "Mobile data"
 msgstr "Dati mobili"
 
-#: shell/src/controller.rs:291
+#: shell/src/controller.rs:295
 msgid "Auto-rotate"
 msgstr "Rotazione automatica"
 
-#: shell/src/controller.rs:294 shell/src/ctl_settings.rs:614
+#: shell/src/controller.rs:298 shell/src/ctl_settings.rs:614
 msgid "Airplane mode"
 msgstr "Modalità aereo"
 
-#: shell/src/controller.rs:296
+#: shell/src/controller.rs:300
 msgid "Android"
 msgstr "Android"
 
@@ -3457,6 +3653,10 @@ msgstr "Non sono riuscito a fare la foto"
 #: shell/src/ctl_camera.rs:321
 msgid "Camera stopped"
 msgstr "Fotocamera fermata"
+
+#: shell/src/ctl_code.rs:23
+msgid "Open a folder"
+msgstr "Apri una cartella"
 
 #: shell/src/ctl_comm.rs:569
 msgid "Modem not available, message not sent"
@@ -4062,11 +4262,11 @@ msgstr "Nessuna connessione al servizio meteo. Mostro l'ultima previsione"
 msgid "No GPS signal yet. Try outside or near a window, then tap again"
 msgstr "Ancora nessun segnale GPS. Prova all'aperto o vicino a una finestra, poi tocca di nuovo"
 
-#: shell/src/lib.rs:126
+#: shell/src/lib.rs:128
 msgid "Sesto Calende"
 msgstr "Sesto Calende"
 
-#: shell/src/lib.rs:127
+#: shell/src/lib.rs:129
 msgid "Mostly sunny"
 msgstr "Per lo più soleggiato"
 

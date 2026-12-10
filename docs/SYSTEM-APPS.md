@@ -13,6 +13,7 @@ The owner approves every change. Nothing reaches phones without that review.
 |---|---|---|
 | Novagram | `apps/novagram/ui/app.slint` | `apps/novagram/src/` (`tg.rs` Telegram, `ui.rs` screen, `call.rs` calls), tied to the system in `shell/src/ctl_novagram.rs` |
 | Maps | `apps/maps/ui/app.slint` | `apps/maps/src/`, tied to the system in `shell/src/ctl_maps.rs` |
+| Code | `apps/code/ui/app.slint` | `apps/code/src/` (`buffer.rs` the text, `syntax.rs` the colours, `lint.rs` the problems, `ai.rs` the assistant, `term.rs` the terminal), tied to the system in `shell/src/ctl_code.rs` |
 | Calculator | `shell/ui/calculator.slint` | `apps/calc/` |
 | Phone | `shell/ui/phone.slint` | `shell/src/ctl_comm.rs`, `shell/src/modem.rs` |
 | Messages | `shell/ui/messages.slint` | `shell/src/ctl_comm.rs` |
