@@ -55,13 +55,13 @@ Something else in a drawer? [Ask for it](https://github.com/cheipstudio-cmyk/che
 
 ## On every device
 
-Current stable version: **0.6.34**.
+Current stable version: **0.6.35**.
 
 - Screen and home: widgets, folders, a big clock, portrait and landscape with auto-rotate, every app laid out for a turned phone and for tablets, eleven wallpapers, four icon styles, five icon shapes, light and dark, Night Light, adaptive brightness, gestures or three buttons, smooth GPU graphics, screenshots
 - System: quick settings, notifications, lock screen with PIN or pattern, app switcher with memory per app, Do Not Disturb, airplane mode, Detox (one big clock and only the apps you choose), keyboard with copy, paste and clipboard, battery page, compressed swap, signed updates over the air, Windows 10 Mobile kept next to Cheip OS
-- Apps: Store with Android and Linux apps, web browser with tabs (YouTube as a light page, videos in under a second), Mail (Gmail, iCloud, Libero, any IMAP mailbox), Files (photos, videos, PDF, Word), Music, Radio and Podcasts, Clock, Calendar, Notes, Calculator, Weather, Sudoku, 2048, Mines
+- Apps: Maps with turn-by-turn guidance and voice, Novagram (Telegram, with calls and voice messages), Store with Android and Linux apps, web browser with tabs (YouTube as a light page, videos in under a second), Mail (Gmail, iCloud, Libero, any IMAP mailbox), Files (photos, videos, PDF, Word), Music, Radio and Podcasts, Clock, Calendar, Notes, Calculator, Weather, Sudoku, 2048, Mines
 
-Not ready on any device yet: calls, SMS and mobile data (the modem is the next big job) and the camera.
+Calls, SMS and mobile data: the Lumia 735 modem starts and its GPS works without a SIM; reading the SIM is the next step. The Poco F1 port already calls and texts. The camera works on the Mi MAX 3 port, not yet on the Lumia 735.
 
 <p align="center">
 <img src="site/img/r/out-l-home.webp" width="46%" alt="Home in landscape"> <img src="site/img/r/out-l-music.webp" width="46%" alt="Music in landscape">

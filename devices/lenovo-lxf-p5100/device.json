@@ -3,7 +3,7 @@
   "codename": "lenovo-lxf-p5100",
   "arch": "armv7",
   "pmos_device": "qcom-msm8909",
-  "status": "port",
+  "status": "preview",
   "maintainer": "android-a5y7lte",
   "works": [
     "display",

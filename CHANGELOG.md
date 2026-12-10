@@ -3,6 +3,13 @@
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
 ## 0.6.35
+- Maps, the official map of Cheip OS: the map of OpenStreetMap drawn on the phone, places and addresses, kinds of places one tap away, the way by car, on foot or by bike, guidance turn by turn with a voice, sideways too. In the Store, to add, updated on its own
+- Novagram calls: call the person of a chat, calls coming in ring over everything, end-to-end encrypted with Telegram's own call engine
+- GPS also without a SIM, and the position from the Wi-Fi around when the GPS has no fix yet (Maps, Weather)
+- Lock screen: the PIN opens at its last digit, no OK key
+- Show frame rate (Developer options) shows the frames per second again
+- Novagram and Maps laid out for a turned phone and tablets
+- Ports with most of their hardware working can be installed as Preview: Poco F1, LG G8X ThinQ, OnePlus 6T, Mi MAX 3, Lenovo Tab M10
 - Lumia 735: the modem starts. Its firmware, locked by Windows Phone, is unlocked on the phone itself and the modem comes up with its IMEI. Calls, texts and mobile data still to be tried with a SIM
 - A SIM put in while the phone is on is found within a minute (its PIN screen comes up), and after the PIN the phone joins the network by itself
 - Detox: Phone and Messages always on its screen, no longer in the list to choose from; all its apps the same size

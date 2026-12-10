@@ -1,6 +1,6 @@
 # Cheip OS: what's next
 
-Order = priority. Updated with every release (last: 0.6.34).
+Order = priority. Updated with every release (last: 0.6.35).
 
 ## 1. Every device
 - [ ] The shared system built for 64-bit phones too (aarch64), next to armv7

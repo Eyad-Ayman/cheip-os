@@ -4,7 +4,7 @@
   "arch": "aarch64",
   "pmos_device": "lg-mh2lm",
   "soc": "Snapdragon 855 (SM8150)",
-  "status": "port",
+  "status": "preview",
   "maintainer": "Mrrobi",
   "works": ["usb", "display", "touch", "wifi", "bluetooth", "audio", "charging", "gpu", "vibration", "camera-rear", "camera-front", "flash", "rotation", "sensors"],
   "missing": ["headset jack", "modem", "suspend"],

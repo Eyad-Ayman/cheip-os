@@ -76,6 +76,28 @@ partitions), rmtfs starts the modem, and ModemManager finds it on the QMI
 port. In `dmesg`: "MBA booted", then `wwan0qmi0` attached.
 `mmcli -L` lists the modem.
 
+## 4. GPS without a SIM
+
+With no SIM, ModemManager marks the modem `failed: sim-missing` and leaves
+it in the `shutting-down` operating mode: its GPS never starts that way.
+The modem itself is fine. `cheip-helper modem gps-on` talks to it directly
+over QMI (through `qmi-proxy`, ModemManager untouched): it puts the modem
+in `low-power` (the radio off, the GPS allowed, like airplane mode), starts
+a location session and writes the last NMEA line to `/run/cheip-gnss/nmea`.
+The shell reads the fix from there when ModemManager has none, so Maps and
+Weather find you without a SIM. It stops by itself three minutes after the
+last request. By hand:
+
+```
+qmicli -p -d /dev/wwan0qmi0 --dms-set-operating-mode=low-power
+qmicli -p -d /dev/wwan0qmi0 --loc-start --client-no-release-cid   # note the CID
+qmicli -p -d /dev/wwan0qmi0 --loc-follow-nmea --client-cid=N --client-no-release-cid
+```
+
+The first fix needs the sky: without mobile data there is no assistance,
+so a cold start outdoors takes a few minutes. Indoors the NMEA lines come
+but stay empty.
+
 ## Open problems
 
 - **SIM busy on the 735.** `AT+CPIN?` answers `+CME ERROR: 14` for ever.

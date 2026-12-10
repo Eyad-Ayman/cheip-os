@@ -3,7 +3,7 @@
   "codename": "xiaomi-beryllium",
   "arch": "aarch64",
   "pmos_device": "xiaomi-beryllium",
-  "status": "port",
+  "status": "preview",
   "maintainer": "sabbirbbs",
   "works": [
     "display",
