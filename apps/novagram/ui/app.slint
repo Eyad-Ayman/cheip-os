@@ -16,6 +16,8 @@ component Ic inherits Path {
 }
 
 export struct NovaChat { id: string, name: string, last: string, time: string, unread: int, kind: int, pinned: bool, muted: bool, out: bool, initial: string, hue: int, pic: image, has-pic: bool }
+// a link in a message: the site's name and the address it opens
+export struct NovaLink { site: string, url: string }
 // a reaction under a message: the emoji, how many, one is mine
 export struct NovaReact { e: string, n: int, mine: bool }
 export struct NovaRow { items: [string] }
@@ -34,6 +36,8 @@ export struct NovaMsg {
     reacts: [NovaReact],
     // played in Novagram: 2 a video, 3 music; how long
     play: int, dur: string,
+    // the links in it: the site's name, and the address
+    links: [NovaLink],
 }
 
 // Colours and fonts are the system's (the theme chosen in Settings), like
@@ -234,6 +238,7 @@ export global Nova {
     callback set-photo();
     callback chat-menu-open();
     callback watch(int);
+    callback open-link(string);
     callback viewer-step(int);
     callback viewer-at(int);
     callback video-toggle();
@@ -519,7 +524,7 @@ component Bubble inherits Rectangle {
         tx.preferred-width, meta.preferred-width + 8px, snd.preferred-width, fw.preferred-width,
         root.m.has-photo ? 240px : 0px, root.m.voice ? 216px : 0px, root.quoted ? 180px : 0px, root.m.play == 2 ? 240px : 0px, root.m.play == 3 ? 230px : 0px,
         root.filerow ? md.preferred-width + (root.m.file ? 52px : 0px) : 0px,
-        root.m.reacts.length * 62px - 2 * root.pad + 8px) + 2 * root.pad);
+        root.m.reacts.length * 62px - 2 * root.pad + 8px, root.m.links.length > 0 ? 200px : 0px) + 2 * root.pad);
     property <length> ph: root.m.has-photo ? min(300px, (root.bw - 8px) * root.m.photo.height / max(1, root.m.photo.width)) : 0px;
     // the parts one under the other
     property <length> o-s: 8px;
@@ -530,7 +535,8 @@ component Bubble inherits Rectangle {
     property <length> o-m: root.o-v + (root.m.voice ? 50px : 0px) + (root.m.play == 2 ? 168px : root.m.play == 3 ? 52px : 0px);
     property <length> o-t: root.o-m + (root.filerow ? (root.m.file ? 46px : 26px) : 0px);
     property <length> o-x: root.o-t + (root.m.text != "" ? tx.preferred-height + 4px : 0px);
-    property <length> bh: root.o-x + (root.m.reacts.length > 0 ? 36px : 0px) + 22px;
+    property <length> o-l: root.o-x + (root.m.reacts.length > 0 ? 36px : 0px);
+    property <length> bh: root.o-l + root.m.links.length * 40px + 22px;
     // pulled to the left to answer it, as in Telegram
     property <length> drag;
     property <length> down-x;
@@ -672,6 +678,14 @@ component Bubble inherits Rectangle {
                 Text { text: r.n; color: root.m.out ? Theme.on-primary-container : Ink.cream; font-family: Ink.body; font-size: 13px; font-weight: 600; vertical-alignment: center; }
             }
             TouchArea { clicked => { Nova.react(root.m.id, r.mine ? "" : r.e); } }
+        }
+        // the links: a tap opens the browser
+        for l[li] in root.m.links: Rectangle {
+            x: root.pad - 4px; y: root.o-l + li * 40px + 2px; width: parent.width - 2 * root.pad + 8px; height: 36px; border-radius: 10px;
+            background: la.pressed ? (root.m.out ? Theme.on-primary-container.with-alpha(0.24) : Ink.amber.with-alpha(0.3)) : (root.m.out ? Theme.on-primary-container.with-alpha(0.12) : Ink.amber.with-alpha(0.14));
+            Ic { x: 10px; d: Ph.at; size: 16px; tint: root.m.out ? Theme.on-primary-container : Ink.amber; }
+            Text { x: 32px; width: parent.width - 42px; text: l.site; overflow: elide; color: root.m.out ? Theme.on-primary-container : Ink.amber; font-family: Ink.body; font-size: 14px; font-weight: 600; }
+            la := TouchArea { clicked => { if (Nova.selecting) { Nova.toggle(root.m.id); } else { Nova.open-link(l.url); } } }
         }
         meta := Text {
             x: parent.width - self.width - root.pad; y: parent.height - 22px;

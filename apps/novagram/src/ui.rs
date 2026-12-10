@@ -9,7 +9,7 @@ use tokio::sync::mpsc::UnboundedSender;
 
 use super::tg::{self, ChatRow, Cmd, Ev, MsgRow};
 use super::Win;
-use crate::{Nova, NovaChat, NovaMsg, NovaReact, NovaRow};
+use crate::{Nova, NovaChat, NovaLink, NovaMsg, NovaReact, NovaRow};
 
 thread_local! {
     static VIEW: Rc<RefCell<View>> = Rc::new(RefCell::new(View::default()));
@@ -163,6 +163,7 @@ fn msg_items(v: &View) -> Vec<NovaMsg> {
             reply_who: reply_who.into(),
             reply_text: reply_text.into(),
             reply_id: m.reply,
+            links: ModelRc::new(VecModel::from(m.links.iter().map(|u| NovaLink { site: site_of(u).into(), url: u.clone().into() }).collect::<Vec<_>>())),
             play: m.play,
             dur: if m.dur > 0 { format!("{}:{:02}", m.dur / 60, m.dur % 60).into() } else { "".into() },
             reacts: ModelRc::new(VecModel::from(m.reacts.iter().map(|(e, n, mine)| NovaReact { e: e.clone().into(), n: *n, mine: *mine }).collect::<Vec<_>>())),
@@ -355,6 +356,13 @@ fn jump(ui: &Win, v: &View, id: i32) -> bool {
         })
     });
     true
+}
+
+/// "github.com/cheipstudio-cmyk" out of an address
+fn site_of(u: &str) -> String {
+    let t = u.trim_start_matches("https://").trim_start_matches("http://").trim_start_matches("www.");
+    let t = t.trim_end_matches('/');
+    if t.chars().count() > 48 { format!("{}…", t.chars().take(47).collect::<String>()) } else { t.to_string() }
 }
 
 fn mmss(s: f64) -> String {
@@ -1266,6 +1274,19 @@ pub fn wire(ui: &Win, notify: fn(&Win, &str, &str)) {
         }
     });
     app.on_watch(|mid| send(Cmd::Watch(mid)));
+    let w = ui.as_weak();
+    app.on_open_link(move |u| {
+        let Some(ui) = w.upgrade() else { return };
+        // a t.me link of a chat or a person opens it here
+        if let Some(name) = u.strip_prefix("https://t.me/").map(|n| n.split(['/', '?']).next().unwrap_or("").to_string()).filter(|n| !n.is_empty() && !n.starts_with('+') && n != "joinchat") {
+            send(Cmd::OpenName(name));
+            return;
+        }
+        match HOST.get() {
+            Some(h) => (h.open_url)(&ui, &u),
+            None => copy_text(&u),
+        }
+    });
     app.on_video_toggle(|| {
         if let Some(h) = HOST.get() {
             (h.video_toggle)();

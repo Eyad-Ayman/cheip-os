@@ -53,6 +53,8 @@ pub enum Cmd {
     Fetch(i32),
     /// write to a person of the contacts (a chat that may not exist yet)
     OpenUser(i64),
+    /// a t.me link tapped: that chat or person opens here
+    OpenName(String),
     /// a Telegram call to the person of this chat
     Call(i64),
     Answer,
@@ -154,6 +156,8 @@ pub struct MsgRow {
     /// something Novagram plays itself: 2 a video (or GIF), 3 music; seconds
     pub play: i32,
     pub dur: i32,
+    /// the links in it, to open in the browser
+    pub links: Vec<String>,
 }
 
 pub enum Ev {
@@ -429,7 +433,45 @@ fn msg_row(m: &Message, group: bool) -> MsgRow {
         reacts: reacts_of(m),
         play: playable(m).0,
         dur: playable(m).1,
+        links: links_of(m),
     }
+}
+
+/// The web addresses of a message: written in the text, behind a word
+/// (text links) and of the page it previews
+fn links_of(m: &Message) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let add = |out: &mut Vec<String>, u: String| {
+        let u = u.trim_end_matches(['.', ',', ')', ';', '!', '?']).to_string();
+        let u = if u.starts_with("http://") || u.starts_with("https://") { u } else { format!("https://{u}") };
+        if !out.contains(&u) && out.len() < 4 {
+            out.push(u);
+        }
+    };
+    if let tl::enums::Message::Message(x) = &m.raw {
+        let text: Vec<u16> = x.message.encode_utf16().collect();
+        for e in x.entities.iter().flatten() {
+            match e {
+                tl::enums::MessageEntity::TextUrl(t) => add(&mut out, t.url.clone()),
+                tl::enums::MessageEntity::Url(u) => {
+                    let (a, n) = (u.offset.max(0) as usize, u.length.max(0) as usize);
+                    if a + n <= text.len() {
+                        add(&mut out, String::from_utf16_lossy(&text[a..a + n]));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    // a link Telegram did not mark
+    if out.is_empty() {
+        for w in m.text().split_whitespace() {
+            if w.starts_with("https://") || w.starts_with("http://") || w.starts_with("www.") {
+                add(&mut out, w.to_string());
+            }
+        }
+    }
+    out
 }
 
 /// A video (2) or a piece of music (3), and how long it lasts
@@ -1853,6 +1895,19 @@ impl Worker {
             Cmd::Profile(id) => self.profile(id).await,
             Cmd::SetPhoto(p) => self.set_photo(p).await,
             Cmd::AvatarDone(id, path) => self.ev(Ev::Avatar(id, path)),
+            Cmd::OpenName(name) => {
+                self.find(&name).await;
+                // the one just found is the newest of the people
+                let n = name.trim_start_matches('@').to_lowercase();
+                let hit = self.people.iter().find(|(_, (_, r))| r.last.to_lowercase() == format!("@{n}")).map(|(id, p)| (*id, p.clone()));
+                if let Some((id, p)) = hit {
+                    if !self.peers.contains_key(&id) {
+                        self.peers.insert(id, p);
+                        self.push_chats();
+                    }
+                    self.ev(Ev::Opened(id));
+                }
+            }
             Cmd::OpenUser(uid) => {
                 if !self.peers.contains_key(&uid) {
                     let Some(p) = self.people.get(&uid).cloned() else { return false };
