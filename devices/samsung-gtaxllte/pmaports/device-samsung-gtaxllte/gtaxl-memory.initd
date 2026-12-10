@@ -4,6 +4,7 @@
 # - the 25 GB USERDATA partition (Android's, left as it is) is mounted at
 #   /mnt/userdata: a 3 GB swap file there backs the zram, and a Storage
 #   folder in every home holds files
+# - homes, Android and Flatpak apps, /opt and /usr/local live on USERDATA
 # - swap tuned for zram: no read-ahead, caches kept a bit longer
 
 description="More memory: zram and swap on USERDATA"
@@ -11,7 +12,7 @@ description="More memory: zram and swap on USERDATA"
 depend() {
 	need localmount
 	after postmarketos-zram-swap swapfile
-	before cheip-shell
+	before cheip-shell sshd waydroid-container
 }
 
 start() {
@@ -40,6 +41,19 @@ start() {
 			fallocate -l 3G $f && chmod 600 $f && mkswap $f >/dev/null || rm -f $f
 		fi
 		[ -e $f ] && swapon -p 10 $f 2>/dev/null
+		# the folders that grow live on USERDATA (25 GB), not on the 3 GB
+		# system: homes (files, downloads, browser), Android and Flatpak
+		# apps, /opt, /usr/local. Moved over once, then bound in place;
+		# without USERDATA they simply stay where they are
+		for dir in home var/lib/waydroid var/lib/flatpak opt usr/local; do
+			t=$m/cheip-root/$dir
+			mkdir -p "/$dir"
+			mountpoint -q "/$dir" && continue
+			if [ ! -e "$t/.cheip-moved" ]; then
+				mkdir -p "$t" && cp -a "/$dir/." "$t/" && touch "$t/.cheip-moved" || continue
+			fi
+			mount --bind "$t" "/$dir"
+		done
 		mkdir -p $m/cheip-storage
 		for h in /home/*; do
 			[ -d "$h" ] || continue
@@ -53,6 +67,5 @@ start() {
 
 stop() {
 	swapoff /mnt/userdata/cheip-swap 2>/dev/null
-	umount /mnt/userdata 2>/dev/null
 	return 0
 }

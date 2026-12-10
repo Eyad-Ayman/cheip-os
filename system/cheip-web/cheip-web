@@ -120,6 +120,9 @@ except (ImportError, ValueError) as e:
 # file (360p H.264 + AAC, one stream) and a plain <video> plays it through
 # GStreamer. "#cheip-full" at the end of the address opens YouTube's own page
 YT_RE = re.compile(r"^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})")
+# the tallest picture asked of YouTube: 720p H.264 decodes in real time on
+# eight Cortex-A53 cores (a phone with fewer cores may want 480)
+YT_MAX_HEIGHT = 720 if (os.cpu_count() or 4) >= 6 else 480
 YT_FORMAT = "18/best[height<=480][vcodec^=avc1][acodec!=none]/best[height<=480][acodec!=none][vcodec!=none]/best"
 YT_WAIT = """<!doctype html><meta name=viewport content="width=device-width">
 <body style="margin:0;background:#000;color:#fff;font:16px sans-serif;display:grid;place-items:center;height:100vh">
@@ -133,7 +136,8 @@ YT_FAIL = """<!doctype html><meta name=viewport content="width=device-width">
 YT_PAGE = """<!doctype html><meta name=viewport content="width=device-width">
 <title>{title}</title>
 <body style="margin:0;background:#000;color:#eee;font:15px sans-serif">
-<video src="{src}" controls autoplay playsinline style="width:100%;max-height:70vh;background:#000;display:block"></video>
+<video src="{src}" controls autoplay playsinline style="width:100%;max-height:70vh;background:#000;display:block"
+ onerror="if(this.src.indexOf('cheip-yt:')==0)location.replace('https://www.youtube.com/watch?v={vid}#cheip-dl')"></video>
 <div style="padding:14px 16px"><div style="font-size:18px;font-weight:600;line-height:1.3">{title}</div>
 <a href="https://www.youtube.com/watch?v={vid}#cheip-full" style="color:#9fe0cf;display:inline-block;margin-top:14px">Open YouTube's page</a></div>"""
 
@@ -230,14 +234,146 @@ def yt_text(t):
     return "".join(r.get("text", "") for r in t.get("runs", []))
 
 
+def yt_ok(url, ua=None):
+    """YouTube serves this link (first byte): a refused link must not reach
+    the player"""
+    h = {"Range": "bytes=0-0"}
+    if ua:
+        h["User-Agent"] = ua
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=6) as r:
+            return r.status in (200, 206)
+    except Exception:
+        return False
+
+
+# yt-dlp inside the browser, made once and kept: no 2-3 s program start and
+# YouTube's player script stays loaded. One video at a time (the lock)
+YTDL = {"ydl": None, "fail": False}
+YTDL_LOCK = threading.Lock()
+# links already found: a video opened again plays at once (they last ~6 h)
+YT_GOT = {}
+
+
+def ytdl_get():
+    if YTDL["ydl"] is None and not YTDL["fail"]:
+        try:
+            import yt_dlp
+            YTDL["ydl"] = yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "noplaylist": True,
+                                           "format": YT_FORMAT, "skip_download": True})
+        except Exception as e:
+            print("cheip-web: yt-dlp module", e, file=sys.stderr)
+            YTDL["fail"] = True
+    return YTDL["ydl"]
+
+
+def yt_ytdlp(vid, plain=False):
+    """(title, url) from yt-dlp, or None. The 720p HLS picture with its sound
+    when YouTube gives one; plain: the 360p file (the player failed on HLS)"""
+    got = YT_GOT.get(vid)
+    if got and time.time() - got[2] < 4 * 3600 and not plain:
+        return got[0], got[1]
+    with YTDL_LOCK:
+        got = YT_GOT.get(vid)
+        if got and time.time() - got[2] < 4 * 3600 and not plain:
+            return got[0], got[1]
+        t0 = time.time()
+        ydl = ytdl_get()
+        try:
+            if ydl is not None:
+                i = ydl.extract_info("https://www.youtube.com/watch?v=" + vid, download=False)
+                title, url = i.get("title") or "", i.get("url")
+                if not plain:
+                    man = next((f.get("manifest_url") for f in i.get("formats") or []
+                                if f.get("manifest_url") and "m3u8" in (f.get("protocol") or "")), None)
+                    hls = yt_hls_pick(man) if man else None
+                    if hls:
+                        url = hls
+            else:
+                import subprocess
+                out = subprocess.run(["yt-dlp", "--no-playlist", "--no-warnings", "-f", YT_FORMAT, "-e", "-g",
+                                      "https://www.youtube.com/watch?v=" + vid],
+                                     capture_output=True, text=True, timeout=90).stdout.split("\n")
+                lines = [x for x in out if x.strip()]
+                title, url = (lines[0], lines[-1]) if len(lines) >= 2 and lines[-1].startswith("http") else ("", None)
+        except Exception as e:
+            print("cheip-web: yt-dlp", vid, str(e)[:200], file=sys.stderr)
+            return None
+        if not url:
+            return None
+        print("cheip-web: youtube", vid, "yt-dlp in %.1f s" % (time.time() - t0), file=sys.stderr)
+        YT_GOT[vid] = (title, url, time.time())
+        return title, url
+
+
+def yt_prefetch(vids):
+    """The first results of a list, found while the user reads it: a tap on
+    one of them plays at once"""
+    def work():
+        for vid in vids:
+            if vid not in YT_GOT:
+                got = yt_direct(vid)
+                if got:
+                    YT_GOT[vid] = (got[0], got[1], time.time())
+                else:
+                    yt_ytdlp(vid)
+    threading.Thread(target=work, daemon=True).start()
+
+
+# playlists made here, served to the player as cheip-yt://hls/<key>.m3u8
+YT_HLS = {}
+
+
+def yt_hls_pick(master, ua=None):
+    """YouTube's HLS list cut down to one H.264 picture (up to 720p) and its
+    sound. Left to choose, the player took VP9 at 1080p, which the tablet
+    decodes at 4 frames a second; H.264 720p plays with no frame dropped.
+    The sound is a separate track (EXT-X-MEDIA), so the list keeps both"""
+    try:
+        h = {"User-Agent": ua} if ua else {}
+        with urllib.request.urlopen(urllib.request.Request(master, headers=h), timeout=8) as r:
+            lines = r.read().decode("utf-8", "replace").splitlines()
+    except Exception as e:
+        print("cheip-web: youtube hls", e, file=sys.stderr)
+        return None
+    best = None
+    for i, line in enumerate(lines):
+        if not line.startswith("#EXT-X-STREAM-INF") or i + 1 >= len(lines):
+            continue
+        codecs = re.search(r'CODECS="([^"]+)"', line)
+        res = re.search(r"RESOLUTION=\d+x(\d+)", line)
+        if not codecs or "avc1" not in codecs.group(1) or not res:
+            continue
+        height = int(res.group(1))
+        if height > YT_MAX_HEIGHT or (best and height <= best[0]):
+            continue
+        best = (height, line, urllib.parse.urljoin(master, lines[i + 1].strip()))
+    if not best:
+        return None
+    _, inf, video = best
+    out = ["#EXTM3U", "#EXT-X-INDEPENDENT-SEGMENTS"]
+    group = re.search(r'AUDIO="([^"]+)"', inf)
+    if group:
+        audio = [l for l in lines if l.startswith("#EXT-X-MEDIA") and "TYPE=AUDIO" in l
+                 and 'GROUP-ID="%s"' % group.group(1) in l]
+        if not audio:
+            return None
+        out.append(audio[0])
+    out.append(re.sub(r',(SUBTITLES|CLOSED-CAPTIONS)=[^,]*', "", inf))
+    out.append(video)
+    if not yt_ok(video, ua):
+        return None
+    key = "%x" % (abs(hash(video)) & 0xffffffffff)
+    YT_HLS[key] = "\n".join(out) + "\n"
+    return "cheip-yt://hls/%s.m3u8" % key
+
+
 def yt_direct(vid):
     """The video without YouTube's scripts: the 360p file (itag 18) from the
     VR app client with a visitor id, else the iPhone client's HLS stream.
     (title, url) or None. Measured on the Lumia: 0.3-0.5 s"""
     vd = yt_visitor()
-    tries = [(YT_VR, YT_VR_UA, vd), (YT_IOS, YT_IOS_UA, vd)]
-    if vd:
-        tries.insert(1, (YT_VR, YT_VR_UA, None))
+    tries = [(YT_IOS, YT_IOS_UA, vd), (YT_VR, YT_VR_UA, vd)]
     for ctx, ua, v in tries:
         t0 = time.time()
         try:
@@ -250,11 +386,16 @@ def yt_direct(vid):
         sd = r.get("streamingData") or {}
         for f in sd.get("formats", []):
             if f.get("itag") == 18 and f.get("url"):
+                if not yt_ok(f["url"], ua):
+                    print("cheip-web: youtube", vid, ctx["clientName"], "file refused", file=sys.stderr)
+                    break
                 print("cheip-web: youtube", vid, ctx["clientName"], "file in %.1f s" % (time.time() - t0), file=sys.stderr)
                 return title, f["url"]
         if sd.get("hlsManifestUrl"):
-            print("cheip-web: youtube", vid, ctx["clientName"], "hls in %.1f s" % (time.time() - t0), file=sys.stderr)
-            return title, sd["hlsManifestUrl"]
+            hls = yt_hls_pick(sd["hlsManifestUrl"], ua)
+            if hls:
+                print("cheip-web: youtube", vid, ctx["clientName"], "hls in %.1f s" % (time.time() - t0), file=sys.stderr)
+                return title, hls
         print("cheip-web: youtube", vid, ctx["clientName"], status, file=sys.stderr)
     return None
 
@@ -421,6 +562,13 @@ class Engine(Gtk.ApplicationWindow):
         if self.ctx is None:
             self.ctx = WebKit.WebContext.get_default()
         self.ctx.set_cache_model(WebKit.CacheModel.DOCUMENT_BROWSER)
+        try:
+            self.ctx.register_uri_scheme("cheip-yt", self.on_yt_scheme)
+            sm = self.ctx.get_security_manager()
+            sm.register_uri_scheme_as_secure("cheip-yt")
+            sm.register_uri_scheme_as_cors_enabled("cheip-yt")
+        except (AttributeError, TypeError, GLib.Error) as e:
+            print("cheip-web: cheip-yt scheme", e, file=sys.stderr)
         self.ucm = WebKit.UserContentManager()
         # Text selection by touch, as on Android: hold a word to select it,
         # keep the finger down and move to select more. The page tells the
@@ -439,6 +587,7 @@ class Engine(Gtk.ApplicationWindow):
         self.tabs = []
         self.cur = 0
         self.load_filter()
+        threading.Thread(target=ytdl_get, daemon=True).start()
         # the tabs of last time, then the link that opened us (if any)
         try:
             with open(TABS_FILE) as f:
@@ -586,6 +735,7 @@ class Engine(Gtk.ApplicationWindow):
             try:
                 vids = []
                 yt_videos(yt_api("search", {"query": q}), vids)
+                yt_prefetch([x["videoId"] for x in vids[:2] if x.get("lengthText")])
                 for x in vids[:30]:
                     items += YT_ITEM.format(vid=x["videoId"], title=html.escape(yt_text(x.get("title"))), ch=html.escape(yt_text(x.get("ownerText"))),
                                             views=html.escape(yt_text(x.get("viewCountText"))), dur=html.escape(yt_text(x.get("lengthText")) or "LIVE"))
@@ -608,43 +758,74 @@ class Engine(Gtk.ApplicationWindow):
         if not m:
             v.yt_vid = None
             return
-        if "cheip-full" not in uri and getattr(v, "yt_vid", None) != m.group(1):
+        if uri.endswith("#cheip-dl"):
+            v.stop_loading()
+            self.yt_play(v, m.group(1), dl_only=True)
+        elif "cheip-full" not in uri and getattr(v, "yt_vid", None) != m.group(1):
             v.stop_loading()
             self.yt_play(v, m.group(1))
 
-    def yt_play(self, v, vid):
+    def on_yt_scheme(self, req):
+        key = os.path.basename(req.get_path() or "").split(".")[0]
+        text = YT_HLS.get(key)
+        if text is None:
+            req.finish_error(GLib.Error.new_literal(Gio.io_error_quark(), "gone", Gio.IOErrorEnum.NOT_FOUND))
+            return
+        data = GLib.Bytes.new(text.encode())
+        req.finish(Gio.MemoryInputStream.new_from_bytes(data), data.get_size(), "application/vnd.apple.mpegurl")
+
+    def yt_play(self, v, vid, dl_only=False):
         v.yt_vid = vid
         v.yt_list = None
         page = "https://www.youtube.com/watch?v=" + vid
         v.load_html(YT_WAIT, page)
         started = time.time()
 
-        def direct():
-            got = yt_direct(vid)
+        left = [2]
 
+        def found(got):
             def show():
-                if getattr(v, "yt_vid", None) != vid:
+                left[0] -= 1
+                if getattr(v, "yt_vid", None) != vid or getattr(v, "yt_state", "") == "shown":
                     return False
                 if got:
                     v.yt_state = "shown"
                     # a video you tapped plays at once (Lite blocks autoplay)
                     v.get_settings().set_media_playback_requires_user_gesture(False)
                     v.load_html(YT_PAGE.format(title=html.escape(got[0]), src=html.escape(got[1], quote=True), vid=vid), page)
-                else:
-                    self.yt_dlp(v, vid, page)
+                elif left[0] == 0:
+                    print("cheip-web: youtube", vid, "no link", file=sys.stderr)
+                    v.yt_state = "shown"
+                    v.yt_vid = None
+                    v.load_html(YT_FAIL.format(vid=vid), page + "#cheip-full")
                 return False
             GLib.idle_add(show)
-        threading.Thread(target=direct, daemon=True).start()
+
+        def remember(got):
+            if got:
+                YT_GOT.setdefault(vid, (got[0], got[1], time.time()))
+            found(got)
+
+        if dl_only:
+            YT_GOT.pop(vid, None)
+            left[0] = 1
+            threading.Thread(target=lambda: found(yt_ytdlp(vid, plain=True)), daemon=True).start()
+        elif vid in YT_GOT and time.time() - YT_GOT[vid][2] < 4 * 3600:
+            left[0] = 1
+            found(YT_GOT[vid][:2])
+        else:
+            threading.Thread(target=lambda: remember(yt_direct(vid)), daemon=True).start()
+            threading.Thread(target=lambda: found(yt_ytdlp(vid)), daemon=True).start()
 
         # never a spinner for ever: after 40 s a page that says so, with a retry
         def watchdog():
-            if getattr(v, "yt_vid", None) == vid and getattr(v, "yt_state", "") != "shown" and time.time() - started >= 39:
-                print("cheip-web: youtube", vid, "no video after 40 s", file=sys.stderr)
+            if getattr(v, "yt_vid", None) == vid and getattr(v, "yt_state", "") != "shown" and time.time() - started >= 59:
+                print("cheip-web: youtube", vid, "no video after 60 s", file=sys.stderr)
                 v.yt_vid = None
                 v.load_html(YT_FAIL.format(vid=vid), page + "#cheip-full")
             return False
         v.yt_state = ""
-        GLib.timeout_add_seconds(40, watchdog)
+        GLib.timeout_add_seconds(60, watchdog)
 
     def yt_dlp(self, v, vid, page):
         try:
