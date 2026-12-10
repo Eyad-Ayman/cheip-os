@@ -80,10 +80,14 @@
         {
           "partition": "OP_a",
           "file": "lg-mh2lm.img"
+        },
+        {
+          "partition": "boot_a",
+          "file": "boot.img"
         }
       ],
       "active": "a",
-      "then": "boot"
+      "then": "reboot"
     }
   }
 }
