@@ -17,11 +17,18 @@ depend() {
 start() {
 	ebegin "Adding memory"
 	z=/sys/block/zram0
-	if [ -e $z ] && [ "$(cat $z/disksize)" -lt 2684354560 ]; then
+	if [ -e $z ] && { [ "$(cat $z/disksize)" -lt 2684354560 ] || ! grep -q "\[lz4\]" $z/comp_algorithm; }; then
 		swapoff /dev/zram0 2>/dev/null
-		echo 1 > $z/reset && echo 2560M > $z/disksize && mkswap /dev/zram0 >/dev/null && swapon -p 100 /dev/zram0
+		echo 1 > $z/reset
+		# lz4: unpacks several times faster than zstd (apps come back from zram sooner)
+		echo lz4 > $z/comp_algorithm 2>/dev/null
+		echo 2560M > $z/disksize && mkswap /dev/zram0 >/dev/null && swapon -p 100 /dev/zram0
 	fi
 	echo 0 > /proc/sys/vm/page-cluster
+	# MGLRU: pages used in the last second are never thrown out; if memory
+	# runs out anyway the biggest app is killed instead of the tablet freezing
+	echo y > /sys/kernel/mm/lru_gen/enabled 2>/dev/null
+	echo 1000 > /sys/kernel/mm/lru_gen/min_ttl_ms 2>/dev/null
 	echo 50 > /proc/sys/vm/vfs_cache_pressure
 	d=/dev/disk/by-partlabel/USERDATA
 	m=/mnt/userdata
