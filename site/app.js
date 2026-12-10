@@ -65,7 +65,12 @@ const IT_MSG = {
 "Cheip OS bootloader ready. microSD:": "Bootloader di Cheip OS pronto. microSD:",
 "Phone connected, Cheip bootloader, microSD": "Telefono collegato, bootloader di Cheip, microSD",
 "The card is too small: Cheip OS needs": "La scheda è troppo piccola: Cheip OS ha bisogno di",
-"Installing Cheip OS…": "Installazione di Cheip OS…"
+"Installing Cheip OS…": "Installazione di Cheip OS…",
+"Loading the image list…": "Carico l'elenco dei pezzi dell'immagine…",
+"The bootloader is locked: unlock it first, then try again.": "Il bootloader è bloccato: sbloccalo prima, poi riprova.",
+"Nothing was written.": "Non è stato scritto niente.",
+"Done: Cheip OS is starting. The first start takes a couple of minutes. First password: 147147.": "Fatto: Cheip OS si sta avviando. Il primo avvio richiede un paio di minuti. Prima password: 147147.",
+"Restart the phone into fastboot and press Install again.": "Riavvia il telefono in fastboot e premi di nuovo Installa."
 };
 const L = (s) => (document.documentElement.lang === "it" && IT_MSG[s]) || s;
 const $ = (s) => document.querySelector(s);
@@ -736,3 +741,121 @@ renderSteps();
 renderModel();
 loadRelease();
 loadManifest();
+
+// ---------- One click for the fastboot ports (OnePlus 6T, LG G8X, Mi MAX 3...) ----------
+// The phone in its own fastboot mode, the image in pieces from the "ports"
+// release (through the bot's worker, which adds CORS). Each group of pieces
+// goes to the phone as an Android sparse image that touches only its own
+// blocks, so the browser never holds more than one group in memory.
+const SPARSE = { RAW: 0xcac1, FILL: 0xcac2, SKIP: 0xcac3 }, BLK = 4096;
+function sparseImage(totalBlocks, parts) {
+  // parts: [{blk, n, data?}] in order, data = Uint8Array (raw) or undefined (zeros)
+  const list = [];
+  let at = 0;
+  for (const p of parts) { if (p.blk > at) list.push({ t: SPARSE.SKIP, n: p.blk - at }); list.push(p.data ? { t: SPARSE.RAW, n: p.n, data: p.data } : { t: SPARSE.FILL, n: p.n }); at = p.blk + p.n; }
+  if (at < totalBlocks) list.push({ t: SPARSE.SKIP, n: totalBlocks - at });
+  const size = 28 + list.reduce((s, c) => s + 12 + (c.t === SPARSE.RAW ? c.n * BLK : c.t === SPARSE.FILL ? 4 : 0), 0);
+  const out = new Uint8Array(size), v = new DataView(out.buffer);
+  v.setUint32(0, 0xed26ff3a, true); v.setUint16(4, 1, true); v.setUint16(6, 0, true); v.setUint16(8, 28, true); v.setUint16(10, 12, true);
+  v.setUint32(12, BLK, true); v.setUint32(16, totalBlocks, true); v.setUint32(20, list.length, true); v.setUint32(24, 0, true);
+  let o = 28;
+  for (const c of list) {
+    const body = c.t === SPARSE.RAW ? c.n * BLK : c.t === SPARSE.FILL ? 4 : 0;
+    v.setUint16(o, c.t, true); v.setUint16(o + 2, 0, true); v.setUint32(o + 4, c.n, true); v.setUint32(o + 8, 12 + body, true); o += 12;
+    if (c.t === SPARSE.RAW) { out.set(c.data, o); o += body; } else if (c.t === SPARSE.FILL) { v.setUint32(o, 0, true); o += 4; }
+  }
+  return out;
+}
+async function portPiece(base, c) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const r = await fetch(base + c.file);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const buf = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+      if (buf.byteLength !== c.length || (await sha256hex(buf)) !== c.sha256) throw new Error("corrupted download");
+      return new Uint8Array(buf);
+    } catch (e) {
+      if (attempt >= 3) throw new Error(`${c.file}: ${e.message || e}`);
+    }
+  }
+}
+async function portWriteImage(d, part, base, m, onBytes) {
+  const max = Math.min(Number.parseInt(await d.getVariable("max-download-size").catch(() => ""), 16) || 0x10000000, 0x8000000) - (1 << 20);
+  const total = Math.ceil(m.size / BLK);
+  // the whole image as segments: data pieces and the zeros between them
+  const segs = [];
+  let at = 0;
+  for (const c of [...m.chunks].sort((a, b) => a.offset - b.offset)) {
+    if (c.offset > at) segs.push({ off: at, len: c.offset - at });
+    segs.push({ off: c.offset, len: c.length, c });
+    at = c.offset + c.length;
+  }
+  if (at < m.size) segs.push({ off: at, len: m.size - at });
+  let group = [], bytes = 0;
+  const flush = async () => {
+    if (!group.length) return;
+    const parts = [];
+    for (const s of group) {
+      const blk = Math.floor(s.off / BLK), n = Math.ceil(s.len / BLK);
+      if (!s.c) { parts.push({ blk, n }); continue; }
+      const raw = await portPiece(base, s.c);
+      const data = new Uint8Array(n * BLK); data.set(raw);
+      parts.push({ blk, n, data });
+    }
+    const img = sparseImage(total, parts);
+    await d.upload(part, img, () => {});
+    await d.runCommand("flash:" + part);
+    onBytes(group.reduce((s, g) => s + (g.c ? g.len : 0), 0));
+    group = []; bytes = 0;
+  };
+  for (const s of segs) {
+    if (s.c && bytes + s.len > max) await flush();
+    group.push(s); if (s.c) bytes += s.len;
+  }
+  await flush();
+}
+window.cheipPortInstall = async (dv, ui) => {
+  const say = (t, kind) => ui.status(t, kind || "busy");
+  if (!("usb" in navigator)) return say(L("This browser has no WebUSB. Open the page in Chrome or Edge on a PC."), "error");
+  const base = ui.base;
+  let d;
+  try {
+    say(L("Loading the image list…"));
+    const m = await (await fetch(base + dv.id + "-manifest.json")).json();
+    setDebugLevel(0);
+    d = new FastbootDevice();
+    await connectRetry(d);
+    const product = (await d.getVariable("product").catch(() => "")) || "";
+    const unlocked = (await d.getVariable("unlocked").catch(() => "")) || "";
+    if (unlocked && unlocked !== "yes") return say(L("The bootloader is locked: unlock it first, then try again."), "error");
+    const ask = document.documentElement.lang === "it"
+      ? `Telefono trovato (${product || "fastboot"}). Cheip OS ${m.version} viene scritto su ${dv.name}: Android e tutti i dati vengono cancellati. Continuare?`
+      : `Phone found (${product || "fastboot"}). Cheip OS ${m.version} goes onto the ${dv.name}: Android and all your data are erased. Continue?`;
+    if (!confirm(ask)) return say(L("Nothing was written."), "idle");
+    let boot = null;
+    const getBoot = async () => boot || (boot = new Uint8Array(await (await fetch(base + m.boot.file)).arrayBuffer()));
+    const total = m.data + m.boot.size * dv.plan.flash.filter((f) => f.file === "boot").length;
+    let done = 0;
+    const tick = (n) => { done += n; ui.progress(done / total); say(`${L("Installing Cheip OS…")} ${Math.round((done / total) * 100)}%`); };
+    for (const f of dv.plan.flash) {
+      if (f.zero) { await d.upload(f.partition, new Uint8Array(f.zero), () => {}); await d.runCommand("flash:" + f.partition); continue; }
+      if (f.file === "boot") {
+        const b = await getBoot();
+        await d.upload(f.partition, b, () => {}); await d.runCommand("flash:" + f.partition); tick(b.length); continue;
+      }
+      await portWriteImage(d, f.partition, base, m, tick);
+    }
+    if (dv.plan.active) await d.runCommand("set_active:" + dv.plan.active).catch(() => {});
+    if (dv.plan.then === "boot") {
+      // LG: the bootloader wants a restart into itself before every boot from the computer
+      await d.reboot("bootloader", true).catch(() => {});
+      await d.bootBlob(new Blob([await getBoot()]));
+    } else {
+      await d.reboot().catch(() => {});
+    }
+    ui.progress(1);
+    say(L("Done: Cheip OS is starting. The first start takes a couple of minutes. First password: 147147."), "ok");
+  } catch (e) {
+    say(L("Install stopped: ") + (e.message || e) + " " + L("Restart the phone into fastboot and press Install again."), "error");
+  }
+};

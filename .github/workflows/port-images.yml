@@ -193,5 +193,21 @@ jobs:
           # not wait for the version's release, the installer links stay the same
           gh release view ports >/dev/null 2>&1 || gh release create ports --prerelease --target main --title "Port images (testing)" --notes "Images of the ported devices for their porters to try. Not for everyone yet: the installer offers them once tested. First password: 147147."
           echo "$VER" > "$DEV.version"
-          gh release upload ports "$DEV-boot.img" "$DEV.img.xz" "$DEV.sha256" "$DEV.version" --clobber
+          # the image in pieces for the one-click installer (the browser gets
+          # them through the bot's worker, which adds what GitHub lacks: CORS)
+          python3 ../scripts/mkchunks.py "$(readlink -f "$DEV.img")" chunks "$VER"
+          python3 - "$DEV" <<'PY'
+          import json, os, sys
+          dev = sys.argv[1]
+          m = json.load(open("chunks/manifest.json"))
+          for c in m["chunks"]:
+              new = f"{dev}-{c['file'][:-3]}.gz"
+              os.rename(os.path.join("chunks", c["file"]), new)
+              c["file"] = new
+          m["boot"] = {"file": f"{dev}-boot.img", "size": os.path.getsize(f"{dev}-boot.img")}
+          json.dump(m, open(f"{dev}-manifest.json", "w"), indent=1)
+          PY
+          gh release upload ports "$DEV-boot.img" "$DEV.img.xz" "$DEV.sha256" "$DEV.version" $DEV-[0-9][0-9][0-9][0-9].gz --clobber
+          # the manifest last: an installer never sees pieces that are not there yet
+          gh release upload ports "$DEV-manifest.json" --clobber
           echo "::notice::$DEV images ($VER) in the release ports"

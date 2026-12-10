@@ -158,7 +158,28 @@ def ports_in_progress():
         if not isinstance(v, str) or not re.fullmatch(r"[0-9.]{1,12}", v):
             return None
         u = "https://github.com/cheipstudio-cmyk/cheip-os/releases/download/ports/"
-        return {"ver": v, "files": [[code + "-boot.img", u + code + "-boot.img"], [code + ".img.xz", u + code + ".img.xz"], [code + ".sha256", u + code + ".sha256"]]}
+        # what goes where, from the device's install.json ("flash" list)
+        plan = None
+        try:
+            j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "devices", code, "install.json")))
+            m = (j.get("methods") or {}).get("fastboot") if isinstance(j.get("methods"), dict) else j
+            fl = []
+            for f in (m or {}).get("flash") or []:
+                part = _clean(f.get("partition"), 30)
+                if not part or not re.fullmatch(r"[a-zA-Z0-9_]+", part):
+                    continue
+                if isinstance(f.get("zero"), int) and 0 < f["zero"] <= 1 << 20:
+                    fl.append({"partition": part, "zero": f["zero"]})
+                elif f.get("file") == "boot.img":
+                    fl.append({"partition": part, "file": "boot"})
+                elif isinstance(f.get("file"), str) and f["file"].endswith(".img"):
+                    fl.append({"partition": part, "file": "image"})
+            if fl:
+                act = m.get("active")
+                plan = {"flash": fl, "active": act if act in ("a", "b") else None, "then": "boot" if m.get("then") == "boot" else "reboot"}
+        except (OSError, ValueError, AttributeError):
+            plan = None
+        return {"ver": v, "plan": plan, "files": [[code + "-boot.img", u + code + "-boot.img"], [code + ".img.xz", u + code + ".img.xz"], [code + ".sha256", u + code + ".sha256"]]}
     for d in DEVICES:
         if d.get("folder") in found:
             d["img"] = img(d["folder"])
@@ -198,6 +219,8 @@ def ports_in_progress():
 DEVICES += ports_in_progress()
 IT = json.load(open(os.path.join(SRC, "it.json")))
 GH = "https://github.com/cheipstudio-cmyk/cheip-os"
+# the bot's Cloudflare worker, which serves the port images with CORS ("" = downloads only)
+PORTS_DL = ""
 TG = "https://t.me/cheipos"
 
 STAR = ("<svg viewBox='0 0 100 100' aria-hidden='true'><path fill='#9fe0cf' d='"
@@ -825,6 +848,23 @@ window.CHEIP_LANG = "{p.lang}";
     const box = $("other-ways"); box.textContent = "";
     $("other-guide").hidden = !(d.steps && d.steps.length);
     $("other-warn").textContent = d.img ? {json.dumps(t("The image is ready: Cheip OS ", "L’immagine è pronta: Cheip OS "))} + d.img.ver + {json.dumps(t(", built for this phone. Download the files, unpack the .img.xz, then follow the steps with fastboot. The phone is erased: back it up first. First password: 147147.", ", fatta per questo telefono. Scarica i file, estrai il .img.xz, poi segui i passaggi con fastboot. Il telefono viene cancellato: fai prima un backup. Prima password: 147147."))} : {json.dumps(t('Steps written by whoever ports this device, for people who know what they are doing: the port is still in testing and the official image is not out yet.', 'Passaggi scritti da chi porta questo dispositivo, per chi sa cosa sta facendo: il port è ancora in test e l’immagine ufficiale non è ancora uscita.'))};
+    if (d.img && d.img.plan && {json.dumps(PORTS_DL)}) {{
+      const one = mk("div", "oneclick");
+      const go = mk("button", "btn solid", {json.dumps(t("Install Cheip OS", "Installa Cheip OS"))});
+      const st = mk("p", "note", {json.dumps(t("Start the phone in fastboot mode, connect it to this computer with the cable, then press Install. Chrome or Edge.", "Avvia il telefono in modalità fastboot, collegalo a questo computer con il cavo, poi premi Installa. Chrome o Edge."))});
+      const pb = mk("div", "bar"); pb.appendChild(mk("i"));
+      one.appendChild(go); one.appendChild(pb); one.appendChild(st); box.appendChild(one);
+      go.onclick = async () => {{
+        if (!window.cheipPortInstall) return;
+        go.disabled = true;
+        await window.cheipPortInstall({{ id: d.id, name: d.name, plan: d.img.plan }}, {{
+          base: {json.dumps(PORTS_DL)},
+          status: (text, kind) => {{ st.textContent = text; st.dataset.kind = kind; }},
+          progress: (p) => {{ pb.style.display = "block"; pb.firstChild.style.width = (p * 100).toFixed(1) + "%"; }},
+        }});
+        go.disabled = false;
+      }};
+    }}
     if (d.img) {{
       const dl = mk("div", "btns");
       d.img.files.forEach((f) => {{ const a = mk("a", "btn tonal small", f[0]); a.href = f[1]; dl.appendChild(a); }});
