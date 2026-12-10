@@ -1,0 +1,197 @@
+From 32f8b119f8484b27669879fd99335649f8897016 Mon Sep 17 00:00:00 2001
+From: Eyad Ayman <eyad@localhost>
+Date: Thu, 10 Dec 2026 02:21:32 +0200
+Subject: [PATCH] leds: flash: sm5703: register the motor LDO as a regulator
+
+On the Galaxy Tab A 10.1 (2016) the SM5703's LDO2 feeds the vibration
+motor. Register it (CNTL2 0x1b: bits 2:0 voltage, 1.5 to 3.3 V; bit 3
+enable) when the device tree has a regulators node, so regulator-haptic
+can drive the motor.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/leds/flash/Kconfig       |   4 +-
+ drivers/leds/flash/leds-sm5703.c | 114 ++++++++++++++++++++++++++++++-
+ 2 files changed, 116 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/leds/flash/Kconfig b/drivers/leds/flash/Kconfig
+index df8ad2a0a..8df0ce04c 100644
+--- a/drivers/leds/flash/Kconfig
++++ b/drivers/leds/flash/Kconfig
+@@ -117,10 +117,12 @@ config LEDS_RT8515
+ config LEDS_SM5703
+ 	tristate "Silicon Mitus SM5703 flash LED as a torch"
+ 	depends on I2C
++	depends on REGULATOR
+ 	help
+ 	  Say Y or M to drive the flash LED of the Silicon Mitus SM5703 (as
+ 	  in the Samsung Galaxy Tab A 10.1 (2016)) as a torch, at the torch
+-	  current the bootloader programs.
++	  current the bootloader programs, and its LDO2 (the vibration
++	  motor supply on that tablet) as a regulator.
+ 
+ config LEDS_SGM3140
+ 	tristate "LED support for the SGM3140"
+diff --git a/drivers/leds/flash/leds-sm5703.c b/drivers/leds/flash/leds-sm5703.c
+index 2acd311b3..b19ec6f54 100755
+--- a/drivers/leds/flash/leds-sm5703.c
++++ b/drivers/leds/flash/leds-sm5703.c
+@@ -6,6 +6,10 @@
+  * Samsung's sm5703_fled driver does over I2C, at the torch current the
+  * bootloader programs in FLEDCNTL4 (100 mA on the Galaxy Tab A 10.1).
+  * Flash (strobe) mode and the charger side of the chip are left alone.
++ *
++ * Also registers the chip's LDO2 as a regulator: on the Galaxy Tab A 10.1 it
++ * feeds the vibration motor (VDD_MOTOR_3.3), so regulator-haptic can drive
++ * it. CNTL2 (0x1b): bits 2:0 pick the voltage, bit 3 turns it on.
+  */
+ 
+ #include <linux/i2c.h>
+@@ -13,12 +17,18 @@
+ #include <linux/module.h>
+ #include <linux/mutex.h>
+ #include <linux/of.h>
++#include <linux/regulator/driver.h>
++#include <linux/regulator/of_regulator.h>
+ 
+ #define SM5703_FLEDCNTL1		0x14
+ #define SM5703_FLEDEN_MASK		0x03
+ #define SM5703_FLEDEN_DISABLE		0x00
+ #define SM5703_FLEDEN_MOVIE_MODE	0x01
+ 
++#define SM5703_LDO2_CNTL		0x1b
++#define SM5703_LDO2_VSEL_MASK		0x07
++#define SM5703_LDO2_EN			BIT(3)
++
+ struct sm5703_torch {
+ 	struct i2c_client *client;
+ 	struct led_classdev cdev;
+@@ -45,9 +55,98 @@ static int sm5703_torch_set(struct led_classdev *cdev,
+ 	return ret;
+ }
+ 
++/* LDO2 */
++
++static const unsigned int sm5703_ldo2_volts[] = {
++	1500000, 1800000, 2600000, 2800000, 3000000, 3300000,
++};
++
++static int sm5703_ldo2_update(struct regulator_dev *rdev, u8 mask, u8 bits)
++{
++	struct sm5703_torch *t = rdev_get_drvdata(rdev);
++	int val, ret;
++
++	mutex_lock(&t->lock);
++	val = i2c_smbus_read_byte_data(t->client, SM5703_LDO2_CNTL);
++	if (val < 0) {
++		ret = val;
++		goto out;
++	}
++	ret = i2c_smbus_write_byte_data(t->client, SM5703_LDO2_CNTL,
++					(val & ~mask) | bits);
++out:
++	mutex_unlock(&t->lock);
++	return ret;
++}
++
++static int sm5703_ldo2_read(struct regulator_dev *rdev)
++{
++	struct sm5703_torch *t = rdev_get_drvdata(rdev);
++
++	return i2c_smbus_read_byte_data(t->client, SM5703_LDO2_CNTL);
++}
++
++static int sm5703_ldo2_enable(struct regulator_dev *rdev)
++{
++	return sm5703_ldo2_update(rdev, SM5703_LDO2_EN, SM5703_LDO2_EN);
++}
++
++static int sm5703_ldo2_disable(struct regulator_dev *rdev)
++{
++	return sm5703_ldo2_update(rdev, SM5703_LDO2_EN, 0);
++}
++
++static int sm5703_ldo2_is_enabled(struct regulator_dev *rdev)
++{
++	int val = sm5703_ldo2_read(rdev);
++
++	return val < 0 ? val : !!(val & SM5703_LDO2_EN);
++}
++
++static int sm5703_ldo2_get_voltage_sel(struct regulator_dev *rdev)
++{
++	int val = sm5703_ldo2_read(rdev);
++
++	if (val < 0)
++		return val;
++	val &= SM5703_LDO2_VSEL_MASK;
++	/* the selectors past the table are not known */
++	return val < ARRAY_SIZE(sm5703_ldo2_volts) ? val : -EINVAL;
++}
++
++static int sm5703_ldo2_set_voltage_sel(struct regulator_dev *rdev,
++				       unsigned int sel)
++{
++	return sm5703_ldo2_update(rdev, SM5703_LDO2_VSEL_MASK, sel);
++}
++
++static const struct regulator_ops sm5703_ldo2_ops = {
++	.enable			= sm5703_ldo2_enable,
++	.disable		= sm5703_ldo2_disable,
++	.is_enabled		= sm5703_ldo2_is_enabled,
++	.list_voltage		= regulator_list_voltage_table,
++	.map_voltage		= regulator_map_voltage_iterate,
++	.get_voltage_sel	= sm5703_ldo2_get_voltage_sel,
++	.set_voltage_sel	= sm5703_ldo2_set_voltage_sel,
++};
++
++static const struct regulator_desc sm5703_ldo2_desc = {
++	.name		= "LDO2",
++	.of_match	= of_match_ptr("LDO2"),
++	.regulators_node = of_match_ptr("regulators"),
++	.ops		= &sm5703_ldo2_ops,
++	.type		= REGULATOR_VOLTAGE,
++	.owner		= THIS_MODULE,
++	.volt_table	= sm5703_ldo2_volts,
++	.n_voltages	= ARRAY_SIZE(sm5703_ldo2_volts),
++};
++
+ static int sm5703_torch_probe(struct i2c_client *client)
+ {
+ 	struct led_init_data init = {};
++	struct regulator_config rcfg = {};
++	struct regulator_dev *rdev;
++	struct device_node *np;
+ 	struct sm5703_torch *t;
+ 	int val, ret;
+ 
+@@ -74,6 +173,19 @@ static int sm5703_torch_probe(struct i2c_client *client)
+ 	if (ret)
+ 		return ret;
+ 
++	/* the motor supply, only when the device tree describes it */
++	np = of_get_child_by_name(client->dev.of_node, "regulators");
++	if (np) {
++		of_node_put(np);
++		rcfg.dev = &client->dev;
++		rcfg.driver_data = t;
++		rdev = devm_regulator_register(&client->dev, &sm5703_ldo2_desc,
++					       &rcfg);
++		if (IS_ERR(rdev))
++			return dev_err_probe(&client->dev, PTR_ERR(rdev),
++					     "LDO2\n");
++	}
++
+ 	/* off at start, whatever the bootloader left */
+ 	return sm5703_torch_set(&t->cdev, LED_OFF);
+ }
+@@ -110,5 +222,5 @@ static struct i2c_driver sm5703_torch_driver = {
+ };
+ module_i2c_driver(sm5703_torch_driver);
+ 
+-MODULE_DESCRIPTION("Silicon Mitus SM5703 flash LED as a torch");
++MODULE_DESCRIPTION("Silicon Mitus SM5703 flash LED as a torch, and its motor LDO");
+ MODULE_LICENSE("GPL");
+-- 
+2.53.0
+

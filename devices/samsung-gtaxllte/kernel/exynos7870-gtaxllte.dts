@@ -43,6 +43,14 @@
 		stdout-path = &serial2;
 	};
 
+	/* the vibration motor, on the SM5703's LDO2 (VDD_MOTOR_3.3) */
+	haptic {
+		compatible = "regulator-haptic";
+		haptic-supply = <&vdd_motor>;
+		min-microvolt = <2600000>;
+		max-microvolt = <3300000>;
+	};
+
 	gpio-keys {
 		compatible = "gpio-keys";
 
@@ -430,10 +438,22 @@
 
 	status = "okay";
 
-	/* the MFD's flash LED only: 0008-leds-flash-add-a-Silicon-Mitus-SM5703-torch-driver.patch */
+	/*
+	 * the MFD's flash LED, and its LDO2 for the vibration motor:
+	 * 0008-leds-flash-add-a-Silicon-Mitus-SM5703-torch-driver.patch,
+	 * 0015-leds-flash-sm5703-register-the-motor-LDO-as-a-regulator.patch
+	 */
 	led-controller@49 {
 		compatible = "siliconmitus,sm5703-flash";
 		reg = <0x49>;
+
+		regulators {
+			vdd_motor: LDO2 {
+				regulator-name = "vdd_motor";
+				regulator-min-microvolt = <2600000>;
+				regulator-max-microvolt = <3300000>;
+			};
+		};
 	};
 };
 
