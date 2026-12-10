@@ -1835,6 +1835,28 @@ fn push_hw(ui: &AppWindow) {
             });
         }
     }
+    // On the CPU renderer after quick restarts: with the screen off and
+    // nothing playing, one try per boot to come back on the GPU (the user
+    // sees nothing, the next unlock is at 60 fps again)
+    #[cfg(feature = "native")]
+    if ui.global::<Shell>().get_screen_off()
+        && std::env::var_os("CHEIP_FORCE_SW").is_some()
+        && !ui.global::<Audio>().get_active()
+        && !ui.global::<Phone>().get_in_call()
+    {
+        let run = std::env::var_os("XDG_RUNTIME_DIR").map(std::path::PathBuf::from).filter(|d| d.is_dir()).unwrap_or_else(|| std::path::PathBuf::from("/tmp"));
+        let tried = run.join("gpu-ui-retried");
+        if !tried.exists() {
+            let _ = std::fs::write(&tried, "1");
+            eprintln!("renderer: back to the GPU while the screen is off");
+            if let Some(st) = shared() {
+                if let Ok(st) = st.try_borrow() {
+                    st.store.save();
+                }
+            }
+            planned_restart();
+        }
+    }
     s.set_mem_android(hw.mem_android);
     {
         // swap counted with the RAM on the recent apps bar and the widgets
@@ -2633,7 +2655,7 @@ fn install_update(ui: &AppWindow, live: bool) {
                             st.store.save();
                         }
                     }
-                    std::process::exit(0);
+                    planned_restart();
                 });
             } else if ok {
                 s.set_update_available(false);
@@ -2762,9 +2784,19 @@ pub fn display_size_picked(ui: &AppWindow, i: i32) {
                     st.store.save();
                 }
             }
-            std::process::exit(0);
+            planned_restart();
         });
     }
+}
+
+/// The interface starts again on purpose (display size, apps update). The
+/// session counts quick starts as crashes and after two drops to the CPU
+/// renderer until a reboot: three size changes left the Lumia at 15 fps
+/// (10/12). This mark tells it the start is not a crash
+pub fn planned_restart() -> ! {
+    let run = std::env::var_os("XDG_RUNTIME_DIR").map(std::path::PathBuf::from).filter(|d| d.is_dir()).unwrap_or_else(|| std::path::PathBuf::from("/tmp"));
+    let _ = std::fs::write(run.join("gpu-ui-planned"), "1");
+    std::process::exit(0);
 }
 
 const TIMEOUTS: [u64; 6] = [15, 30, 60, 120, 300, 0];
