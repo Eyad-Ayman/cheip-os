@@ -11,10 +11,9 @@ name = "cheip-calc"
 path = "src/main.rs"
 
 [dependencies]
-# Wayland window in the shell's compositor. Drawn with the GPU (OpenGL ES,
-# its buffers go to the shell as textures without a copy, like the built-in
-# apps); the CPU renderer stays as the fallback when GL does not start
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-18", "backend-winit-wayland", "renderer-femtovg", "renderer-software"] }
+# Wayland window in the shell's compositor, drawn on the CPU into shared
+# memory (no GL context to set up: starts fast, small)
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-18", "backend-winit-wayland", "renderer-software"] }
 
 libc = "0.2"
 
