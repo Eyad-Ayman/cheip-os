@@ -9,8 +9,24 @@
 # it is right, and put back here.
 DTB=qcom-msm8926-microsoft-superman-lte.dtb
 B=/boot
-SAVE=/var/lib/cheip/superman-patched.dtb
 mkdir -p /var/lib/cheip
+# Lumia 830 and 640: the installer points extlinux.conf at their own device
+# tree; the choice is kept here, since a regenerated /boot forgets it
+L=/var/lib/cheip/lumia-dtb
+if [ -s "$L" ]; then
+	DTB=$(cat "$L")
+elif [ -f "$B/extlinux/extlinux.conf" ]; then
+	f=$(sed -n 's|^[[:space:]]*fdt /\(.*/\)\{0,1\}\(qcom-msm8[29]26-microsoft-[a-z-]*\.dtb\)[[:space:]]*$|\2|p' "$B/extlinux/extlinux.conf" | head -n 1)
+	case "$f" in
+		qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb) DTB=$f; echo "$f" > "$L" ;;
+	esac
+fi
+case "$DTB" in
+	qcom-msm8926-microsoft-superman-lte.dtb|qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb) ;;
+	*) DTB=qcom-msm8926-microsoft-superman-lte.dtb ;;
+esac
+SAVE=/var/lib/cheip/superman-patched.dtb
+[ "$DTB" = qcom-msm8926-microsoft-superman-lte.dtb ] || SAVE=/var/lib/cheip/${DTB%.dtb}-patched.dtb
 [ -d "$B/extlinux" ] || exit 0
 patched() { grep -q mppark "$1" 2>/dev/null; }
 if [ -s "$B/$DTB" ] && patched "$B/$DTB"; then

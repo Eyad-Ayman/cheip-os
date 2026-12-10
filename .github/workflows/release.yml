@@ -569,6 +569,23 @@ jobs:
           # Chunks for the web installer (served by GitHub Pages, same origin)
           IMG="$(ls out/*.img | grep -v boot.img | head -1)"
           python3 scripts/mkchunks.py "$(readlink -f "$IMG")" web/os "$VER"
+          # where extlinux.conf names the 735's device tree: the installer
+          # writes the 830's or the 640's path there instead (same length)
+          python3 - "$(readlink -f "$IMG")" web/os/manifest.json <<'PY'
+          import json, mmap, sys
+          img, man = sys.argv[1], sys.argv[2]
+          key = b"fdt /qcom-msm8926-microsoft-superman-lte.dtb"
+          offs = []
+          with open(img, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+              i = mm.find(key)
+              while i >= 0 and len(offs) < 8:
+                  offs.append(i + 4)
+                  i = mm.find(key, i + 1)
+          m = json.load(open(man))
+          m["fdt"] = offs
+          json.dump(m, open(man, "w"), indent=1)
+          print("::notice::extlinux fdt path at", offs)
+          PY
           mkdir -p web/os/boot && cp boot/BootShim.efi boot/emmc_appsboot.mbn web/os/boot/
           tar -C web -cf dist-cheip-os-web.tar os
           ls -la dist-* || true

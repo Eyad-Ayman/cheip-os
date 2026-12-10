@@ -274,7 +274,9 @@ fn idle_states() -> Vec<String> {
 
 /// Graphics overclock offered: the device tree the helper patches is there
 fn gpu_oc_available() -> bool {
-    std::path::Path::new("/boot/qcom-msm8926-microsoft-superman-lte.dtb").exists()
+    ["qcom-msm8926-microsoft-superman-lte.dtb", "qcom-msm8926-microsoft-tesla.dtb", "qcom-msm8226-microsoft-dempsey.dtb"]
+        .iter()
+        .any(|d| std::path::Path::new("/boot").join(d).exists())
 }
 
 /// Graphics overclock armed: the helper's flag (live), the pref (demo)

@@ -15,9 +15,15 @@ acmd() {
 # The graphics overclock lives in the device tree: patch the one in /boot
 # again (adds or removes the extra GPU step), used from the next start
 oc_dtb() {
-	D=/boot/qcom-msm8926-microsoft-superman-lte.dtb
+	N=$(cat /var/lib/cheip/lumia-dtb 2>/dev/null)
+	S=/var/lib/cheip/${N%.dtb}-patched.dtb
+	case "$N" in
+		qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb) ;;
+		*) N=qcom-msm8926-microsoft-superman-lte.dtb; S=/var/lib/cheip/superman-patched.dtb ;;
+	esac
+	D=/boot/$N
 	[ -s "$D" ] || return 0
-	python3 /usr/libexec/cheip/dtb-lumia.py "$D" /tmp/cheip-oc.dtb >/dev/null 2>&1 && grep -q mppark /tmp/cheip-oc.dtb && cp /tmp/cheip-oc.dtb "$D" && cp /tmp/cheip-oc.dtb /var/lib/cheip/superman-patched.dtb
+	python3 /usr/libexec/cheip/dtb-lumia.py "$D" /tmp/cheip-oc.dtb >/dev/null 2>&1 && grep -q mppark /tmp/cheip-oc.dtb && cp /tmp/cheip-oc.dtb "$D" && cp /tmp/cheip-oc.dtb "$S"
 	rm -f /tmp/cheip-oc.dtb
 }
 

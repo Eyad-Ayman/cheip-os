@@ -66,6 +66,9 @@ const IT_MSG = {
 "Phone connected, Cheip bootloader, microSD": "Telefono collegato, bootloader di Cheip, microSD",
 "The card is too small: Cheip OS needs": "La scheda è troppo piccola: Cheip OS ha bisogno di",
 "Installing Cheip OS…": "Installazione di Cheip OS…",
+"This image does not have the Lumia 830 and 640 device trees yet: they come with the next release.": "Questa immagine non ha ancora i device tree di Lumia 830 e 640: arrivano con la prossima release.",
+"Not in this image yet": "Non ancora in questa immagine",
+"In testing: the same system as the 735 with this phone's own device tree. Nobody has started it on this model yet: tell us how it goes in the Telegram group.": "In test: lo stesso sistema del 735 con il device tree di questo telefono. Nessuno l'ha ancora avviato su questo modello: facci sapere com'è andata nel gruppo Telegram.",
 "Loading the image list…": "Carico l'elenco dei pezzi dell'immagine…",
 "The bootloader is locked: unlock it first, then try again.": "Il bootloader è bloccato: sbloccalo prima, poi riprova.",
 "Nothing was written.": "Non è stato scritto niente.",
@@ -100,7 +103,21 @@ function renderDevices() {
 // The system, the bootloader and the boot menu are built for the Lumia 735
 // only (the 730 has another chip and was never tried). On another Lumia they can stop it from starting, so the
 // boot menu and the install refuse to run until the model is confirmed
-function modelOk() { return store.get("cheip-model", "") === "735"; }
+function modelOk() { return ["735", "830", "640"].includes(store.get("cheip-model", "")); }
+// the 830 and the 640 run the same system with their own device tree: the
+// installer writes its path where extlinux.conf names the 735's (same length)
+const FDT = { "830": "/lum830/qcom-msm8926-microsoft-tesla.dtb", "640": "/l640/qcom-msm8226-microsoft-dempsey.dtb" };
+function fdtFix(buf, c) {
+  const path = FDT[store.get("cheip-model", "")];
+  if (!path || !manifest || !manifest.fdt) return buf;
+  const enc = new TextEncoder().encode(path);
+  const out = new Uint8Array(buf);
+  for (const at of manifest.fdt) {
+    const i = at - c.offset;
+    if (i >= 0 && i + enc.length <= out.length) out.set(enc, i);
+  }
+  return out.buffer;
+}
 function renderModel() {
   document.querySelectorAll("#model-pick button").forEach((b) => {
     b.classList.toggle("on", b.dataset.m === store.get("cheip-model", ""));
@@ -111,6 +128,7 @@ function renderModel() {
   if (note) {
     note.dataset.kind = m === "" ? "idle" : modelOk() ? "ok" : "no";
     note.textContent = m === "" ? L("Pick your phone first: the installer only runs on the models Cheip OS supports today.")
+      : m === "830" || m === "640" ? L("In testing: the same system as the 735 with this phone's own device tree. Nobody has started it on this model yet: tell us how it goes in the Telegram group.")
       : modelOk() ? L("Good: Cheip OS is made for this phone.")
       : L("Not yet. Cheip OS for the 735 can stop another Lumia from starting, so the installer stays locked. Ask in the shop to hear when yours is ready.");
   }
@@ -444,6 +462,10 @@ async function autoInstall() {
 async function installOs(auto) {
   if (!dev || !sd || !manifest || busy) return;
   if (manifest.size > sd.bytes) return log(L("The microSD is too small for Cheip OS."));
+  if (FDT[store.get("cheip-model", "")] && !(manifest.fdt && manifest.fdt.length)) {
+    log(L("This image does not have the Lumia 830 and 640 device trees yet: they come with the next release."));
+    return phone("error", L("Not in this image yet"), L("This image does not have the Lumia 830 and 640 device trees yet: they come with the next release."));
+  }
   const ask = manifest.rescue
     ? L("Repair: only the boot files of Cheip OS are rewritten (kernel, device tree, boot menu). Your apps and data stay. Continue?")
     : (document.documentElement.lang === "it" ? `Tutto quello che c'è sulla microSD da ${human(sd.bytes)} del telefono verrà cancellato e sostituito da Cheip OS ${manifest.version}. Continuare?` : `Everything on the ${human(sd.bytes)} microSD inside the phone will be erased and replaced by Cheip OS ${manifest.version}. Continue?`);
@@ -459,7 +481,7 @@ async function installOs(auto) {
       const c = manifest.chunks[i];
       const buf = await next;
       if (i + 1 < manifest.chunks.length) next = getChunk(manifest.chunks[i + 1]); // download ahead while writing
-      await dev.upload("sd", buf, (p) => progress((done + p * c.length) / total));
+      await dev.upload("sd", fdtFix(buf, c), (p) => progress((done + p * c.length) / total));
       await dev.runCommand(`oem sd-write ${(c.offset / sd.bs).toString(16)}`);
       done += c.length;
       progress(done / total);

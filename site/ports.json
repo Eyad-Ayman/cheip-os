@@ -26,6 +26,56 @@
    ]
   },
   {
+   "id": "lumia-830",
+   "name": "Lumia 830",
+   "maker": "Microsoft / Nokia",
+   "status": "testing",
+   "maintainer": "cheipstudio-cmyk",
+   "folder": "microsoft-superman-lte",
+   "works": [
+    "display",
+    "touch",
+    "wifi",
+    "bluetooth",
+    "audio",
+    "charging",
+    "gpu",
+    "rotation",
+    "usb",
+    "vibration"
+   ],
+   "missing": [
+    "modem",
+    "camera",
+    "suspend"
+   ]
+  },
+  {
+   "id": "lumia-640",
+   "name": "Lumia 640 LTE",
+   "maker": "Microsoft / Nokia",
+   "status": "testing",
+   "maintainer": "cheipstudio-cmyk",
+   "folder": "microsoft-superman-lte",
+   "works": [
+    "display",
+    "touch",
+    "wifi",
+    "bluetooth",
+    "audio",
+    "charging",
+    "gpu",
+    "rotation",
+    "usb",
+    "vibration"
+   ],
+   "missing": [
+    "modem",
+    "camera",
+    "suspend"
+   ]
+  },
+  {
    "id": "yoga-tab-3",
    "name": "Lenovo Yoga Tab 3",
    "maker": "Lenovo",

@@ -709,7 +709,7 @@ def install(p):
             print("Missing Italian for:\n  " + "\n  ".join(sorted(set(tr.missing))), file=sys.stderr)
             sys.exit(1)
         body = "".join(tr.out)
-    devs = json.dumps([{k: d.get(k) for k in ("id", "name", "maker", "status", "install", "match", "works", "missing", "maintainer")} | {"pct": _pct(d), "steps": (d.get("steps") or {}).get(p.lang), "img": d.get("img")} for d in DEVICES]).replace("<", "\\u003c")
+    devs = json.dumps([{k: d.get(k) for k in ("id", "name", "maker", "status", "install", "match", "works", "missing", "maintainer", "model")} | {"pct": _pct(d), "steps": (d.get("steps") or {}).get(p.lang), "img": d.get("img")} for d in DEVICES]).replace("<", "\\u003c")
     st = json.dumps({k: t(*v) for k, v in STATUS.items()})
     makers = sorted({d["maker"] or "Other" for d in DEVICES}, key=str.lower)
     pick = (f'<label>{t("Brand", "Marca")}<select id="pick-maker"><option value="">{t("All brands", "Tutte le marche")}</option>'
@@ -759,7 +759,7 @@ def install(p):
 <div id="lumia-735-panel" hidden>
 <section class="devpanel" style="padding-bottom:0">
   <div class="wrap">
-    <h2>Lumia 735</h2>
+    <h2 id="lumia-name">Lumia 735</h2>
     <p class="lede">{t('Cheip OS goes on the microSD; Windows Phone stays on the phone and starts from the boot menu. About 20 minutes the first time, then updates arrive by themselves.', 'Cheip OS va sulla microSD; Windows Phone resta sul telefono e parte dal menu di avvio. Circa 20 minuti la prima volta, poi gli aggiornamenti arrivano da soli.')}</p>
     <div class="lists">
       <div><h3>{t('Works', 'Funziona')}</h3><p id="works"></p></div>
@@ -802,8 +802,10 @@ window.CHEIP_LANG = "{p.lang}";
     if (d.install === "lumia-sd") {{
       $("works").textContent = d.works[L];
       $("missing").textContent = d.missing[L];
-      try {{ localStorage.setItem("cheip-model", JSON.stringify("735")); }} catch (e) {{}}
-      const b = document.querySelector('#model-pick button[data-m="735"]');
+      const mdl = d.model || "735";
+      if ($("lumia-name")) $("lumia-name").textContent = d.name;
+      try {{ localStorage.setItem("cheip-model", JSON.stringify(mdl)); }} catch (e) {{}}
+      const b = document.querySelector('#model-pick button[data-m="' + mdl + '"]');
       if (b) b.click();
       setTimeout(() => $("lumia-735-panel").scrollIntoView({{ behavior: "smooth" }}), 60);
     }} else {{
