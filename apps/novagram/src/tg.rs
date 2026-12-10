@@ -71,6 +71,13 @@ pub enum Cmd {
     SendTo(i64, String, i32),
     /// play a voice message from a notification: chat, message
     Listen(i64, i32),
+    /// a chat on and off: notifications muted, a person blocked
+    MuteChat(i64, bool),
+    Block(i64, bool),
+    /// the messages of a chat gone, for me only
+    Clear(i64),
+    /// out of a group or channel (a chat with a person: deleted)
+    Leave(i64),
     /// a chat's photo is on disk (from the worker's own downloads)
     AvatarDone(i64, String),
     Logout,
@@ -87,6 +94,8 @@ pub struct ProfileInfo {
     /// the big photo on disk, when there is one
     pub photo: String,
     pub mine: bool,
+    /// a person I blocked
+    pub blocked: bool,
 }
 
 #[derive(Clone, Default, Debug)]
@@ -185,6 +194,8 @@ pub enum Ev {
     /// the small photo of a chat (0: me) is on disk
     Avatar(i64, String),
     Profile(ProfileInfo),
+    /// out of this chat: it closes
+    Left(i64),
 }
 
 #[derive(Clone, Default, Debug)]
@@ -1232,6 +1243,7 @@ impl Worker {
                 if let Ok(tl::enums::users::UserFull::Full(f)) = self.client.invoke(&tl::functions::users::GetFullUser { id: pr.into() }).await {
                     let tl::enums::UserFull::Full(full) = f.full_user;
                     info.about = full.about.unwrap_or_default();
+                    info.blocked = full.blocked;
                 }
             }
             (Peer::Channel(_), Some(pr)) | (Peer::Group(_), Some(pr)) if pr.id.kind() == grammers_client::session::types::PeerKind::Channel => {
@@ -1674,6 +1686,68 @@ impl Worker {
             }
             Cmd::Engine(l) => self.engine_line(l).await,
             Cmd::React(mid, e) => self.react(mid, e).await,
+            Cmd::MuteChat(chat, on) => {
+                let Some((peer, _)) = self.peers.get(&chat).cloned() else { return false };
+                let r = self
+                    .client
+                    .invoke(&tl::functions::account::UpdateNotifySettings {
+                        peer: tl::types::InputNotifyPeer { peer: peer.into() }.into(),
+                        settings: tl::types::InputPeerNotifySettings { show_previews: None, silent: None, mute_until: Some(if on { i32::MAX } else { 0 }), sound: None, stories_muted: None, stories_hide_sender: None, stories_sound: None }.into(),
+                    })
+                    .await;
+                match r {
+                    Ok(_) => {
+                        if let Some((_, row)) = self.peers.get_mut(&chat) {
+                            row.muted = on;
+                        }
+                        self.push_chats();
+                        self.ev(Ev::Toast(if on { tr("Notifications off for this chat") } else { tr("Notifications on for this chat") }));
+                    }
+                    Err(e) => self.ev(Ev::Error(explain(&e))),
+                }
+            }
+            Cmd::Block(chat, on) => {
+                let Some((peer, _)) = self.peers.get(&chat).or_else(|| self.people.get(&chat)).cloned() else { return false };
+                let r = if on {
+                    self.client.invoke(&tl::functions::contacts::Block { my_stories_from: false, id: peer.into() }).await
+                } else {
+                    self.client.invoke(&tl::functions::contacts::Unblock { my_stories_from: false, id: peer.into() }).await
+                };
+                match r {
+                    Ok(_) => {
+                        self.ev(Ev::Toast(if on { tr("Blocked") } else { tr("Unblocked") }));
+                        self.profile(chat).await;
+                    }
+                    Err(e) => self.ev(Ev::Error(explain(&e))),
+                }
+            }
+            Cmd::Clear(chat) => {
+                let Some((peer, _)) = self.peers.get(&chat).cloned() else { return false };
+                let r = self.client.invoke(&tl::functions::messages::DeleteHistory { just_clear: true, revoke: false, peer: peer.into(), max_id: 0, min_date: None, max_date: None }).await;
+                match r {
+                    Ok(_) => {
+                        if self.open.as_ref().is_some_and(|o| o.id == chat) {
+                            self.history(false).await;
+                        }
+                        self.ev(Ev::Toast(tr("Chat cleared")));
+                    }
+                    Err(e) => self.ev(Ev::Error(explain(&e))),
+                }
+            }
+            Cmd::Leave(chat) => {
+                let Some((peer, _)) = self.peers.get(&chat).cloned() else { return false };
+                match self.client.delete_dialog(peer).await {
+                    Ok(_) => {
+                        self.peers.remove(&chat);
+                        if self.open.as_ref().is_some_and(|o| o.id == chat) {
+                            self.open = None;
+                        }
+                        self.push_chats();
+                        self.ev(Ev::Left(chat));
+                    }
+                    Err(e) => self.ev(Ev::Error(explain(&e))),
+                }
+            }
             Cmd::SendTo(chat, text, reply) => {
                 let Some((peer, _)) = self.peers.get(&chat).cloned() else { return false };
                 let msg = InputMessage::new().text(text.trim()).reply_to((reply > 0).then_some(reply));

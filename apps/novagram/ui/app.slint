@@ -84,6 +84,12 @@ export global Nova {
     in property <int> chat-kind;
     in property <image> chat-pic;
     in property <bool> chat-has-pic;
+    // the chat's own menu: notifications, block, clear, leave
+    in-out property <bool> chat-menu;
+    in property <bool> chat-muted;
+    in property <bool> chat-blocked;
+    // asked before: 1 clear the chat, 2 leave it
+    in-out property <int> chat-ask;
     // who a chat is (a tap on its name): the big photo, the bio, the members
     in-out property <bool> profile-open;
     in property <string> profile-name;
@@ -209,6 +215,11 @@ export global Nova {
     callback profile-show();
     callback my-profile();
     callback set-photo();
+    callback chat-menu-open();
+    callback chat-mute(bool);
+    callback chat-block(bool);
+    callback chat-clear();
+    callback chat-leave();
 }
 
 component Avatar inherits Rectangle {
@@ -675,9 +686,10 @@ component Chat inherits Rectangle {
             IconBtn { x: 6px; y: 38px; icon: Ph.caret-left; clicked => { Nova.close(); } }
             Avatar { x: 54px; y: 40px; size: 40px; initial: Nova.chat-initial; hue: Nova.chat-hue; kind: Nova.chat-kind == 4 ? 4 : 0; pic: Nova.chat-pic; has-pic: Nova.chat-has-pic; }
             // a tap on who it is: the page with the big photo and the bio
-            TouchArea { x: 50px; y: 36px; width: parent.width - 50px - (Nova.chat-kind == 0 ? 56px : 8px); height: 52px; clicked => { if (Nova.chat-kind != 4) { Nova.profile-show(); } } }
-            if Nova.chat-kind == 0: IconBtn { x: parent.width - 52px; y: 38px; icon: Ph.phone; clicked => { Nova.call-start(); } }
-            Text { x: 106px; y: Nova.chat-sub == "" ? 48px : 40px; width: parent.width - 122px - (Nova.chat-kind == 0 ? 48px : 0px); text: Nova.chat-name; overflow: elide; color: Ink.cream; font-family: Ink.display; font-size: 19px; font-weight: 500; }
+            TouchArea { x: 50px; y: 36px; width: parent.width - 50px - (Nova.chat-kind == 0 ? 104px : 56px); height: 52px; clicked => { if (Nova.chat-kind != 4) { Nova.profile-show(); } } }
+            if Nova.chat-kind == 0: IconBtn { x: parent.width - 100px; y: 38px; icon: Ph.phone; clicked => { Nova.call-start(); } }
+            if Nova.chat-kind != 4: IconBtn { x: parent.width - 52px; y: 38px; icon: Ph.dots-three-vertical; clicked => { Nova.chat-menu-open(); } }
+            Text { x: 106px; y: Nova.chat-sub == "" ? 48px : 40px; width: parent.width - 122px - (Nova.chat-kind == 0 ? 96px : 48px); text: Nova.chat-name; overflow: elide; color: Ink.cream; font-family: Ink.display; font-size: 19px; font-weight: 500; }
             Text { x: 106px; y: 64px; width: parent.width - 122px; text: Nova.chat-sub; color: Ink.muted; font-family: Ink.body; font-size: 12px; overflow: elide; }
         }
         if Nova.selecting: Rectangle {
@@ -843,6 +855,63 @@ component Chat inherits Rectangle {
                 Text { text: e; font-size: 24px; horizontal-alignment: center; vertical-alignment: center; }
                 ra := TouchArea { clicked => { Nova.react-selected(e); } }
             }
+        }
+    }
+    if Nova.chat-menu: Rectangle {
+        background: #00000060;
+        TouchArea { clicked => { Nova.chat-menu = false; } }
+        Rectangle {
+            x: parent.width - self.width - 10px; y: 84px; width: 250px; height: cm.preferred-height + 12px; border-radius: 18px; background: Ink.surface-hi;
+            drop-shadow-blur: 14px; drop-shadow-color: #00000070;
+            TouchArea { }
+            cm := VerticalLayout {
+                y: 6px; padding-left: 6px; padding-right: 6px;
+                Rectangle {
+                    height: 50px; border-radius: 12px; background: c1.pressed ? Ink.line : transparent;
+                    Ic { x: 14px; d: Nova.chat-muted ? Ph.bell : Ph.bell-slash; size: 20px; tint: Ink.cream; }
+                    Text { x: 48px; text: Nova.chat-muted ? @tr("Turn notifications on") : @tr("Mute notifications"); color: Ink.cream; font-family: Ink.body; font-size: 15px; vertical-alignment: center; }
+                    c1 := TouchArea { clicked => { Nova.chat-menu = false; Nova.chat-mute(!Nova.chat-muted); } }
+                }
+                Rectangle {
+                    height: 50px; border-radius: 12px; background: c2.pressed ? Ink.line : transparent;
+                    Ic { x: 14px; d: Ph.info; size: 20px; tint: Ink.cream; }
+                    Text { x: 48px; text: Nova.chat-kind == 0 || Nova.chat-kind == 3 ? @tr("View profile") : @tr("Info"); color: Ink.cream; font-family: Ink.body; font-size: 15px; vertical-alignment: center; }
+                    c2 := TouchArea { clicked => { Nova.chat-menu = false; Nova.profile-show(); } }
+                }
+                if Nova.chat-kind == 0 || Nova.chat-kind == 3: Rectangle {
+                    height: 50px; border-radius: 12px; background: c3.pressed ? Ink.line : transparent;
+                    Ic { x: 14px; d: Ph.user-minus; size: 20px; tint: Nova.chat-blocked ? Ink.cream : Ink.error; }
+                    Text { x: 48px; text: Nova.chat-blocked ? @tr("Unblock") : @tr("Block"); color: Nova.chat-blocked ? Ink.cream : Ink.error; font-family: Ink.body; font-size: 15px; vertical-alignment: center; }
+                    c3 := TouchArea { clicked => { Nova.chat-menu = false; Nova.chat-block(!Nova.chat-blocked); } }
+                }
+                if Nova.chat-kind != 2: Rectangle {
+                    height: 50px; border-radius: 12px; background: c4.pressed ? Ink.line : transparent;
+                    Ic { x: 14px; d: Ph.trash; size: 20px; tint: Ink.cream; }
+                    Text { x: 48px; text: @tr("Clear chat"); color: Ink.cream; font-family: Ink.body; font-size: 15px; vertical-alignment: center; }
+                    c4 := TouchArea { clicked => { Nova.chat-menu = false; Nova.chat-ask = 1; } }
+                }
+                Rectangle {
+                    height: 50px; border-radius: 12px; background: c5.pressed ? Ink.line : transparent;
+                    Ic { x: 14px; d: Ph.x; size: 20px; tint: Ink.error; }
+                    Text { x: 48px; text: Nova.chat-kind == 1 ? @tr("Leave group") : Nova.chat-kind == 2 ? @tr("Leave channel") : @tr("Delete chat"); color: Ink.error; font-family: Ink.body; font-size: 15px; vertical-alignment: center; }
+                    c5 := TouchArea { clicked => { Nova.chat-menu = false; Nova.chat-ask = 2; } }
+                }
+            }
+        }
+    }
+    if Nova.chat-ask > 0: Rectangle {
+        background: #000000a0;
+        TouchArea { clicked => { Nova.chat-ask = 0; } }
+        Rectangle {
+            width: min(parent.width - 48px, 440px); x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; height: 170px; border-radius: 24px; background: Ink.surface-hi;
+            TouchArea { }
+            Text {
+                x: 24px; y: 24px; width: parent.width - 48px; wrap: word-wrap; color: Ink.cream; font-family: Ink.body; font-size: 16px;
+                text: Nova.chat-ask == 1 ? @tr("Clear all the messages of this chat? Only for you, the others keep them.")
+                    : Nova.chat-kind == 1 ? @tr("Leave this group?") : Nova.chat-kind == 2 ? @tr("Leave this channel?") : @tr("Delete this chat? Only for you.");
+            }
+            Button { x: parent.width - self.width - 16px; y: parent.height - 64px; label: Nova.chat-ask == 1 ? @tr("Clear") : Nova.chat-kind == 1 || Nova.chat-kind == 2 ? @tr("Leave") : @tr("Delete"); clicked => { if (Nova.chat-ask == 1) { Nova.chat-clear(); } else { Nova.chat-leave(); } Nova.chat-ask = 0; } }
+            Button { x: parent.width - self.width - 130px; y: parent.height - 64px; solid: false; label: @tr("Cancel"); clicked => { Nova.chat-ask = 0; } }
         }
     }
     // the chosen messages go away for everyone: asked once

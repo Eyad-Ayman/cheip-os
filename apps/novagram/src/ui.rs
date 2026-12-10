@@ -378,6 +378,10 @@ fn open_chat(ui: &Win, id: i64) {
     app.set_chat_hue(hue(id));
     app.set_chat_kind(c.kind);
     app.set_chat_has_pic(face(id).is_some());
+    app.set_chat_muted(c.muted);
+    app.set_chat_blocked(false);
+    app.set_chat_menu(false);
+    app.set_chat_ask(0);
     app.set_chat_pic(face(id).unwrap_or_default());
     app.set_profile_open(false);
     app.set_more(false);
@@ -444,6 +448,9 @@ fn on_event(ui: &Win, view: &Rc<RefCell<View>>, e: Ev, notify: fn(&Win, &str, &s
         }
         Ev::Chats(rows) => {
             v.chats = rows;
+            if let Some(c) = v.chats.iter().find(|c| c.id == v.open) {
+                app.set_chat_muted(c.muted);
+            }
             app.set_chats_loaded(true);
             push_chats(ui, &v);
             if app.get_picking() > 0 {
@@ -523,6 +530,14 @@ fn on_event(ui: &Win, view: &Rc<RefCell<View>>, e: Ev, notify: fn(&Win, &str, &s
                 }
             }
         }
+        Ev::Left(id) => {
+            v.chats.retain(|c| c.id != id);
+            if v.open == id {
+                v.open = 0;
+                app.set_chatting(false);
+            }
+            push_chats(ui, &v);
+        }
         Ev::Notify(title, text, chat, mid, voice) => {
             LAST_NOTE.with(|n| n.set((chat, mid, voice)));
             notify(ui, &title, &text);
@@ -556,6 +571,9 @@ fn on_event(ui: &Win, view: &Rc<RefCell<View>>, e: Ev, notify: fn(&Win, &str, &s
             }
         }
         Ev::Profile(p) => {
+            if p.id == v.open && p.id != 0 {
+                app.set_chat_blocked(p.blocked);
+            }
             if !app.get_profile_open() {
                 return;
             }
@@ -1127,6 +1145,21 @@ pub fn wire(ui: &Win, notify: fn(&Win, &str, &str)) {
             }
         }));
     });
+    // ---- the chat's own menu ----
+    let w = ui.as_weak();
+    app.on_chat_menu_open(move || {
+        let Some(ui) = w.upgrade() else { return };
+        ui.global::<Nova>().set_chat_menu(true);
+        // whether the person is blocked comes with their profile
+        let id = view().borrow().open;
+        if ui.global::<Nova>().get_chat_kind() == 0 || ui.global::<Nova>().get_chat_kind() == 3 {
+            send(Cmd::Profile(id));
+        }
+    });
+    app.on_chat_mute(|on| send(Cmd::MuteChat(view().borrow().open, on)));
+    app.on_chat_block(|on| send(Cmd::Block(view().borrow().open, on)));
+    app.on_chat_clear(|| send(Cmd::Clear(view().borrow().open)));
+    app.on_chat_leave(|| send(Cmd::Leave(view().borrow().open)));
     // ---- a chat chosen: to share into, or to forward to ----
     let w = ui.as_weak();
     app.on_pick(move |id| {

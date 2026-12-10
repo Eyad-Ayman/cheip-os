@@ -85,7 +85,7 @@ export component NotifCard inherits Rectangle {
             if Math.mod(root.item.actions, 2) == 1: Rectangle {
                 width: rl.preferred-width + 28px; border-radius: 20px; background: ra.pressed ? Theme.container-highest : transparent;
                 rl := Text { text: @tr("Reply"); color: Theme.primary; font-family: Theme.body; font-size: 14px; font-weight: 600; }
-                ra := TouchArea { clicked => { root.writing = true; ri.focus(); } }
+                ra := TouchArea { clicked => { root.writing = true; } }
             }
             if root.item.actions >= 2: Rectangle {
                 width: pl.preferred-width + 48px; border-radius: 20px; background: pa.pressed ? Theme.container-highest : transparent;
@@ -99,6 +99,7 @@ export component NotifCard inherits Rectangle {
             ri := TextInput {
                 x: 16px; width: parent.width - 70px; height: parent.height; vertical-alignment: center; single-line: true;
                 color: Theme.on-surface; font-family: Theme.body; font-size: 15px;
+                init => { self.focus(); }
                 accepted => { if (self.text != "") { root.reply(self.text); self.text = ""; root.writing = false; } }
             }
             if ri.text == "": Text { x: 16px; height: parent.height; vertical-alignment: center; text: @tr("Write an answer"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 15px; }

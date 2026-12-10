@@ -436,6 +436,8 @@ export component AppWindow inherits Window {
             if (Shell.app-id == "maps" && (Maps.place-open || Maps.route-shown) && !Maps.navigating) { Maps.clear(); return; }
             if (Shell.app-id == "novagram" && Nova.viewing) { Nova.viewing = false; return; }
             if (Shell.app-id == "novagram" && Nova.profile-open) { Nova.profile-open = false; return; }
+            if (Shell.app-id == "novagram" && Nova.chat-ask > 0) { Nova.chat-ask = 0; return; }
+            if (Shell.app-id == "novagram" && Nova.chat-menu) { Nova.chat-menu = false; return; }
             if (Shell.app-id == "novagram" && Nova.selecting) { Nova.select-clear(); return; }
             if (Shell.app-id == "novagram" && Nova.menu) { Nova.menu = false; return; }
             if (Shell.app-id == "novagram" && Nova.chatting) { Nova.close(); return; }
@@ -697,9 +699,8 @@ export component AppWindow inherits Window {
     // a Telegram call (Novagram), over everything like a phone call
     // in another app with the phone unlocked, a call coming in is a card
     // from the top; shrunk, a call going on is a green line
-    property <bool> nova-bar: Nova.call-on && Nova.call-state != 6 && !Nova.call-full && (Nova.call-small || (Nova.call-state == 0 && Nova.call-incoming && Shell.screen != ScreenId.lock && Shell.app-id != "novagram" && !Shell.screen-off));
-    if Nova.call-on && !root.nova-bar && !(Nova.call-state == 6 && !Nova.call-full && Nova.call-incoming): NovaCall { width: root.width; height: root.height; }
-    if root.nova-bar: NovaCallBar { width: root.width; height: 130px; }
+    if Nova.call-on && !(Nova.call-on && Nova.call-state != 6 && !Nova.call-full && (Nova.call-small || (Nova.call-state == 0 && Nova.call-incoming && Shell.screen != ScreenId.lock && Shell.app-id != "novagram" && !Shell.screen-off))) && !(Nova.call-state == 6 && !Nova.call-full && Nova.call-incoming): NovaCall { width: root.width; height: root.height; }
+    if Nova.call-on && Nova.call-state != 6 && !Nova.call-full && (Nova.call-small || (Nova.call-state == 0 && Nova.call-incoming && Shell.screen != ScreenId.lock && Shell.app-id != "novagram" && !Shell.screen-off)): NovaCallBar { width: root.width; height: 130px; }
 
     // Snackbar
     // a compact dark pill that fits its text (two lines at most), the same
