@@ -1,0 +1,109 @@
+From: Cheip OS <noreply@cheipos>
+Subject: [PATCH] ASoC: codecs: aw87390: support AW87389, read v1 REG profiles
+
+The Redmi 12 5G (sky) speaker amp is an Awinic AW87389 (chip id 0x59).
+It has the same register map as the AW87390 (SYSCTRL 0x01, 0 = off,
+0xAA to reg 0 = soft reset) and the vendor ships the same ACF format,
+so let the aw87390 driver bind it and load aw87389_acf.bin.
+
+The vendor ACF (hdr v1) also holds plain register sections (the "Off"
+and "Receiver" scenes) and monitor sections. The v1 scene count already
+counts plain register sections and skips monitor ones, but the v1 parser
+rejected both, so the whole file failed to load. Parse plain register
+sections like the v0 path does and skip monitor sections.
+
+How tested: not yet on hardware; the stock file parses with a userspace
+copy of the same rules (7 scenes, all CRCs ok).
+---
+diff -ruN a/sound/soc/codecs/aw87390.c b/sound/soc/codecs/aw87390.c
+--- a/sound/soc/codecs/aw87390.c	2026-12-10 11:51:49.104555595 +0900
++++ b/sound/soc/codecs/aw87390.c	2026-12-10 11:51:49.204453486 +0900
+@@ -251,17 +251,19 @@
+ static int aw87390_request_firmware_file(struct aw87390 *aw87390)
+ {
+ 	const struct firmware *cont = NULL;
++	const char *acf = aw87390->aw_pa->chip_id == AW87389_CHIP_ID ?
++			  AW87389_ACF_FILE : AW87390_ACF_FILE;
+ 	int ret;
+ 
+ 	aw87390->aw_pa->fw_status = AW87390_DEV_FW_FAILED;
+ 
+-	ret = request_firmware(&cont, AW87390_ACF_FILE, aw87390->aw_pa->dev);
++	ret = request_firmware(&cont, acf, aw87390->aw_pa->dev);
+ 	if (ret)
+ 		return dev_err_probe(aw87390->aw_pa->dev, ret,
+-					"load [%s] failed!\n", AW87390_ACF_FILE);
++					"load [%s] failed!\n", acf);
+ 
+ 	dev_dbg(aw87390->aw_pa->dev, "loaded %s - size: %zu\n",
+-			AW87390_ACF_FILE, cont ? cont->size : 0);
++			acf, cont ? cont->size : 0);
+ 
+ 	aw87390->aw_cfg = devm_kzalloc(aw87390->aw_pa->dev,
+ 				struct_size(aw87390->aw_cfg, data, cont->size), GFP_KERNEL);
+@@ -276,7 +278,7 @@
+ 
+ 	ret = aw88395_dev_load_acf_check(aw87390->aw_pa, aw87390->aw_cfg);
+ 	if (ret) {
+-		dev_err(aw87390->aw_pa->dev, "load [%s] failed!\n", AW87390_ACF_FILE);
++		dev_err(aw87390->aw_pa->dev, "load [%s] failed!\n", acf);
+ 		return ret;
+ 	}
+ 
+@@ -373,7 +375,7 @@
+ 		return ret;
+ 	}
+ 
+-	if (chip_id != AW87390_CHIP_ID) {
++	if (chip_id != AW87390_CHIP_ID && chip_id != AW87389_CHIP_ID) {
+ 		dev_err(&i2c->dev, "unsupported device\n");
+ 		return -ENXIO;
+ 	}
+@@ -388,7 +390,7 @@
+ 	aw_dev->i2c = i2c;
+ 	aw_dev->regmap = regmap;
+ 	aw_dev->dev = &i2c->dev;
+-	aw_dev->chip_id = AW87390_CHIP_ID;
++	aw_dev->chip_id = chip_id;
+ 	aw_dev->acf = NULL;
+ 	aw_dev->prof_info.prof_desc = NULL;
+ 	aw_dev->prof_info.count = 0;
+diff -ruN a/sound/soc/codecs/aw87390.h b/sound/soc/codecs/aw87390.h
+--- a/sound/soc/codecs/aw87390.h	2026-12-10 11:51:49.105089473 +0900
++++ b/sound/soc/codecs/aw87390.h	2026-12-10 11:51:49.202597049 +0900
+@@ -51,6 +51,7 @@
+ #define AW87390_REG_DELAY_TIME		(1000)
+ #define AW87390_I2C_NAME		"aw87390"
+ #define AW87390_ACF_FILE		"aw87390_acf.bin"
++#define AW87389_ACF_FILE		"aw87389_acf.bin"
+ 
+ #define AW87390_PROFILE_EXT(xname, profile_info, profile_get, profile_set) \
+ { \
+@@ -63,6 +64,7 @@
+ 
+ enum aw87390_id {
+ 	AW87390_CHIP_ID = 0x76,
++	AW87389_CHIP_ID = 0x59,
+ };
+ 
+ enum {
+diff -ruN a/sound/soc/codecs/aw88395/aw88395_lib.c b/sound/soc/codecs/aw88395/aw88395_lib.c
+--- a/sound/soc/codecs/aw88395/aw88395_lib.c	2026-12-10 11:51:49.107770218 +0900
++++ b/sound/soc/codecs/aw88395/aw88395_lib.c	2026-12-10 11:51:49.204804924 +0900
+@@ -841,6 +841,16 @@
+ 	int ret;
+ 
+ 	switch (cfg_dde->data_type) {
++	case ACF_SEC_TYPE_MONITOR:
++		/* monitor data is not a scene and is not counted as one */
++		return 0;
++	case ACF_SEC_TYPE_REG:
++		aw_dev_parse_raw_reg((u8 *)prof_hdr + cfg_dde->data_offset,
++				cfg_dde->data_size, &prof_info->prof_desc[*cur_scene_id]);
++		prof_info->prof_desc[*cur_scene_id].prf_str = cfg_dde->dev_profile_str;
++		prof_info->prof_desc[*cur_scene_id].id = cfg_dde->dev_profile;
++		(*cur_scene_id)++;
++		break;
+ 	case ACF_SEC_TYPE_MULTIPLE_BIN:
+ 		ret = aw_dev_prof_parse_multi_bin(aw_dev, (u8 *)prof_hdr + cfg_dde->data_offset,
+ 					cfg_dde->data_size, &prof_info->prof_desc[*cur_scene_id]);
