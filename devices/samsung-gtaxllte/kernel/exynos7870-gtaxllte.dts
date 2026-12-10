@@ -577,6 +577,9 @@
 		avdd-supply = <&tsp_avdd>;
 		touchscreen-size-x = <1200>;
 		touchscreen-size-y = <1920>;
+		/* the Back and Recent touch keys beside Home: bit 0 and bit 1 */
+		touch-key-connected;
+		linux,keycodes = <KEY_BACK KEY_APPSELECT>;
 	};
 };
 

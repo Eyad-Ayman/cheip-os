@@ -9,6 +9,10 @@ pub enum Key {
     PowerLong,
     /// Power and volume down together: a screenshot
     Screenshot,
+    /// The keys under the screen: back, home, recent apps
+    Back,
+    Home,
+    Recents,
 }
 
 /// Power held right now (the keys sit on two input devices: the combo for a
@@ -41,10 +45,11 @@ pub fn touch_activity() {
 
 #[cfg(feature = "native")]
 pub fn listen<F: Fn(Key) + Send + Sync + Clone + 'static>(on_key: F) {
-    use crate::evdev_lite::{enumerate, EV_KEY, KEY_POWER, KEY_VOLUMEDOWN, KEY_VOLUMEUP};
+    use crate::evdev_lite::{enumerate, EV_KEY, KEY_APPSELECT, KEY_BACK, KEY_HOMEPAGE, KEY_MENU, KEY_POWER, KEY_VOLUMEDOWN, KEY_VOLUMEUP};
     touch_activity();
     for mut dev in enumerate() {
-        if !(dev.has_key(KEY_VOLUMEUP) || dev.has_key(KEY_VOLUMEDOWN) || dev.has_key(KEY_POWER)) {
+        let nav = dev.has_key(KEY_BACK) || dev.has_key(KEY_HOMEPAGE) || dev.has_key(KEY_MENU) || dev.has_key(KEY_APPSELECT);
+        if !(dev.has_key(KEY_VOLUMEUP) || dev.has_key(KEY_VOLUMEDOWN) || dev.has_key(KEY_POWER) || nav) {
             // Touchscreen and the rest: only note that the user is there
             let _ = std::thread::Builder::new().name("touch-watch".into()).spawn(move || loop {
                 if dev.read_events().is_err() {
@@ -64,6 +69,19 @@ pub fn listen<F: Fn(Key) + Send + Sync + Clone + 'static>(on_key: F) {
                     continue;
                 }
                 touch_activity();
+                // Back, home and recent apps: on the press only (no repeat)
+                let navk = match ev.code {
+                    KEY_BACK => Some(Key::Back),
+                    KEY_HOMEPAGE => Some(Key::Home),
+                    KEY_MENU | KEY_APPSELECT => Some(Key::Recents),
+                    _ => None,
+                };
+                if let Some(k) = navk {
+                    if ev.value == 1 {
+                        on_key(k);
+                    }
+                    continue;
+                }
                 if ev.code == KEY_POWER {
                     use std::sync::atomic::Ordering::SeqCst;
                     if ev.value == 1 {

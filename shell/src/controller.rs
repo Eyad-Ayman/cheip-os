@@ -715,6 +715,21 @@ pub fn on_key(k: crate::keys::Key) {
             drop(s);
             take_screenshot(&ui);
         }
+        crate::keys::Key::Back | crate::keys::Key::Home | crate::keys::Key::Recents => {
+            // the screen is off: the touch keys and Home do nothing
+            if s.screen_off {
+                return;
+            }
+            let kind = match k {
+                crate::keys::Key::Back => 0,
+                crate::keys::Key::Home => 1,
+                _ => 2,
+            };
+            // main.slint runs the same action as the on-screen keys
+            let g = ui.global::<Shell>();
+            g.set_hw_nav_kind(kind);
+            g.set_hw_nav_seq(g.get_hw_nav_seq().wrapping_add(1));
+        }
         crate::keys::Key::VolumeUp => volume_step(&ui, &mut s, 1),
         crate::keys::Key::VolumeDown => volume_step(&ui, &mut s, -1),
         crate::keys::Key::PowerLong => {

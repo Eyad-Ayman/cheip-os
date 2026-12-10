@@ -11,7 +11,7 @@
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.1_rc2
-pkgrel=27
+pkgrel=28
 pkgdesc="Exynos 7870 mainline kernel + Galaxy Tab A 10.1 LTE (gtaxllte) support (Cheip OS port)"
 arch="aarch64"
 _carch="arm64"
@@ -60,6 +60,7 @@ source="
 	0014-media-exynos7870-camera-work-with-libcamera.patch
 	0015-leds-flash-sm5703-register-the-motor-LDO-as-a-regulator.patch
 	0016-cpufreq-exynos7870-offer-a-1690-MHz-overclock-with-oc-1.patch
+	0017-Input-stmfts-take-the-touch-key-codes-from-the-device-tree.patch
 "
 builddir="$srcdir/linux-$_commit"
 
@@ -105,7 +106,7 @@ package() {
 sha512sums="
 932e59e526be42b857311a22b0deba2f44d5447d113b4ad95fbc8eb57adae90c987b43e3c96fec1fef345b2fe01992af9f936e10766d5345ef03f6d47e02cda7  linux-58c1ed383cff40887fd777c4bd62332c893f49ca.tar.gz
 ade5fa97a99ad3eec0d71810eaadaff605851c475a7da0ae6f1b3b7967e20be13f09015f7323aeccceca7a0bdb37c0ce89e11e33db60cb17a758fa68fab5692b  config-postmarketos-exynos7870.aarch64
-8c3260b466a61a99bc0291392120a14b3b8a18a56bbc25c59a7bc0019a4762059abe85d4036813880e0d6cb48eb6bf75b7f2f0c9a15f63f51534d712928489bf  exynos7870-gtaxllte.dts
+7c7144651c5af438437431318b6d7a41b59bf263060c429aca4af944fabe11a7c94d6e8b5b9d90f6e20f8355dd619f1d435d5391cb7e7b435c61df928bf813f2  exynos7870-gtaxllte.dts
 0fae1f36494b5a6ec43fc8dafed2456e90429e5a8bb51d80ee391c822e4722f3af7c2160e12d4f3ca0a67c8a1ec85db3aeb0f5c04b5515a93a22e70e9d5d4ee5  0001-Input-stmfts-support-FTS-version-5-controllers.patch
 a0ba32051ab11d4b55be1b92950a19cb8f5ab81e5f894c5d3805a0b1106825b645a070fa8b41d2be013438455930baa8631471b6d2acfd7c0867935ee2afcc16  0002-drm-panel-add-Galaxy-Tab-A-10.1-2016-BOE-HX8279D-panel.patch
 32335731a1c590d0a786103a009e2a8a8293712c27f04552c7770171fa37fb9fd81e125e86fb394df81162ca67a2fa7bf28b6fee5a68cfee32756f30609d17aa  0003-drm-exynos-decon7-ignore-frame-interrupts-before-bind.patch
@@ -122,4 +123,5 @@ e84e047309e719eeee76a821073f27c1af986f6ca089a90bb062d114753a0af7bbb1b6b11889b59f
 c332dc4e66fda041bc5972c270355e323f025c56a9a5b0860d1451f58795abf99384ddfa3ae376e6f8ba0815e68441f32a95f926e3cad487be4b63c434cc69c8  0014-media-exynos7870-camera-work-with-libcamera.patch
 44fc006d78717a3ac9a3d52bd01c0ca16c16a072844598e4162dd804e006c48d4b5fd12d7b248e673cd58fc55e7928461d226e25ff7512a395990263bd1d9fe8  0015-leds-flash-sm5703-register-the-motor-LDO-as-a-regulator.patch
 6a130818113b01fab9f9dc370a6bc0f5875bde91ecd53eb63998472360669cbb546718c46b4087728e9e88fb81bb7dcb895dc1e8be8d5f0258cfcd1f34bb679e  0016-cpufreq-exynos7870-offer-a-1690-MHz-overclock-with-oc-1.patch
+ab7091b9d638fc7372fadafbe6445c145d356c06e6e6459d24f096993686cde6bcc416996a9ef616df0838bc6b793aaee7379d65c503fd42cbba2a578ccffb2c  0017-Input-stmfts-take-the-touch-key-codes-from-the-device-tree.patch
 "

@@ -357,6 +357,27 @@ export component AppWindow inherits Window {
         }
     }
 
+    // The keys under the screen do what the on-screen keys do
+    property <int> hw-nav-seq: Shell.hw-nav-seq;
+    changed hw-nav-seq => {
+        if (!root.unlocked) { return; }
+        if (Shell.hw-nav-kind == 0) {
+            rotwrap.go-back();
+        } else if (Shell.hw-nav-kind == 1) {
+            Shell.controls-open = false;
+            // home: every sheet and popup over the home or an app goes too
+            AppOpts.open = false; Shell.widget-picker = false; Sys.hero-sheet = false; Sys.w-style-sheet = false; Shell.folder-open = false; DetoxG.picking = false; WebG.home-sheet = false; if (Pick.open) { Pick.cancel(); } WebG.menu-open = false; WebG.tabs-open = false; WebG.editing = false; Shell.volume-hud = false;
+            Shell.close-app();
+            Shell.searching = false;
+            Shell.edit-mode = false;
+            Shell.screen = ScreenId.home;
+        } else {
+            Shell.controls-open = false;
+            if (Shell.screen == ScreenId.switcher) { Shell.screen = ScreenId.home; }
+            else { rotwrap.into-switcher(); }
+        }
+    }
+
     // The open app shrinks into the first switcher card (the most recent app)
     function into-switcher() {
         if (Shell.app-open) {

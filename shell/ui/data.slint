@@ -292,6 +292,10 @@ export global Shell {
     in property <[RecentItem]> recents;
     callback open-app(string, length, length, length);
     callback close-app();
+    // a key under the screen was pressed (0 back, 1 home, 2 recent apps):
+    // the seq changes on every press, main.slint acts on it
+    in-out property <int> hw-nav-kind: 0;
+    in-out property <int> hw-nav-seq: 0;
     // turn the screen by hand (the viewers' rotate button); back upright when
     // the app closes
     callback rotate-screen();
