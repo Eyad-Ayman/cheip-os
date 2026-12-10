@@ -923,37 +923,79 @@ PY
 		for f in /sys/devices/system/cpu/cpufreq/policy*/boost; do
 			[ -w "$f" ] && echo $bv > "$f" 2>/dev/null
 		done
+		# Every phone its own numbers: each CPU cluster (cpufreq policy) is
+		# capped at a share of its own top speed, so the 735's 787 MHz and
+		# 1.09 GHz steps come out the same and a big.LITTLE phone gets
+		# the right ones for each cluster
+		S=${CHEIP_SYS:-/sys}
+		C=$S/devices/system/cpu
+		pol_top() { # top speed of a cluster now (turbo steps count with boost on)
+			t=$(cat "$1/cpuinfo_max_freq" 2>/dev/null); case "$t" in ''|*[!0-9]*) t=0 ;; esac
+			if [ $bv = 1 ]; then
+				bt=$(tr ' ' '\n' < "$1/scaling_boost_frequencies" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tail -n 1)
+				[ -n "$bt" ] && [ "$bt" -gt "$t" ] && t=$bt
+			fi
+			echo $t
+		}
+		pol_share() { # highest listed step at or below a share (percent) of the normal top
+			fr=$(tr ' ' '\n' < "$1/scaling_available_frequencies" 2>/dev/null | grep -E '^[0-9]+$' | sort -n)
+			[ -n "$fr" ] || { echo 0; return; }
+			mx=$(echo "$fr" | tail -n 1); lim=$((mx * $2 / 100)); best=$(echo "$fr" | head -n 1)
+			for f in $fr; do [ "$f" -le $lim ] && best=$f; done
+			echo $best
+		}
+		pols=$(ls -d $C/cpufreq/policy* 2>/dev/null)
+		[ -n "$pols" ] || pols=$C/cpu0/cpufreq
+		top=$(pol_top $C/cpu0/cpufreq)
+		share=
 		case "$p" in
-			low) max=787200 ;;
-			medium) max=1094400 ;;
-			''|*[!0-9]*) max=1190400 ;;
-			*) max=$p ;;
+			low) share=67 ;;
+			medium) share=92 ;;
+			''|*[!0-9]*) share= ;;
+			*) [ "$top" -gt 0 ] && share=$((p * 100 / top)) ;;
 		esac
-		# never above what the hardware lists right now (read after boost)
-		top=$(cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null)
-		case "$top" in ''|*[!0-9]*) top=0 ;; esac
-		if [ $bv = 1 ]; then
-			# some kernels keep the old cpuinfo_max_freq (1190400): the top
-			# turbo step counts then
-			bt=$(tr ' ' '\n' < /sys/devices/system/cpu/cpu0/cpufreq/scaling_boost_frequencies 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tail -n 1)
-			[ -n "$bt" ] && [ "$bt" -gt "$top" ] && top=$bt
-		fi
-		[ "$top" -gt 0 ] && [ "$max" -gt "$top" ] && max=$top
 		cores=on
-		if [ -e /var/lib/cheip/saver ]; then max=787200; cores=off; fi
-		# screen off: two cores are enough for calls, messages and alarms.
-		# And a low clock: with no deep idle the cores sit in WFI at the
-		# speed they last had, and measured on the 735 (05/12) they spent
-		# half of the screen-off time between 1.0 and 1.4 GHz, idle
-		[ -e /run/cheip-screen-off ] && { cores=off; max=600000; }
-		for n in 2 3; do
-			f=/sys/devices/system/cpu/cpu$n/online
-			[ -w "$f" ] || continue
-			if [ $cores = off ]; then echo 0 > "$f" 2>/dev/null; else echo 1 > "$f" 2>/dev/null; fi
+		[ -e /var/lib/cheip/saver ] && { cores=off; share=67; }
+		# screen off: half the cores are enough for calls, messages and
+		# alarms, at about half speed (measured on the 735 (05/12): with no
+		# deep idle the cores sat between 1.0 and 1.4 GHz, idle)
+		[ -e /run/cheip-screen-off ] && { cores=off; share=51; }
+		# which cores go off: on one cluster the upper half (2 and 3 of 4),
+		# on big.LITTLE every cluster but the slowest one
+		slow=; slowtop=0; npol=0
+		for P in $pols; do
+			npol=$((npol + 1)); t=$(cat "$P/cpuinfo_max_freq" 2>/dev/null); case "$t" in ''|*[!0-9]*) t=0 ;; esac
+			if [ -z "$slow" ] || [ "$t" -lt "$slowtop" ]; then slow=$P; slowtop=$t; fi
 		done
-		for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do
-			[ -w "$f" ] && echo "$max" > "$f" 2>/dev/null
+		ncpu=$(ls -d $C/cpu[0-9]* 2>/dev/null | wc -l)
+		keep=" 0 "
+		if [ $npol -gt 1 ]; then
+			for c in $(cat "$slow/related_cpus" 2>/dev/null); do keep="$keep$c "; done
+		else
+			i=0; while [ $i -lt $(( (ncpu + 1) / 2 )) ]; do keep="$keep$i "; i=$((i + 1)); done
+		fi
+		on=0
+		for d in $C/cpu[0-9]*; do
+			n=${d##*cpu}; f=$d/online
+			case "$keep" in *" $n "*) on=$((on + 1)); [ -w "$f" ] && echo 1 > "$f" 2>/dev/null; continue ;; esac
+			if [ $cores = off ]; then
+				[ -w "$f" ] && echo 0 > "$f" 2>/dev/null
+			else
+				[ -w "$f" ] && echo 1 > "$f" 2>/dev/null; on=$((on + 1))
+			fi
 		done
+		max=0
+		for P in $pols; do
+			ptop=$(pol_top "$P")
+			if [ -n "$share" ]; then m=$(pol_share "$P" $share); [ "$m" -gt 0 ] || m=$ptop; else m=$ptop; fi
+			[ "$ptop" -gt 0 ] && [ "$m" -gt "$ptop" ] && m=$ptop
+			[ "$m" -gt 0 ] || continue
+			[ "$P" = "$slow" ] && max=$m
+			[ -w "$P/scaling_max_freq" ] && echo "$m" > "$P/scaling_max_freq" 2>/dev/null
+		done
+		[ $max -gt 0 ] || max=$top
+		# what Settings shows: cores on, of how many, the slowest cluster's cap
+		echo "$on $ncpu $max" > /run/cheip-cpu-now 2>/dev/null
 		for d in /sys/class/devfreq/*; do
 			[ -d "$d" ] || continue
 			case "$(cat "$d/name" 2>/dev/null)$d" in *gpu*|*kgsl*|*adreno*) ;; *) continue ;; esac

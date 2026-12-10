@@ -777,7 +777,7 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
             v.extend([
                 h("Performance"),
                 if sysg.get_eco_on() {
-                    val("", "Battery Saver on", "2 cores, a lower top speed and slower graphics, until you turn it off")
+                    val("", "Battery Saver on", &format!("{}, {}", crate::system::saver_words(), crate::i18n::tr("slower graphics, until you turn it off")))
                 } else {
                     {
                         let steps = cpu_steps(st);

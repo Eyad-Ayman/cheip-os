@@ -1610,12 +1610,10 @@ pub fn set_saver(ui: &AppWindow, on: bool) {
     drop(s);
     let g = ui.global::<Sys>();
     g.set_eco_on(on);
-    // the System page says it at once: two cores, 787 MHz
-    let total = std::fs::read_to_string("/sys/devices/system/cpu/present").ok()
-        .and_then(|p| p.trim().rsplit('-').next().and_then(|n| n.parse::<usize>().ok()).map(|n| n + 1))
-        .unwrap_or(4);
+    // the System page says it at once, with this phone's numbers
     if on {
-        g.set_cores(format!("2 of {total} on, Battery Saver").into());
+        let (n, total, _) = crate::system::saver_plan();
+        g.set_cores(format!("{n} of {total} on, Battery Saver").into());
     }
     crate::ctl_settings::refresh(ui);
 }
@@ -1919,6 +1917,7 @@ pub fn push_toggles(ui: &AppWindow, st: &State) {
     s.set_bt_on(st.toggle_on("bt"));
     s.set_dnd_on(st.toggle_on("dnd"));
     s.set_eco_on(st.toggle_on("eco"));
+    s.set_saver_words(crate::system::saver_words().into());
     s.set_torch_on(st.toggle_on("torcia"));
 }
 

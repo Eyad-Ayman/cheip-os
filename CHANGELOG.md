@@ -2,6 +2,14 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.38
+- Wi-Fi: joining a network with a password from Settings works again (since 0.6.36 it said "Connection failed" on every phone)
+- Battery Saver with each phone's own numbers: how many cores stay on and the top speed come from its processor (half the cores on the Lumias, only the efficient cores on big.LITTLE phones), and Settings says them
+- Camera: the preview shows again on the phones that use libcamera's software processing (OnePlus 6T, LG G8X)
+- Lumia 830 and Lumia 640 LTE: Cheip OS installs on them from the web installer, with their own device tree
+- LG G8X: the one-click install starts the phone without the computer
+- One-click install from the web installer for the OnePlus 6T, the LG G8X and the Xiaomi Mi MAX 3
+
 ## 0.6.37
 - Code, a new app in the Store for people who write code: an editor with colours for 16 languages, tabs, undo, find and replace, brackets and indents done for you; errors found as you write and by the real tools (cargo, Python, Node, gcc, shell); an assistant that explains and fixes the file with your own Anthropic or OpenAI key; a Linux terminal inside the app; files shared or exported in one tap
 - Novagram: profile photos everywhere, your own photo changed from the app, the profile of a person, group or channel with its bio, a tap on a quote jumps to that message, swipe a message to the left to answer it, reactions, links that open in the Browser

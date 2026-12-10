@@ -174,6 +174,8 @@ export global Sys {
     // Android images downloaded (Settings shows "Set up" until then)
     in property <bool> android-ready: true;
     in property <bool> eco-on: false;
+    // what Battery Saver does on this phone (cores, top speed), from the shell
+    in property <string> saver-words: "2 of 4 cores, up to 787 MHz";
     in property <bool> wifi-on: true;
     // Associated to a network (the status bar icon shows only then)
     in property <bool> wifi-connected: false;
