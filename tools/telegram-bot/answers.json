@@ -30,6 +30,10 @@
    "Port Cheip OS to your device"
   ],
   [
+   "apps",
+   "Improve the system apps"
+  ],
+  [
    "phones",
    "Which phones can run it"
   ],
@@ -151,5 +155,6 @@
    "ai",
    "\\b(ai|chatgpt|claude|vibe ?cod)"
   ]
- ]
+ ],
+ "apps": "🧩 <b>Improve the system apps</b>\n\nPhone, Messages, Files, Maps, Novagram, Camera and every other Cheip OS app is open: anyone can make it better on GitHub.\n\n1. Open an issue <i>Working on an app</i> so nobody else does the same thing\n2. Follow <a href=\"https://github.com/cheipstudio-cmyk/cheip-os/blob/main/docs/SYSTEM-APPS.md\">the rules</a>: Rust and Slint, Material 3 with the phone's accent colour, upright and sideways, fast on 1 GB of RAM\n3. Open a pull request with screenshots\n\nEvery change is reviewed before it goes in, and reaches phones with the next Cheip OS update."
 }

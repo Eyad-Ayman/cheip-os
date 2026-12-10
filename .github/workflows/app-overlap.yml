@@ -1,0 +1,64 @@
+name: App overlap
+# Two people changing the same system app at the same time: the bot tells
+# both, with the link to the other pull request, so they can agree before the
+# review. Issues "Working on an app" get the label of their app.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  overlap:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            // which app a file belongs to (docs/SYSTEM-APPS.md)
+            const appOf = (f) => {
+              let m = f.match(/^apps\/([^/]+)\//); if (m) return m[1];
+              m = f.match(/^shell\/src\/ctl_([a-z]+)\.rs$/); if (m) return m[1];
+              m = f.match(/^shell\/ui\/([a-z]+)\.slint$/);
+              if (m && !['main','data','theme','icons','components','shapes','screens','splash','keyboard'].includes(m[1])) return m[1];
+              return null;
+            };
+            const files = async (n) => (await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number: n })).map(f => f.filename);
+            const me = context.payload.pull_request.number;
+            const mine = new Set((await files(me)).map(appOf).filter(Boolean));
+            if (!mine.size) return;
+            const open = await github.paginate(github.rest.pulls.list, { ...context.repo, state: 'open' });
+            for (const pr of open) {
+              if (pr.number === me) continue;
+              const theirs = new Set((await files(pr.number)).map(appOf).filter(Boolean));
+              const both = [...mine].filter(a => theirs.has(a));
+              if (!both.length) continue;
+              const apps = both.join(', ');
+              const mark = `<!-- overlap ${Math.min(me, pr.number)}-${Math.max(me, pr.number)} -->`;
+              const done = (await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: me })).some(c => c.body.includes(mark));
+              if (done) continue;
+              const body = (other) => `${mark}\nHeads up: #${other} also changes **${apps}**. Please look at each other's changes and agree who goes first; the second one then updates from main before the review.`;
+              await github.rest.issues.createComment({ ...context.repo, issue_number: me, body: body(pr.number) });
+              await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body: body(me) });
+            }
+            // behind main: say it, it is merged only once up to date
+            const cmp = await github.rest.repos.compareCommits({ ...context.repo, base: context.payload.pull_request.base.ref, head: `${context.payload.pull_request.head.label}` }).catch(() => null);
+            if (cmp && cmp.data.behind_by > 0) {
+              core.notice(`This branch is ${cmp.data.behind_by} commits behind ${context.payload.pull_request.base.ref}`);
+            }
+  label:
+    if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'app-work')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const m = (context.payload.issue.body || '').match(/### App\s+([^\n]+)/);
+            if (!m) return;
+            const name = 'app: ' + m[1].trim().toLowerCase();
+            await github.rest.issues.createLabel({ ...context.repo, name, color: 'c5d900' }).catch(() => {});
+            await github.rest.issues.addLabels({ ...context.repo, issue_number: context.issue.number, labels: [name] });

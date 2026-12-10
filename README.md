@@ -90,6 +90,8 @@ News, test builds and help: join the [Telegram group](https://t.me/cheipos).
 
 Cheip OS is one shell on top of a mainline kernel, so most of the work for a new device is the kernel and nothing else. A port lives in its own folder, `devices/<codename>/`, and never changes the shared system. How it all fits: [contributing](CONTRIBUTING.md).
 
+Every system app (Phone, Messages, Files, Maps, Novagram, Camera, Mail...) can be improved by anyone too: where each one lives and the rules they follow are in [docs/SYSTEM-APPS.md](docs/SYSTEM-APPS.md). Every change is reviewed by the owner and reaches phones with the next Cheip OS update.
+
 - **Never written code? Port it with Claude:** [step by step guide](docs/PORT-WITH-CLAUDE.md) ([italiano](docs/PORT-WITH-CLAUDE.it.md)). From "will my phone work?" to the Cheip bootloader and Cheip OS on screen, with the messages to paste.
 - **Bring it to another phone or tablet, the technical way:** [porting guide](docs/PORTING.md). Any phone with a mainline kernel, 32-bit or 64-bit, from an unlocked bootloader to a pull request. How a port becomes official: [official ports](docs/OFFICIAL-PORTS.md).
 - **Hardware of a device that is already in:** each folder in [devices/](devices/) lists what is missing on that device. Talk to its maintainer and send your work to that folder.
