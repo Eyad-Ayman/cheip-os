@@ -1862,9 +1862,3 @@ fn touch_hook(kind: i32, slot: i32, x: f32, y: f32) {
         _ => {}
     }
 }
-
-/// An outside app is open (browser, a packaged app, Android): restarting the
-/// shell now would close it
-pub fn has_windows() -> bool {
-    WL.with(|w| !w.borrow().windows.is_empty()) || !app_pids().is_empty() || android_pending() || android_session()
-}

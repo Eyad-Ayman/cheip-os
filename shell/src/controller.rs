@@ -2546,61 +2546,6 @@ fn check_update(ui: &AppWindow, live: bool) {
     });
 }
 
-thread_local! {
-    static QUIET: RefCell<Option<slint::Timer>> = const { RefCell::new(None) };
-}
-
-/// Marker left by a quiet switch: the next start keeps the screen off
-fn quiet_marker() -> PathBuf {
-    PathBuf::from(std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| "/tmp".into())).join("cheip-quiet-start")
-}
-
-/// Wait for a moment nobody sees, then let the new interface take over:
-/// screen off for at least 20 seconds, no call ringing or going on (phone or
-/// Novagram), no music, no outside app (browser, Android) that would close
-fn quiet_switch_arm() {
-    let off_since = std::cell::Cell::new(None::<std::time::Instant>);
-    let t = slint::Timer::default();
-    t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(5), move || {
-        let (Some(ui), Some(st)) = (ui_handle(), shared()) else { return };
-        let Ok(s) = st.try_borrow() else { return };
-        let busy = !s.screen_off
-            || s.call.is_some()
-            || ui.global::<Phone>().get_in_call()
-            || ui.global::<Clock>().get_ringing()
-            || ui.global::<Audio>().get_playing()
-            || ui.global::<crate::Nova>().get_call_on()
-            || crate::ctl_wl::has_windows();
-        if busy {
-            off_since.set(None);
-            return;
-        }
-        let since = *off_since.get().get_or_insert_with(std::time::Instant::now);
-        off_since.set(Some(since));
-        if since.elapsed() < std::time::Duration::from_secs(20) {
-            return;
-        }
-        s.store.save();
-        let _ = std::fs::write(quiet_marker(), b"1");
-        std::process::exit(0);
-    });
-    QUIET.with(|q| *q.borrow_mut() = Some(t));
-}
-
-/// Started again by a quiet switch: back to the screen off, locked, as it was
-pub fn quiet_start() {
-    let m = quiet_marker();
-    let fresh = std::fs::metadata(&m).and_then(|x| x.modified()).ok().and_then(|t| t.elapsed().ok()).map(|d| d.as_secs() < 120).unwrap_or(false);
-    let _ = std::fs::remove_file(&m);
-    if fresh {
-        slint::Timer::single_shot(std::time::Duration::from_millis(50), || {
-            if shared().map(|s| !s.borrow().screen_off).unwrap_or(false) {
-                on_key(crate::keys::Key::Power);
-            }
-        });
-    }
-}
-
 /// The update that is waiting only brings new versions of apps
 pub static APPS_RELEASE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -2669,13 +2614,19 @@ fn install_update(ui: &AppWindow, live: bool) {
             #[cfg(feature = "native")]
             crate::ctl_store::push(&ui);
             if ok && apps_release() {
-                // apps only: nothing stops now. The new versions take over
-                // the next time the screen is off and nothing is running
-                // (no call, no music, no outside app), unseen
+                // apps only: the new ones are in the interface, which starts
+                // again by itself (its service brings it back in two seconds)
                 s.set_update_available(false);
                 s.set_update_state("You're up to date".into());
-                toast(&ui, "Apps updated. The new versions start by themselves");
-                quiet_switch_arm();
+                toast(&ui, "Apps updated. The screen comes back in a moment");
+                slint::Timer::single_shot(std::time::Duration::from_millis(2200), || {
+                    if let Some(st) = shared() {
+                        if let Ok(st) = st.try_borrow() {
+                            st.store.save();
+                        }
+                    }
+                    std::process::exit(0);
+                });
             } else if ok {
                 s.set_update_available(false);
                 s.set_update_ready(true);

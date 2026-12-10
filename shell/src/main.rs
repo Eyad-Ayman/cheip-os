@@ -57,7 +57,6 @@ fn main() -> Result<(), slint::PlatformError> {
     // resident, 05/12) and every touch and frame waited for it to come back
     let store = Store::open(Store::data_dir());
     let _state = controller::wire(&ui, store, chrono::Local::now().naive_local(), true);
-    controller::quiet_start();
     let _timers = controller::start_timers(&ui, &_state);
     // Tasti volume e accensione dal kernel
     cheip_shell::keys::listen(|k| {

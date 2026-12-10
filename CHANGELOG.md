@@ -2,9 +2,6 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
-## 0.6.36
-- App updates no longer restart the screen while you use the phone: the new versions take over by themselves the next time the screen is off and nothing is running (no call, music or open outside app)
-
 ## 0.6.35
 - Maps, the official map of Cheip OS: the map of OpenStreetMap drawn on the phone, places and addresses, kinds of places one tap away, the way by car, on foot or by bike, guidance turn by turn with a voice, sideways too. In the Store, to add, updated on its own
 - Novagram calls: call the person of a chat, calls coming in ring over everything, end-to-end encrypted with Telegram's own call engine

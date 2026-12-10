@@ -67,9 +67,8 @@ How it goes:
    sideways. `cargo check` in `shell/` must pass.
 3. The owner reviews every app pull request (CODEOWNERS): nothing goes in
    without that approval.
-4. Once merged, the app reaches phones on its own: the owner releases it
-   with **App update** (Actions), and people get Update on that app in the
-   Store, without waiting for a full system update.
+4. Once merged, the app reaches phones with the next Cheip OS update,
+   together with the rest of the system.
 
 ## Shared system
 
