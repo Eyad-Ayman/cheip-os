@@ -7,7 +7,7 @@ export struct BatApp { name: string, glyph: string, share: float, detail: string
 // a small app icon inside a folder tile
 export struct MiniIcon { glyph: string, picture: image, has-picture: bool, tone: color, tone-on: color }
 export struct AppEntry { id: string, name: string, initial: string, android: bool, glyph: string, picture: image, has-picture: bool, badge: int, tone: color, tone-on: color, removable: bool, running: bool, folder: bool, kids: [MiniIcon] }
-export struct NotifItem { id: int, app: string, app-id: string, glyph: string, time: string, text: string, android: bool, progress: float }
+export struct NotifItem { id: int, app: string, app-id: string, glyph: string, time: string, text: string, android: bool, progress: float, actions: int }
 export struct ToggleItem { id: string, label: string, glyph: string, on: bool }
 export struct RecentItem { id: string, name: string, glyph: string, mem: int, state: string, android: bool, shot: image, has-shot: bool }
 export struct DayCell { n: int, col: int, row: int, in-month: bool, today: bool, selected: bool, has-events: bool }
@@ -343,6 +343,9 @@ export global Shell {
     in property <string> toast: "";
     in-out property <bool> toast-shown: false;
     callback open-notification(int);
+    // what a notification lets you do in place (actions: 1 answer, 2 play)
+    callback notif-reply(int, string);
+    callback notif-play(int);
     callback dismiss-notification(int);
     callback clear-notifications();
     callback volume-step(int);

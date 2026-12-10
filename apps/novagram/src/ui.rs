@@ -24,6 +24,32 @@ thread_local! {
     /// a quote tapped whose message is not loaded yet: its id, pages left to try
     static JUMP: std::cell::Cell<(i32, u8)> = const { std::cell::Cell::new((0, 0)) };
     static FLASH: slint::Timer = slint::Timer::default();
+    /// the chat, message and kind of the notification being posted
+    static LAST_NOTE: std::cell::Cell<(i64, i32, bool)> = const { std::cell::Cell::new((0, 0, false)) };
+}
+
+/// What the notification just posted is about: chat, message, a voice message
+pub fn last_note() -> (i64, i32, bool) {
+    LAST_NOTE.with(|n| n.get())
+}
+
+/// An answer written in a notification
+pub fn reply_from_note(chat: i64, mid: i32, text: &str) {
+    if !text.trim().is_empty() {
+        send(Cmd::SendTo(chat, text.to_string(), mid));
+    }
+}
+
+/// A voice message played from its notification
+pub fn play_from_note(chat: i64, mid: i32) {
+    send(Cmd::Listen(chat, mid));
+}
+
+/// The notification of a chat tapped: that chat opens
+pub fn open_from_note(ui: &Win, chat: i64) {
+    if chat != 0 && view().borrow().chats.iter().any(|c| c.id == chat) {
+        open_chat(ui, chat);
+    }
 }
 
 fn face(id: i64) -> Option<slint::Image> {
@@ -497,7 +523,15 @@ fn on_event(ui: &Win, view: &Rc<RefCell<View>>, e: Ev, notify: fn(&Win, &str, &s
                 }
             }
         }
-        Ev::Notify(title, text) => notify(ui, &title, &text),
+        Ev::Notify(title, text, chat, mid, voice) => {
+            LAST_NOTE.with(|n| n.set((chat, mid, voice)));
+            notify(ui, &title, &text);
+        }
+        Ev::Play(path) => {
+            if let Some(h) = HOST.get() {
+                (h.play)(&path);
+            }
+        }
         Ev::Avatar(id, path) => {
             let Ok(img) = slint::Image::load_from_path(std::path::Path::new(&path)) else { return };
             FACES.with(|f| f.borrow_mut().insert(id, img.clone()));
@@ -593,6 +627,13 @@ fn on_event(ui: &Win, view: &Rc<RefCell<View>>, e: Ev, notify: fn(&Win, &str, &s
             app.set_call_incoming(c.incoming);
             app.set_call_state(c.state);
             app.set_call_muted(c.muted);
+            app.set_call_has_pic(face(c.chat).is_some());
+            app.set_call_pic(face(c.chat).unwrap_or_default());
+            if first {
+                app.set_call_small(false);
+                // a call I make opens whole; one coming in may start as a card
+                app.set_call_full(!c.incoming);
+            }
             app.set_call_on(true);
             if let Some(h) = HOST.get() {
                 // ringing here: the phone rings until answered or declined
@@ -624,6 +665,7 @@ fn on_event(ui: &Win, view: &Rc<RefCell<View>>, e: Ev, notify: fn(&Win, &str, &s
             }
             app.set_call_state(6);
             app.set_call_end(why.into());
+            app.set_call_small(false);
             app.set_call_speaker(false);
             let w = ui.as_weak();
             slint::Timer::single_shot(std::time::Duration::from_millis(1800), move || {

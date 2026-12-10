@@ -13,7 +13,7 @@ import { WebBar, WebTop, WebAddress, WebTabs, WebMenu, WebHomeSheet, WebSelBar }
 import { TwentyApp, TowerApp } from "games.slint";
 import { WeatherApp } from "weather.slint";
 import { MailApp } from "mail.slint";
-import { NovaApp, NovaCall, Nova, NovaChat, NovaMsg, NovaReact, Ink } from "../../apps/novagram/ui/app.slint";
+import { NovaApp, NovaCall, NovaCallBar, Nova, NovaChat, NovaMsg, NovaReact, Ink } from "../../apps/novagram/ui/app.slint";
 export { Nova, NovaChat, NovaMsg, NovaReact }
 import { MapsApp, Maps, MapTile, MapLabel, MapPlace, MapStep, MapMark } from "../../apps/maps/ui/app.slint";
 export { Maps, MapTile, MapLabel, MapPlace, MapStep, MapMark }
@@ -695,7 +695,11 @@ export component AppWindow inherits Window {
     }
 
     // a Telegram call (Novagram), over everything like a phone call
-    if Nova.call-on: NovaCall { width: root.width; height: root.height; }
+    // in another app with the phone unlocked, a call coming in is a card
+    // from the top; shrunk, a call going on is a green line
+    property <bool> nova-bar: Nova.call-on && Nova.call-state != 6 && !Nova.call-full && (Nova.call-small || (Nova.call-state == 0 && Nova.call-incoming && Shell.screen != ScreenId.lock && Shell.app-id != "novagram" && !Shell.screen-off));
+    if Nova.call-on && !root.nova-bar && !(Nova.call-state == 6 && !Nova.call-full && Nova.call-incoming): NovaCall { width: root.width; height: root.height; }
+    if root.nova-bar: NovaCallBar { width: root.width; height: 130px; }
 
     // Snackbar
     // a compact dark pill that fits its text (two lines at most), the same

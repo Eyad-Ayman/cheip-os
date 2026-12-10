@@ -23,9 +23,14 @@ export component NotifCard inherits Rectangle {
     in property <bool> last: true;
     callback open();
     callback dismiss();
+    // answer in place, play a voice message (actions: 1, 2)
+    callback reply(string);
+    callback play();
     property <length> dx: 0px;
     property <bool> gone: false;
-    height: 76px;
+    property <bool> writing;
+    property <length> extra: root.item.actions > 0 ? (root.writing ? 56px : 44px) : 0px;
+    height: 76px + root.extra;
     Rectangle {
         x: root.gone ? (root.dx > 0 ? root.width * 1.2 : -root.width * 1.2) : root.dx;
         width: root.width; height: root.height;
@@ -39,12 +44,12 @@ export component NotifCard inherits Rectangle {
         background: nt.pressed && abs(root.dx) < 6px ? Theme.container-highest : Theme.container-high;
         animate background { duration: Theme.fast; }
         Rectangle {
-            x: 14px; width: 40px; height: 40px; border-radius: 20px;
+            x: 14px; y: 18px; width: 40px; height: 40px; border-radius: 20px;
             background: root.item.android ? Theme.tertiary-container : Theme.primary-container;
             Icon { d: root.item.glyph; size: 22px; tint: root.item.android ? Theme.on-tertiary-container : Theme.on-primary-container; }
         }
         VerticalLayout {
-            x: 66px; width: parent.width - 80px;
+            x: 66px; width: parent.width - 80px; height: 76px;
             alignment: center; spacing: 2px;
             HorizontalLayout {
                 spacing: 6px;
@@ -64,6 +69,7 @@ export component NotifCard inherits Rectangle {
             }
         }
         nt := TouchArea {
+            height: 76px; y: 0;
             moved => { root.dx = self.mouse-x - self.pressed-x; }
             pointer-event(ev) => {
                 if (ev.kind == PointerEventKind.up) {
@@ -71,6 +77,35 @@ export component NotifCard inherits Rectangle {
                     else if (abs(root.dx) < 6px) { root.open(); }
                     root.dx = root.gone ? root.dx : 0px;
                 }
+            }
+        }
+        // Answer / Play under the text, as on Android
+        if root.item.actions > 0 && !root.writing: HorizontalLayout {
+            x: 60px; y: 72px; height: 40px; spacing: 6px; alignment: start;
+            if Math.mod(root.item.actions, 2) == 1: Rectangle {
+                width: rl.preferred-width + 28px; border-radius: 20px; background: ra.pressed ? Theme.container-highest : transparent;
+                rl := Text { text: @tr("Reply"); color: Theme.primary; font-family: Theme.body; font-size: 14px; font-weight: 600; }
+                ra := TouchArea { clicked => { root.writing = true; ri.focus(); } }
+            }
+            if root.item.actions >= 2: Rectangle {
+                width: pl.preferred-width + 48px; border-radius: 20px; background: pa.pressed ? Theme.container-highest : transparent;
+                Icon { x: 10px; d: Icons.play-f; size: 18px; tint: Theme.primary; }
+                pl := Text { x: 32px; text: @tr("Play"); color: Theme.primary; font-family: Theme.body; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+                pa := TouchArea { clicked => { root.play(); } }
+            }
+        }
+        if root.writing: Rectangle {
+            x: 14px; y: 74px; width: parent.width - 28px; height: 46px; border-radius: 23px; background: Theme.container-highest;
+            ri := TextInput {
+                x: 16px; width: parent.width - 70px; height: parent.height; vertical-alignment: center; single-line: true;
+                color: Theme.on-surface; font-family: Theme.body; font-size: 15px;
+                accepted => { if (self.text != "") { root.reply(self.text); self.text = ""; root.writing = false; } }
+            }
+            if ri.text == "": Text { x: 16px; height: parent.height; vertical-alignment: center; text: @tr("Write an answer"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 15px; }
+            Rectangle {
+                x: parent.width - 44px; y: 3px; width: 40px; height: 40px; border-radius: 20px; background: Theme.primary;
+                Icon { d: Icons.send-f; size: 18px; tint: Theme.on-primary; }
+                TouchArea { clicked => { if (ri.text != "") { root.reply(ri.text); ri.text = ""; root.writing = false; } } }
             }
         }
     }
@@ -2132,6 +2167,8 @@ export component ControlsPanel inherits Rectangle {
                 first: i == 0; last: i == Sys.notifications.length - 1;
                 open => { Shell.controls-open = false; Shell.open-notification(n.id); }
                 dismiss => { Shell.dismiss-notification(n.id); }
+                reply(t) => { Shell.notif-reply(n.id, t); }
+                play => { Shell.notif-play(n.id); }
             }
             // the system update card: only when there is something to do
             if Sys.update-available || Sys.update-ready || Sys.update-progress >= 0: Rectangle { height: 10px; }

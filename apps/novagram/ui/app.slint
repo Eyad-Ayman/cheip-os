@@ -160,6 +160,12 @@ export global Nova {
     in property <bool> call-muted;
     in property <string> call-end;
     in-out property <bool> call-speaker;
+    in property <image> call-pic;
+    in property <bool> call-has-pic;
+    // the call shrunk to a line at the top (the phone stays usable)
+    in-out property <bool> call-small;
+    // the whole call screen asked for (a tap on the card or the line)
+    in-out property <bool> call-full;
     callback call-start();
     callback call-answer();
     callback call-hangup();
@@ -1051,11 +1057,23 @@ export component NovaWindow inherits Window {
 export component NovaCall inherits Rectangle {
     background: #101215;
     TouchArea { }
+    // whose call this is: Novagram, not the phone's own
+    HorizontalLayout {
+        x: 20px; y: 40px; height: 28px; spacing: 8px;
+        Rectangle { width: 28px; height: 28px; border-radius: 14px; background: Ink.amber; Ic { d: Ph.paper-plane-right; size: 16px; tint: Ink.on-amber; } }
+        Text { text: "Novagram"; color: #f2f2f4; font-family: Ink.body; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+    }
+    // smaller: back to the phone, the call goes on in a line at the top
+    if Nova.call-state != 6: Rectangle {
+        x: root.width - 60px; y: 32px; width: 44px; height: 44px; border-radius: 22px; background: mn.pressed ? #2a2d33 : transparent;
+        Ic { d: Ph.caret-down; size: 24px; tint: #f2f2f4; }
+        mn := TouchArea { clicked => { Nova.call-small = true; Nova.call-full = false; } }
+    }
     property <bool> wide: root.width > root.height;
     VerticalLayout {
         y: root.wide ? 30px : root.height * 0.14; width: root.wide ? root.width * 0.5 : root.width;
         alignment: start; spacing: 14px;
-        HorizontalLayout { alignment: center; Avatar { size: root.wide ? 96px : 128px; initial: Nova.call-initial; hue: Nova.call-hue; kind: 0; } }
+        HorizontalLayout { alignment: center; Avatar { size: root.wide ? 96px : 128px; initial: Nova.call-initial; hue: Nova.call-hue; kind: 0; pic: Nova.call-pic; has-pic: Nova.call-has-pic; } }
         Text { text: Nova.call-who; color: #f2f2f4; font-family: Ink.display; font-size: 30px; horizontal-alignment: center; overflow: elide; }
         Text {
             horizontal-alignment: center; color: #a9adb6; font-family: Ink.body; font-size: 16px;
@@ -1079,7 +1097,7 @@ export component NovaCall inherits Rectangle {
     if Nova.call-state == 0 && Nova.call-incoming: Rectangle {
         x: root.bx + root.bw * 0.73 - 36px; y: root.by; width: 72px; height: 72px; border-radius: 36px; background: a1.pressed ? #2b7a49 : #3a9d5d;
         Ic { d: Ph.phone; size: 32px; tint: #ffffff; }
-        a1 := TouchArea { clicked => { Nova.call-answer(); } }
+        a1 := TouchArea { clicked => { Nova.call-full = true; Nova.call-answer(); } }
     }
     if Nova.call-state == 0 && Nova.call-incoming: Text { x: root.bx + root.bw * 0.27 - 50px; width: 100px; y: root.by + 80px; horizontal-alignment: center; text: @tr("Decline"); color: #a9adb6; font-family: Ink.body; font-size: 13px; }
     if Nova.call-state == 0 && Nova.call-incoming: Text { x: root.bx + root.bw * 0.73 - 50px; width: 100px; y: root.by + 80px; horizontal-alignment: center; text: @tr("Answer"); color: #a9adb6; font-family: Ink.body; font-size: 13px; }
@@ -1102,4 +1120,43 @@ export component NovaCall inherits Rectangle {
     }
     if !(Nova.call-state == 0 && Nova.call-incoming) && Nova.call-state != 6: Text { x: root.bx + root.bw * 0.2 - 50px; width: 100px; y: root.by + 80px; horizontal-alignment: center; text: @tr("Mute"); color: #a9adb6; font-family: Ink.body; font-size: 13px; }
     if !(Nova.call-state == 0 && Nova.call-incoming) && Nova.call-state != 6: Text { x: root.bx + root.bw * 0.8 - 50px; width: 100px; y: root.by + 80px; horizontal-alignment: center; text: @tr("Speaker"); color: #a9adb6; font-family: Ink.body; font-size: 13px; }
+}
+
+// A call while the phone is in use: a card from the top for a call coming
+// in (answer or decline without leaving what you are doing), a green line
+// for a call going on; a tap opens the whole call
+export component NovaCallBar inherits Rectangle {
+    property <bool> ringing: Nova.call-state == 0 && Nova.call-incoming;
+    if root.ringing: Rectangle {
+        x: 10px; y: 34px; width: root.width - 20px; height: 84px; border-radius: 24px; background: #1c1f24;
+        drop-shadow-blur: 18px; drop-shadow-color: #00000080;
+        TouchArea { clicked => { Nova.call-small = false; Nova.call-full = true; } }
+        Avatar { x: 14px; y: 16px; size: 52px; initial: Nova.call-initial; hue: Nova.call-hue; kind: 0; pic: Nova.call-pic; has-pic: Nova.call-has-pic; }
+        Text { x: 78px; y: 18px; width: parent.width - 210px; text: Nova.call-who; color: #f2f2f4; font-family: Ink.body; font-size: 17px; font-weight: 600; overflow: elide; }
+        HorizontalLayout {
+            x: 78px; y: 44px; height: 20px; spacing: 6px;
+            Ic { d: Ph.paper-plane-right; size: 14px; tint: Ink.amber; }
+            Text { text: @tr("Novagram call"); color: #a9adb6; font-family: Ink.body; font-size: 13px; vertical-alignment: center; }
+        }
+        Rectangle {
+            x: parent.width - 124px; y: 16px; width: 52px; height: 52px; border-radius: 26px; background: bd.pressed ? #b3261e : #e5484d;
+            Ic { d: Ph.phone; size: 24px; tint: #ffffff; }
+            bd := TouchArea { clicked => { Nova.call-hangup(); } }
+        }
+        Rectangle {
+            x: parent.width - 64px; y: 16px; width: 52px; height: 52px; border-radius: 26px; background: ba.pressed ? #2b7a49 : #3a9d5d;
+            Ic { d: Ph.phone; size: 24px; tint: #ffffff; }
+            ba := TouchArea { clicked => { Nova.call-small = false; Nova.call-full = true; Nova.call-answer(); } }
+        }
+    }
+    if !root.ringing: Rectangle {
+        x: (root.width - self.width) / 2; y: 34px; height: 36px; width: min(root.width - 40px, cl.preferred-width + 60px); border-radius: 18px; background: #3a9d5d;
+        drop-shadow-blur: 10px; drop-shadow-color: #00000060;
+        TouchArea { clicked => { Nova.call-small = false; Nova.call-full = true; } }
+        HorizontalLayout {
+            padding-left: 14px; padding-right: 14px; spacing: 8px; alignment: center;
+            Ic { d: Ph.phone; size: 16px; tint: #ffffff; }
+            cl := Text { text: Nova.call-who + "  " + (Nova.call-state == 4 ? Nova.call-time : @tr("Connecting…")); color: #ffffff; font-family: Ink.body; font-size: 14px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+        }
+    }
 }

@@ -336,6 +336,7 @@ impl State {
             text: text.into(),
             android: !SYSTEM_APPS.iter().any(|(id, _, _)| *id == app_id) && app_id != "system",
             progress: -1.0,
+            actions: 0,
         };
         self.next_notif += 1;
         self.notifs.retain(|n| !(n.app_id == item.app_id && n.app == item.app));
@@ -379,6 +380,7 @@ pub fn work_notif(key: &str, app_id: &str, title: &str, text: &str, p: Option<f3
             text: text.into(),
             android: false,
             progress: p.unwrap_or(-1.0),
+            actions: 0,
         });
         s.notifs.truncate(8);
         push_notifs(&ui, &s);
@@ -410,11 +412,13 @@ pub fn notif_off(st: &State, app_id: &str) -> bool {
     st.store.data.prefs.get("notif_off").map(|v| v.split(',').any(|x| x == app_id)).unwrap_or(false)
 }
 
-pub fn post(ui: &AppWindow, st: &mut State, app_id: &str, title: &str, text: &str, sound: crate::feedback::Sound) {
+/// The notification's id, or -1 when this app's notifications are off
+pub fn post(ui: &AppWindow, st: &mut State, app_id: &str, title: &str, text: &str, sound: crate::feedback::Sound) -> i32 {
     if notif_off(st, app_id) {
-        return;
+        return -1;
     }
     let item = st.notify(app_id, title, text);
+    let id = item.id;
     push_notifs(ui, st);
     push_apps(ui, st);
     let shell = ui.global::<Shell>();
@@ -422,11 +426,11 @@ pub fn post(ui: &AppWindow, st: &mut State, app_id: &str, title: &str, text: &st
     // Detox: only calls, messages and the system speak up; the rest waits
     // quietly in the shade
     if crate::ctl_detox::quiet(ui, app_id) {
-        return;
+        return id;
     }
     // Do Not Disturb: into the shade without a sound, a buzz or a banner
     if st.toggle_on("dnd") {
-        return;
+        return id;
     }
     if !in_app {
         shell.set_headsup(item);
@@ -440,6 +444,7 @@ pub fn post(ui: &AppWindow, st: &mut State, app_id: &str, title: &str, text: &st
         st.headsup_timer = Some(t);
     }
     alert(ui, sound, 220);
+    id
 }
 
 /// Suono o vibrazione secondo squillo / vibrazione / silenzioso
@@ -2509,7 +2514,7 @@ fn check_update(ui: &AppWindow, live: bool) {
                             let ups: Vec<(String, String)> = SYSTEM_APPS.iter().filter(|a| !removed(a.0)).filter_map(|a| crate::appinfo::update(a.0).map(|i| (a.1.to_string(), i.version))).collect();
                             match ups.len() {
                                 0 => {}
-                                1 => post(&ui, &mut st, "store", &format!("{} {}", ups[0].0, ups[0].1), "Update ready. Open the Store to install it", crate::feedback::Sound::Notification),
+                                1 => { post(&ui, &mut st, "store", &format!("{} {}", ups[0].0, ups[0].1), "Update ready. Open the Store to install it", crate::feedback::Sound::Notification); }
                                 n => {
                                     let names: Vec<&str> = ups.iter().map(|u| u.0.as_str()).take(4).collect();
                                     post(&ui, &mut st, "store", &format!("{n} app updates"), &names.join(", "), crate::feedback::Sound::Notification);
@@ -3411,6 +3416,10 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         if !n.app_id.is_empty() && n.app_id != "system" && n.app_id != "usb" {
             let w = ui.window().size().to_logical(ui.window().scale_factor());
             g.invoke_open_app(n.app_id.clone(), w.width / 2.0 - 28.0, 60.0, 56.0);
+            #[cfg(feature = "native")]
+            if n.app_id == "novagram" {
+                crate::ctl_novagram::open_note(&ui, n.id);
+            }
             if n.app_id == "store" && n.app == "App updates" {
                 ui.global::<crate::StoreG>().set_tab(0);
                 ui.global::<crate::StoreG>().set_updates_open(true);
@@ -3424,6 +3433,27 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
             g.invoke_open_app("settings".into(), w.width / 2.0 - 28.0, 60.0, 56.0);
             crate::ctl_settings::go(&ui, "update");
         }
+    }));
+    // answered or played from the shade: the app does it, the card goes
+    shell.on_notif_reply(with!(ui, st, |ui, s, id, text| {
+        let Some(n) = s.notifs.iter().find(|n| n.id == id).cloned() else { return };
+        s.notifs.retain(|x| x.id != id);
+        push_notifs(&ui, &s);
+        drop(s);
+        #[cfg(feature = "native")]
+        if n.app_id == "novagram" {
+            crate::ctl_novagram::reply(id, &text);
+        }
+        let _ = (n, text, &ui);
+    }));
+    shell.on_notif_play(with!(ui, st, |ui, s, id| {
+        let Some(n) = s.notifs.iter().find(|n| n.id == id).cloned() else { return };
+        drop(s);
+        #[cfg(feature = "native")]
+        if n.app_id == "novagram" {
+            crate::ctl_novagram::play(id);
+        }
+        let _ = (n, &ui);
     }));
     shell.on_dismiss_notification(with!(ui, st, |ui, s, id| {
         s.notifs.retain(|x| x.id != id);

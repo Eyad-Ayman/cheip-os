@@ -12,12 +12,67 @@ mod tg;
 mod ui;
 
 pub type Win = crate::AppWindow;
+use slint::ComponentHandle;
 
-/// A message for a chat that is not on screen
+/// A message for a chat that is not on screen: in the shade it can be
+/// answered (and a voice message played) without opening Novagram
 fn notify(ui: &Win, who: &str, what: &str) {
     let Some(st) = crate::controller::shared() else { return };
     let Ok(mut st) = st.try_borrow_mut() else { return };
-    crate::controller::post(ui, &mut st, "novagram", who, what, crate::feedback::Sound::Message);
+    let id = crate::controller::post(ui, &mut st, "novagram", who, what, crate::feedback::Sound::Message);
+    let (chat, mid, voice) = ui::last_note();
+    if id < 0 || chat == 0 {
+        return;
+    }
+    NOTES.with(|n| {
+        let mut n = n.borrow_mut();
+        n.insert(id, (chat, mid, voice));
+        // the shade keeps 8 cards: older notes are of no use
+        let keep: Vec<i32> = st.notifs.iter().map(|x| x.id).collect();
+        n.retain(|k, _| keep.contains(k));
+    });
+    if mid > 0 {
+        let actions = 1 + if voice { 2 } else { 0 };
+        for x in st.notifs.iter_mut().filter(|x| x.id == id) {
+            x.actions = actions;
+        }
+        crate::controller::push_notifs(ui, &st);
+        let mut h = ui.global::<crate::Shell>().get_headsup();
+        if h.id == id {
+            h.actions = actions;
+            ui.global::<crate::Shell>().set_headsup(h);
+        }
+    }
+}
+
+thread_local! {
+    /// notification id -> chat, message, voice
+    static NOTES: std::cell::RefCell<std::collections::HashMap<i32, (i64, i32, bool)>> = std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+fn note(id: i32) -> Option<(i64, i32, bool)> {
+    NOTES.with(|n| n.borrow().get(&id).copied())
+}
+
+/// An answer written in a notification
+pub fn reply(id: i32, text: &str) {
+    if let Some((chat, mid, _)) = note(id) {
+        ui::reply_from_note(chat, mid, text);
+    }
+}
+
+/// The voice message of a notification, played here
+pub fn play(id: i32) {
+    if let Some((chat, mid, true)) = note(id) {
+        ui::play_from_note(chat, mid);
+    }
+}
+
+/// The notification tapped: its chat opens
+pub fn open_note(ui: &Win, id: i32) {
+    if let Some((chat, _, _)) = note(id) {
+        ui::open_from_note(ui, chat);
+    }
 }
 
 thread_local! {

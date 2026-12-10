@@ -67,6 +67,10 @@ pub enum Cmd {
     Profile(i64),
     /// a new profile photo of mine, from the phone
     SetPhoto(String),
+    /// an answer written in a notification: chat, text, the message answered
+    SendTo(i64, String, i32),
+    /// play a voice message from a notification: chat, message
+    Listen(i64, i32),
     /// a chat's photo is on disk (from the worker's own downloads)
     AvatarDone(i64, String),
     Logout,
@@ -153,7 +157,9 @@ pub enum Ev {
     Deleted(i64, Vec<i32>),
     Photo(i64, i32, String),
     /// a message for a chat that is not on screen: who, what
-    Notify(String, String),
+    Notify(String, String, i64, i32, bool),
+    /// a voice message to play right away (from a notification)
+    Play(String),
     Sent,
     /// a short line at the bottom ("Forwarded", what a bot answered)
     Toast(String),
@@ -801,14 +807,14 @@ impl Worker {
                             // said out loud only when it is of now (not what
                             // piled up while the phone slept) and not muted
                             if !r.muted && m.action().is_none() && now() - date < 90 {
-                                note = Some((r.name.clone(), r.last.clone()));
+                                note = Some((r.name.clone(), r.last.clone(), id, m.id(), voice_of(&m).is_some()));
                             }
                         }
                         r.date = date;
                     }
                     self.push_chats();
-                    if let Some((who, what)) = note {
-                        self.ev(Ev::Notify(who, what));
+                    if let Some((who, what, chat, mid, voice)) = note {
+                        self.ev(Ev::Notify(who, what, chat, mid, voice));
                     }
                 } else {
                     // a chat that was not in the list yet
@@ -1107,8 +1113,8 @@ impl Worker {
                         _ => tr("Call ended"),
                     };
                     if missed {
-                        let who = self.call.as_ref().map(|c| c.who.clone()).unwrap_or_default();
-                        self.ev(Ev::Notify(who, tr("Missed Telegram call")));
+                        let (who, chat) = self.call.as_ref().map(|c| (c.who.clone(), c.chat)).unwrap_or_default();
+                        self.ev(Ev::Notify(who, tr("Missed Telegram call"), chat, 0, false));
                     }
                     self.call_end(&why);
                 }
@@ -1668,6 +1674,42 @@ impl Worker {
             }
             Cmd::Engine(l) => self.engine_line(l).await,
             Cmd::React(mid, e) => self.react(mid, e).await,
+            Cmd::SendTo(chat, text, reply) => {
+                let Some((peer, _)) = self.peers.get(&chat).cloned() else { return false };
+                let msg = InputMessage::new().text(text.trim()).reply_to((reply > 0).then_some(reply));
+                match self.client.send_message(peer, msg).await {
+                    Ok(_) => {
+                        let _ = self.client.mark_as_read(peer).await;
+                        if let Some((_, r)) = self.peers.get_mut(&chat) {
+                            r.unread = 0;
+                        }
+                        self.push_chats();
+                        self.ev(Ev::Toast(tr("Sent")));
+                    }
+                    Err(e) => self.ev(Ev::Error(explain(&e))),
+                }
+            }
+            Cmd::Listen(chat, mid) => {
+                let Some((peer, _)) = self.peers.get(&chat).cloned() else { return false };
+                let dir = data_dir().join("voice");
+                let _ = std::fs::create_dir_all(&dir);
+                let path = dir.join(format!("{chat}-{mid}.ogg"));
+                if !path.exists() {
+                    let part = dir.join(format!("{chat}-{mid}.part"));
+                    let m = self.client.get_messages_by_id(peer, &[mid]).await.ok().and_then(|mut v| v.pop().flatten());
+                    let ok = match m {
+                        Some(m) => m.download_media(&part).await.unwrap_or(false),
+                        None => false,
+                    };
+                    if !ok {
+                        let _ = std::fs::remove_file(&part);
+                        self.ev(Ev::Toast(tr("Could not load the voice message")));
+                        return false;
+                    }
+                    let _ = std::fs::rename(&part, &path);
+                }
+                self.ev(Ev::Play(path.to_string_lossy().to_string()));
+            }
             Cmd::Profile(id) => self.profile(id).await,
             Cmd::SetPhoto(p) => self.set_photo(p).await,
             Cmd::AvatarDone(id, path) => self.ev(Ev::Avatar(id, path)),
