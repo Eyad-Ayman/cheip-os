@@ -3,7 +3,7 @@
   "codename": "oneplus-fajita",
   "arch": "aarch64",
   "pmos_device": "oneplus-fajita",
-  "status": "preview",
+  "status": "port",
   "maintainer": "adewaleafolabi",
   "works": [
     "display",

@@ -5,7 +5,7 @@
   "chip": "Snapdragon 636 (SDM636)",
   "ram": "4 GB",
   "pmos_device": "xiaomi-nitrogen",
-  "status": "preview",
+  "status": "port",
   "maintainer": "XerlB",
   "works": [
     "display",

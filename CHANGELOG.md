@@ -9,7 +9,6 @@ Short notes for people, shown on the phone before an update. Technical details l
 - Lock screen: the PIN opens at its last digit, no OK key
 - Show frame rate (Developer options) shows the frames per second again
 - Novagram and Maps laid out for a turned phone and tablets
-- Ports with most of their hardware working can be installed as Preview: Poco F1, LG G8X ThinQ, OnePlus 6T, Mi MAX 3, Lenovo Tab M10
 - Lumia 735: the modem starts. Its firmware, locked by Windows Phone, is unlocked on the phone itself and the modem comes up with its IMEI. Calls, texts and mobile data still to be tried with a SIM
 - A SIM put in while the phone is on is found within a minute (its PIN screen comes up), and after the PIN the phone joins the network by itself
 - Detox: Phone and Messages always on its screen, no longer in the list to choose from; all its apps the same size
