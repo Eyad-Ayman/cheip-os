@@ -399,6 +399,10 @@ def _pct(d):
     w, m = len(hw.get("works", [])), len(hw.get("missing", []))
     return round(100 * w / (w + m)) if w + m else None
 
+# ready first, then the ports that work best: the most of their list working on top
+_RANK = {"ready": 0, "testing": 1, "progress": 2}
+DEVICES.sort(key=lambda d: (_RANK.get(d.get("status"), 3), -(_pct(d) or 0), d.get("name", "").lower()))
+
 
 def maint_link(m):
     """a maintainer is a GitHub user: a link to their profile"""
@@ -411,7 +415,7 @@ def maint_link(m):
 def device_list(p):
     t = p.t
     rows = []
-    for d in sorted(DEVICES, key=lambda d: (["ready", "testing", "progress"].index(d["status"]) if d["status"] in ("ready", "testing", "progress") else 3, d["name"].lower())):
+    for d in DEVICES:
         st, hw, pct = d["status"], d.get("hw") or {}, _pct(d)
         chips = lambda ids, c: "".join(f'<li class="{c}">{html.escape(FEATURES[i][p.lang == "it"] if i in FEATURES else i.replace("-", " "))}</li>' for i in ids)
         bar = f'<span class="pbar" title="{pct}%"><i style="width:{pct}%"></i></span><span class="pc">{pct}%</span>' if pct is not None else ""

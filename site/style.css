@@ -281,3 +281,21 @@ dialog .btn.ghost { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line)
 .guide .steps strong { display: block; font-size: 17px; }
 .guide .steps p { margin: 6px 0 0; font-size: 15px; color: var(--ink2); overflow-wrap: anywhere; }
 .guide code { font: 500 13px ui-monospace, Menlo, Consolas, monospace; background: var(--mist, #eef4f1); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+
+/* phones: smaller type and tighter rows, the device list is long */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h2 { font-size: 30px; }
+  .lede { font-size: 16px; margin-top: 12px; }
+  .hero h1 { font-size: 46px; }
+  .hero .sub { font-size: 16px; margin: 20px 0 24px; }
+  section { padding: 52px 0; }
+  .devs { margin-top: 24px; }
+  .devs li { font-size: 16px; padding: 0; }
+  .devs summary { padding: 11px 0; gap: 10px; }
+  .devs li .st, .devs summary .st { font-size: 11px; padding: 3px 9px; }
+  .devs li .m { font-size: 12px; }
+  .devs .dv { font-size: 14px; padding-bottom: 16px; }
+  .ways b { font-size: 18px; }
+  .price { font-size: 44px; }
+}
