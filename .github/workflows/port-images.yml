@@ -23,7 +23,7 @@ env:
 
 jobs:
   matrix:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       list: ${{ steps.m.outputs.list }}
     steps:
@@ -36,7 +36,7 @@ jobs:
           echo "list=$list" >> "$GITHUB_OUTPUT"
 
   shell-aarch64:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
       CHEIP_ARCH: aarch64
@@ -69,7 +69,7 @@ jobs:
 
   image:
     needs: [matrix, shell-aarch64]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
       fail-fast: false

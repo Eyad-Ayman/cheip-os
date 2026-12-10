@@ -20,7 +20,7 @@ jobs:
   overlap:
     if: github.event_name == 'pull_request'
     continue-on-error: true
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -62,7 +62,7 @@ jobs:
           [ "${behind:-0}" -gt 0 ] && echo "::notice::This branch is $behind commits behind $BASE" || true
   label:
     if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'app-work')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}

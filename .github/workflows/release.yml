@@ -26,7 +26,7 @@ env:
 jobs:
   lk1st:
     # Bootloader caricato da BootShim al posto di resetphone.efi
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # it builds in a few minutes, but on 03/12 the Ubuntu mirror served the
     # ARM toolchain at a few KB/s and the job hung: the build gets 15 minutes,
     # then the bootloader of the last release is reused
@@ -67,7 +67,7 @@ jobs:
   shell:
     # The shell for the phone, cross-compiled here with the Skia renderer
     # (minutes, cached) instead of under emulation inside pmbootstrap
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -110,7 +110,7 @@ jobs:
   shell-aarch64:
     # The same shell for 64-bit phones. FemtoVG renderer: the one the 64-bit
     # ports were tested with
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
       CHEIP_ARCH: aarch64
@@ -157,7 +157,7 @@ jobs:
     # Only this repository's own code runs here. If this job fails the Lumia
     # release goes out anyway.
     needs: shell-aarch64
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -237,7 +237,7 @@ jobs:
     # maintainer). Their build files run HERE, in a job that has no signing
     # key, no secret and a read-only token; the release job checks and signs
     # what comes out. If this job fails the release goes out without them.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
@@ -288,7 +288,7 @@ jobs:
     needs: [lk1st, shell, ota-aarch64, device-packages]
     # the 64-bit packages are a bonus: without them the release goes out the same
     if: ${{ always() && needs.lk1st.result == 'success' && needs.shell.result == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
