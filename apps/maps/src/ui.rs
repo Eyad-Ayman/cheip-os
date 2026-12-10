@@ -12,6 +12,7 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
+use super::nav3d;
 use super::net::{self, Place, Route};
 use super::tiles::{Done, Key, Tiles};
 use super::Win;
@@ -212,6 +213,8 @@ thread_local! {
     static ST: Rc<RefCell<St>> = Rc::new(RefCell::new(St::default()));
     static SOON: slint::Timer = slint::Timer::default();
     static TOAST: slint::Timer = slint::Timer::default();
+    /// a 3D picture is on its way to the screen: the painter waits for it
+    static SHOWN: std::sync::Arc<std::sync::atomic::AtomicBool> = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
 }
 
 fn st() -> Rc<RefCell<St>> {
@@ -675,6 +678,7 @@ fn guide(ui: &Win, me: (f64, f64)) {
         }
     }
     let walk = m.get_mode() == 1;
+    feed_3d(ui, &s, &r, bi, bt);
     // off the way: three positions in a row, then a new way from here
     if best > if walk { 35.0 } else { 50.0 } {
         s.nav.off += 1;
@@ -751,9 +755,59 @@ fn guide(ui: &Win, me: (f64, f64)) {
     }
 }
 
+/// The 3D view follows the car along the way: where it is on it now, and
+/// how fast it goes (from the last two fixes)
+fn feed_3d(ui: &Win, s: &St, r: &Route, bi: usize, bt: f64) {
+    let m = ui.global::<Maps>();
+    let Ok(mut f) = nav3d::follow().lock() else { return };
+    let same = f.route.len() == r.points.len() && f.route.first() == r.points.first() && f.route.last() == r.points.last();
+    if !same {
+        f.route = std::sync::Arc::new(r.points.clone());
+        f.cum = std::sync::Arc::new(nav3d::cumulative(&r.points));
+        f.t0 = None;
+        f.v = 0.0;
+    }
+    let seg = if bi + 1 < f.cum.len() { f.cum[bi + 1] - f.cum[bi] } else { 0.0 };
+    let d = f.cum.get(bi).copied().unwrap_or(0.0) + seg * bt;
+    let now = std::time::Instant::now();
+    if let Some(t0) = f.t0 {
+        let dt = now.duration_since(t0).as_secs_f64();
+        if dt > 0.2 {
+            let v = ((d - f.d0) / dt).clamp(0.0, 70.0);
+            f.v = if d < f.d0 { 0.0 } else { f.v * 0.5 + v * 0.5 };
+        }
+    }
+    f.d0 = d;
+    f.t0 = Some(now);
+    f.on = m.get_navigating() && m.get_view_3d();
+    f.awake = HOST.get().is_none_or(|h| (h.awake)());
+    f.dark = s.dark;
+    f.w = m.get_view_w().max(1.0) as u32;
+    f.h = m.get_view_h().max(1.0) as u32;
+    drop(f);
+    let shown = SHOWN.with(|x| x.clone());
+    let w = ui.as_weak();
+    nav3d::start(shown.clone(), move |buf| {
+        let w = w.clone();
+        let shown = shown.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(ui) = w.upgrade() {
+                let m = ui.global::<Maps>();
+                m.set_nav_frame(slint::Image::from_rgba8_premultiplied(buf));
+                m.set_nav_3d_ready(true);
+            }
+            shown.store(false, std::sync::atomic::Ordering::Release);
+        });
+    });
+}
+
 fn stop_nav(ui: &Win) {
     let m = ui.global::<Maps>();
     m.set_navigating(false);
+    m.set_nav_3d_ready(false);
+    if let Ok(mut f) = nav3d::follow().lock() {
+        f.on = false;
+    }
     NAV_ON.store(false, std::sync::atomic::Ordering::Relaxed);
     let sw = st();
     let mut s = sw.borrow_mut();

@@ -79,6 +79,10 @@ export global Maps {
     in property <string> nav-then;
     in property <string> nav-left;
     in property <string> nav-eta;
+    // guiding in 3D: the picture of the road ahead, made by nav3d.rs
+    in-out property <bool> view-3d: true;
+    in property <image> nav-frame;
+    in property <bool> nav-3d-ready;
     in-out property <bool> voice: true;
     in-out property <string> toast;
     // the look of the system, light or dark, when the app opens
@@ -342,6 +346,12 @@ export component MapsApp inherits Rectangle {
     property <length> px: root.wide ? 12px : 0px;
     init => { Maps.system-dark = Theme.dark; Maps.dark = Theme.dark; Maps.opened(); }
     MapView { }
+    // guiding in 3D: the road ahead in perspective over the flat map (which
+    // stays under it, ready for the 2D button)
+    if Maps.navigating && Maps.view-3d && Maps.nav-3d-ready: Rectangle {
+        Image { width: parent.width; height: parent.height; source: Maps.nav-frame; image-fit: fill; }
+        TouchArea { }
+    }
 
     // the search bar on top (not while guiding)
     if !Maps.navigating && !Maps.searching: Rectangle {
@@ -461,7 +471,13 @@ export component MapsApp inherits Rectangle {
         x: root.px; width: root.pw; y: parent.height - self.height - (root.wide ? 12px : 0px); height: 96px;
         border-bottom-left-radius: root.wide ? 28px : 0px; border-bottom-right-radius: root.wide ? 28px : 0px;
         Text { x: 24px; y: 24px; text: Maps.nav-eta; color: #2f9e5b; font-family: Theme.display; font-size: 24px; }
-        Text { x: 24px; y: 58px; text: Maps.nav-left; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; }
+        Text { x: 24px; y: 58px; width: parent.width - 210px; overflow: elide; text: Maps.nav-left; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; }
+        Rectangle {
+            x: parent.width - 180px; y: 28px; width: 48px; height: 48px; border-radius: 24px;
+            background: v3.pressed ? Theme.container-highest : Theme.container-high;
+            Text { text: Maps.view-3d ? "2D" : "3D"; color: Theme.on-surface; font-family: Theme.body; font-size: 15px; font-weight: 700; }
+            v3 := TouchArea { clicked => { Maps.view-3d = !Maps.view-3d; } }
+        }
         Round { x: parent.width - 124px; y: 28px; icon: Maps.voice ? MapIcons.volume-up : MapIcons.volume-off; clicked => { Maps.voice = !Maps.voice; } }
         Rectangle {
             x: parent.width - 68px; y: 28px; width: 48px; height: 48px; border-radius: 24px; background: sp.pressed ? #b3261e : #d93a3a;

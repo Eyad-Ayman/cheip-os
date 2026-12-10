@@ -4,6 +4,8 @@
 //! network switch of Settings > Apps.
 #[path = "../../apps/maps/src/mvt.rs"]
 mod mvt;
+#[path = "../../apps/maps/src/nav3d.rs"]
+mod nav3d;
 #[path = "../../apps/maps/src/net.rs"]
 mod net;
 #[path = "../../apps/maps/src/render.rs"]
