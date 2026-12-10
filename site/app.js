@@ -72,7 +72,7 @@ const IT_MSG = {
 "Loading the image list…": "Carico l'elenco dei pezzi dell'immagine…",
 "The bootloader is locked: unlock it first, then try again.": "Il bootloader è bloccato: sbloccalo prima, poi riprova.",
 "Nothing was written.": "Non è stato scritto niente.",
-"Done: Cheip OS is starting. The first start takes a couple of minutes. First password: 147147.": "Fatto: Cheip OS si sta avviando. Il primo avvio richiede un paio di minuti. Prima password: 147147.",
+"Done: Cheip OS is starting. The first start takes a couple of minutes.": "Fatto: Cheip OS si sta avviando. Il primo avvio richiede un paio di minuti.",
 "Restart the phone into fastboot and press Install again.": "Riavvia il telefono in fastboot e premi di nuovo Installa."
 };
 const L = (s) => (document.documentElement.lang === "it" && IT_MSG[s]) || s;
@@ -876,7 +876,7 @@ window.cheipPortInstall = async (dv, ui) => {
       await d.reboot().catch(() => {});
     }
     ui.progress(1);
-    say(L("Done: Cheip OS is starting. The first start takes a couple of minutes. First password: 147147."), "ok");
+    say(L("Done: Cheip OS is starting. The first start takes a couple of minutes."), "ok");
   } catch (e) {
     say(L("Install stopped: ") + (e.message || e) + " " + L("Restart the phone into fastboot and press Install again."), "error");
   }

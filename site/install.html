@@ -324,7 +324,7 @@ window.CHEIP_LANG = "en";
     $("other-guide").hidden = !(d.steps && d.steps.length);
     const one = d.img && d.img.plan && "https://cheipbot.cheipstudio.workers.dev/ports/";
     $("other-warn").hidden = !!one;
-    $("other-btns").hidden = d.status === "ready";
+    $("other-btns").style.display = d.status === "ready" ? "none" : "";
     $("other-warn").textContent = d.img ? "The image is ready: Cheip OS " + d.img.ver + ", built for this phone. Download the files, unpack the .img.xz, then follow the steps with fastboot. The phone is erased: back it up first. First password: 147147." : "Steps written by whoever ports this device, for people who know what they are doing: the port is still in testing and the official image is not out yet.";
     let hand = box;
     if (one) {
@@ -336,7 +336,7 @@ window.CHEIP_LANG = "en";
         ["Back up and charge", "Everything on the phone is erased. Charge it to at least 50%."],
         ["Unlock the bootloader", "Once per phone. If it is already unlocked, skip this.", ["How to unlock it", "https://github.com/cheipstudio-cmyk/cheip-os/blob/main/docs/guides/UNLOCK-BOOTLOADER.md"]],
         ["Start fastboot and connect", how + " " + "Then connect it to this computer with a USB data cable. Chrome or Edge."],
-        ["Press Install", "Pick the phone in the window that opens. About 10 minutes, then Cheip OS starts by itself. First password: 147147."],
+        ["Press Install", "Pick the phone in the window that opens. About 10 minutes, then Cheip OS starts by itself."],
       ].forEach((x) => { const li = mk("li"); li.appendChild(mk("strong", "", x[0])); const p = mk("p", "", x[1]); if (x[2]) { const a = mk("a", "", x[2][0]); a.href = x[2][1]; p.appendChild(document.createTextNode(" ")); p.appendChild(a); } li.appendChild(p); ol.appendChild(li); });
       box.appendChild(ol);
       const wrap = mk("div", "oneclick");

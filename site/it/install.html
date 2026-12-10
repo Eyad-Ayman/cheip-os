@@ -317,7 +317,7 @@ window.CHEIP_LANG = "it";
     $("other-guide").hidden = !(d.steps && d.steps.length);
     const one = d.img && d.img.plan && "https://cheipbot.cheipstudio.workers.dev/ports/";
     $("other-warn").hidden = !!one;
-    $("other-btns").hidden = d.status === "ready";
+    $("other-btns").style.display = d.status === "ready" ? "none" : "";
     $("other-warn").textContent = d.img ? "L\u2019immagine \u00e8 pronta: Cheip OS " + d.img.ver + ", fatta per questo telefono. Scarica i file, estrai il .img.xz, poi segui i passaggi con fastboot. Il telefono viene cancellato: fai prima un backup. Prima password: 147147." : "Passaggi scritti da chi porta questo dispositivo, per chi sa cosa sta facendo: il port \u00e8 ancora in test e l\u2019immagine ufficiale non \u00e8 ancora uscita.";
     let hand = box;
     if (one) {
@@ -329,7 +329,7 @@ window.CHEIP_LANG = "it";
         ["Backup e carica", "Tutto quello che c\u2019\u00e8 sul telefono viene cancellato. Caricalo almeno al 50%."],
         ["Sblocca il bootloader", "Una volta per telefono. Se \u00e8 gi\u00e0 sbloccato, salta.", ["Come sbloccarlo", "https://github.com/cheipstudio-cmyk/cheip-os/blob/main/docs/guides/UNLOCK-BOOTLOADER.md"]],
         ["Avvia fastboot e collega", how + " " + "Poi collegalo a questo computer con un cavo USB dati. Chrome o Edge."],
-        ["Premi Installa", "Scegli il telefono nella finestra che si apre. Circa 10 minuti, poi Cheip OS parte da solo. Prima password: 147147."],
+        ["Premi Installa", "Scegli il telefono nella finestra che si apre. Circa 10 minuti, poi Cheip OS parte da solo."],
       ].forEach((x) => { const li = mk("li"); li.appendChild(mk("strong", "", x[0])); const p = mk("p", "", x[1]); if (x[2]) { const a = mk("a", "", x[2][0]); a.href = x[2][1]; p.appendChild(document.createTextNode(" ")); p.appendChild(a); } li.appendChild(p); ol.appendChild(li); });
       box.appendChild(ol);
       const wrap = mk("div", "oneclick");

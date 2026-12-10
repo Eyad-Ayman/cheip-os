@@ -854,7 +854,7 @@ window.CHEIP_LANG = "{p.lang}";
     $("other-guide").hidden = !(d.steps && d.steps.length);
     const one = d.img && d.img.plan && {json.dumps(PORTS_DL)};
     $("other-warn").hidden = !!one;
-    $("other-btns").hidden = d.status === "ready";
+    $("other-btns").style.display = d.status === "ready" ? "none" : "";
     $("other-warn").textContent = d.img ? {json.dumps(t("The image is ready: Cheip OS ", "L’immagine è pronta: Cheip OS "))} + d.img.ver + {json.dumps(t(", built for this phone. Download the files, unpack the .img.xz, then follow the steps with fastboot. The phone is erased: back it up first. First password: 147147.", ", fatta per questo telefono. Scarica i file, estrai il .img.xz, poi segui i passaggi con fastboot. Il telefono viene cancellato: fai prima un backup. Prima password: 147147."))} : {json.dumps(t('Steps written by whoever ports this device, for people who know what they are doing: the port is still in testing and the official image is not out yet.', 'Passaggi scritti da chi porta questo dispositivo, per chi sa cosa sta facendo: il port è ancora in test e l’immagine ufficiale non è ancora uscita.'))};
     let hand = box;
     if (one) {{
@@ -866,7 +866,7 @@ window.CHEIP_LANG = "{p.lang}";
         [{json.dumps(t("Back up and charge", "Backup e carica"))}, {json.dumps(t("Everything on the phone is erased. Charge it to at least 50%.", "Tutto quello che c’è sul telefono viene cancellato. Caricalo almeno al 50%."))}],
         [{json.dumps(t("Unlock the bootloader", "Sblocca il bootloader"))}, {json.dumps(t("Once per phone. If it is already unlocked, skip this.", "Una volta per telefono. Se è già sbloccato, salta."))}, [{json.dumps(t("How to unlock it", "Come sbloccarlo"))}, {json.dumps(GH + "/blob/main/docs/guides/UNLOCK-BOOTLOADER.md")}]],
         [{json.dumps(t("Start fastboot and connect", "Avvia fastboot e collega"))}, how + " " + {json.dumps(t("Then connect it to this computer with a USB data cable. Chrome or Edge.", "Poi collegalo a questo computer con un cavo USB dati. Chrome o Edge."))}],
-        [{json.dumps(t("Press Install", "Premi Installa"))}, {json.dumps(t("Pick the phone in the window that opens. About 10 minutes, then Cheip OS starts by itself. First password: 147147.", "Scegli il telefono nella finestra che si apre. Circa 10 minuti, poi Cheip OS parte da solo. Prima password: 147147."))}],
+        [{json.dumps(t("Press Install", "Premi Installa"))}, {json.dumps(t("Pick the phone in the window that opens. About 10 minutes, then Cheip OS starts by itself.", "Scegli il telefono nella finestra che si apre. Circa 10 minuti, poi Cheip OS parte da solo."))}],
       ].forEach((x) => {{ const li = mk("li"); li.appendChild(mk("strong", "", x[0])); const p = mk("p", "", x[1]); if (x[2]) {{ const a = mk("a", "", x[2][0]); a.href = x[2][1]; p.appendChild(document.createTextNode(" ")); p.appendChild(a); }} li.appendChild(p); ol.appendChild(li); }});
       box.appendChild(ol);
       const wrap = mk("div", "oneclick");
