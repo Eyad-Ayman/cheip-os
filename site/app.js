@@ -68,7 +68,7 @@ const IT_MSG = {
 "Installing Cheip OS…": "Installazione di Cheip OS…",
 "This image does not have the Lumia 830 and 640 device trees yet: they come with the next release.": "Questa immagine non ha ancora i device tree di Lumia 830 e 640: arrivano con la prossima release.",
 "Not in this image yet": "Non ancora in questa immagine",
-"In testing: the same system as the 735 with this phone's own device tree. Nobody has started it on this model yet: tell us how it goes in the Telegram group.": "In test: lo stesso sistema del 735 con il device tree di questo telefono. Nessuno l'ha ancora avviato su questo modello: facci sapere com'è andata nel gruppo Telegram.",
+"Good: the same Cheip OS as the 735, with this phone's own device tree. Calls, SMS and mobile data come with 0.6.38.": "Bene: lo stesso Cheip OS del 735, con il device tree di questo telefono. Chiamate, SMS e dati mobili arrivano con la 0.6.38.",
 "Loading the image list…": "Carico l'elenco dei pezzi dell'immagine…",
 "The bootloader is locked: unlock it first, then try again.": "Il bootloader è bloccato: sbloccalo prima, poi riprova.",
 "Nothing was written.": "Non è stato scritto niente.",
@@ -128,7 +128,7 @@ function renderModel() {
   if (note) {
     note.dataset.kind = m === "" ? "idle" : modelOk() ? "ok" : "no";
     note.textContent = m === "" ? L("Pick your phone first: the installer only runs on the models Cheip OS supports today.")
-      : m === "830" || m === "640" ? L("In testing: the same system as the 735 with this phone's own device tree. Nobody has started it on this model yet: tell us how it goes in the Telegram group.")
+      : m === "830" || m === "640" ? L("Good: the same Cheip OS as the 735, with this phone's own device tree. Calls, SMS and mobile data come with 0.6.38.")
       : modelOk() ? L("Good: Cheip OS is made for this phone.")
       : L("Not yet. Cheip OS for the 735 can stop another Lumia from starting, so the installer stays locked. Ask in the shop to hear when yours is ready.");
   }

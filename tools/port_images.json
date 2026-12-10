@@ -1,4 +1,5 @@
 {
   "_": "Devices with a one-click image in the pre-release 'ports' (made by the Port images workflow). Add a device here once its image is built; the installer shows the downloads.",
-  "oneplus-fajita": "0.6.37"
+  "oneplus-fajita": "0.6.37",
+  "xiaomi-nitrogen": "0.6.37"
 }

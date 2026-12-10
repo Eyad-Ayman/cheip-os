@@ -28,8 +28,8 @@
     "it": "Touch, home con widget e cartelle, verticale e orizzontale con rotazione automatica, Wi-Fi, Bluetooth (cuffie, casse, auto), trasferimento file USB, microSD, ricarica, grafica GPU, altoparlante, capsula e cuffie, tasti volume, suonerie e sveglie, vibrazione, screenshot, impostazioni rapide, notifiche, blocco con PIN, Detox, luce notturna, luminosità adattiva, tastiera con appunti, browser, Store con app Android e Linux, File, Musica, Radio, Orologio, Calendario, Note, Calcolatrice, Meteo, giochi, aggiornamenti via rete, Windows 10 Mobile resta sul telefono"
    },
    "missing": {
-    "en": "Almost there: calls, SMS, mobile data and GPS (the call audio is ready, the modem is next), camera, NFC, deep sleep",
-    "it": "Quasi pronto: chiamate, SMS, dati mobili e GPS (l’audio delle chiamate è pronto, manca il modem), fotocamera, NFC, sospensione profonda"
+    "en": "Calls, SMS and mobile data arrive with 0.6.38 (the modem already starts and GPS works). Camera, NFC, deep sleep.",
+    "it": "Chiamate, SMS e dati mobili arrivano con la 0.6.38 (il modem parte già e il GPS funziona). Fotocamera, NFC, sospensione profonda."
    },
    "folder": "microsoft-superman-lte"
   },
@@ -37,7 +37,7 @@
    "id": "lumia-830",
    "name": "Lumia 830",
    "maker": "Microsoft / Nokia",
-   "status": "testing",
+   "status": "ready",
    "codename": "microsoft-tesla",
    "arch": "armv7",
    "soc": "Snapdragon 400",
@@ -55,12 +55,12 @@
     ]
    },
    "works": {
-    "en": "The same system as the Lumia 735, with this phone's own device tree. Nobody has started it on this model yet: tell us how it goes in the Telegram group.",
-    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono. Nessuno l'ha ancora avviato su questo modello: facci sapere com'è andata nel gruppo Telegram."
+    "en": "The same system as the Lumia 735, with this phone's own device tree: home, apps, Store, updates over the air. Windows Phone stays on the phone.",
+    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
    },
    "missing": {
-    "en": "To be tried: screen, touch, Wi-Fi, sound. Calls, SMS and mobile data are not ready on any Lumia yet.",
-    "it": "Da provare: schermo, touch, Wi-Fi, audio. Chiamate, SMS e dati mobili non sono ancora pronti su nessun Lumia."
+    "en": "Calls, SMS and mobile data arrive with 0.6.38.",
+    "it": "Chiamate, SMS e dati mobili arrivano con la 0.6.38."
    },
    "folder": "microsoft-superman-lte",
    "model": "830"
@@ -69,7 +69,7 @@
    "id": "lumia-640",
    "name": "Lumia 640 LTE",
    "maker": "Microsoft / Nokia",
-   "status": "testing",
+   "status": "ready",
    "codename": "microsoft-dempsey",
    "arch": "armv7",
    "soc": "Snapdragon 400",
@@ -87,12 +87,12 @@
     ]
    },
    "works": {
-    "en": "The same system as the Lumia 735, with this phone's own device tree. Nobody has started it on this model yet: tell us how it goes in the Telegram group.",
-    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono. Nessuno l'ha ancora avviato su questo modello: facci sapere com'è andata nel gruppo Telegram."
+    "en": "The same system as the Lumia 735, with this phone's own device tree: home, apps, Store, updates over the air. Windows Phone stays on the phone.",
+    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
    },
    "missing": {
-    "en": "To be tried: screen, touch, Wi-Fi, sound. Calls, SMS and mobile data are not ready on any Lumia yet.",
-    "it": "Da provare: schermo, touch, Wi-Fi, audio. Chiamate, SMS e dati mobili non sono ancora pronti su nessun Lumia."
+    "en": "Calls, SMS and mobile data arrive with 0.6.38.",
+    "it": "Chiamate, SMS e dati mobili arrivano con la 0.6.38."
    },
    "folder": "microsoft-superman-lte",
    "model": "640"

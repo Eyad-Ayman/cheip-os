@@ -183,8 +183,11 @@ def ports_in_progress():
     for d in DEVICES:
         if d.get("folder") in found:
             d["img"] = img(d["folder"])
+            # a one-click image in the installer: ready for everyone
+            if d["img"] and d["img"].get("plan"):
+                d["status"] = "ready"
     prs = {}
-    out = [_hw_fill(_port(c, i) | {"maintainer": _clean(i.get("maintainer"), 40), "status": "testing", "hw": _hw(i), "steps": _steps(c), "img": img(c)}) for c, i in found.items() if c not in known]
+    out = [_hw_fill(_port(c, i) | {"maintainer": _clean(i.get("maintainer"), 40), "status": "ready" if (img(c) or {}).get("plan") else "testing", "hw": _hw(i), "steps": _steps(c), "img": img(c)}) for c, i in found.items() if c not in known]
 
     # the Telegram bot reads this list from the site: devices, merged ports,
     # what works on each (feature names from its device.json)
@@ -749,7 +752,7 @@ def install(p):
       <p class="warn" id="other-warn"></p>
       <div id="other-ways"></div>
     </div>
-    <div class="btns">
+    <div class="btns" id="other-btns">
       <a class="btn ink" href="{GH}/issues/new?template=device.yml">{t('Ask for this phone', 'Chiedi questo telefono')}</a>
       <a class="btn ghost" style="color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)" href="{GH}/blob/main/docs/{t('PORT-WITH-CLAUDE.md', 'PORT-WITH-CLAUDE.it.md')}">{t('Port it yourself with Claude', 'Portalo tu con Claude')}</a>
     </div>
@@ -810,7 +813,7 @@ window.CHEIP_LANG = "{p.lang}";
       setTimeout(() => $("lumia-735-panel").scrollIntoView({{ behavior: "smooth" }}), 60);
     }} else {{
       $("other-name").textContent = d.name;
-      $("other-text").textContent = d.status === "testing" ? say.testing : say.soon;
+      $("other-text").textContent = d.status === "ready" ? say.ready : d.status === "testing" ? say.testing : say.soon;
       guide(d);
       $("other-st").textContent = ST[d.status]; $("other-st").className = "st " + d.status;
       $("other-by").replaceChildren();
@@ -849,13 +852,28 @@ window.CHEIP_LANG = "{p.lang}";
   function guide(d) {{
     const box = $("other-ways"); box.textContent = "";
     $("other-guide").hidden = !(d.steps && d.steps.length);
+    const one = d.img && d.img.plan && {json.dumps(PORTS_DL)};
+    $("other-warn").hidden = !!one;
+    $("other-btns").hidden = d.status === "ready";
     $("other-warn").textContent = d.img ? {json.dumps(t("The image is ready: Cheip OS ", "L’immagine è pronta: Cheip OS "))} + d.img.ver + {json.dumps(t(", built for this phone. Download the files, unpack the .img.xz, then follow the steps with fastboot. The phone is erased: back it up first. First password: 147147.", ", fatta per questo telefono. Scarica i file, estrai il .img.xz, poi segui i passaggi con fastboot. Il telefono viene cancellato: fai prima un backup. Prima password: 147147."))} : {json.dumps(t('Steps written by whoever ports this device, for people who know what they are doing: the port is still in testing and the official image is not out yet.', 'Passaggi scritti da chi porta questo dispositivo, per chi sa cosa sta facendo: il port è ancora in test e l’immagine ufficiale non è ancora uscita.'))};
-    if (d.img && d.img.plan && {json.dumps(PORTS_DL)}) {{
-      const one = mk("div", "oneclick");
-      const go = mk("button", "btn solid", {json.dumps(t("Install Cheip OS", "Installa Cheip OS"))});
-      const st = mk("p", "note", {json.dumps(t("Start the phone in fastboot mode, connect it to this computer with the cable, then press Install. Chrome or Edge.", "Avvia il telefono in modalità fastboot, collegalo a questo computer con il cavo, poi premi Installa. Chrome o Edge."))});
+    let hand = box;
+    if (one) {{
+      // the porter's own first step says how this phone gets into fastboot
+      const fb = ((d.steps || [])[0] || {{ steps: [] }}).steps.find((x) => /fastboot/i.test(x.t + " " + x.b));
+      const how = fb ? fb.b : {json.dumps(t("Turn the phone off, then start it in fastboot mode with its key combination.", "Spegni il telefono, poi avvialo in modalità fastboot con la sua combinazione di tasti."))};
+      const ol = mk("ol", "steps");
+      [
+        [{json.dumps(t("Back up and charge", "Backup e carica"))}, {json.dumps(t("Everything on the phone is erased. Charge it to at least 50%.", "Tutto quello che c’è sul telefono viene cancellato. Caricalo almeno al 50%."))}],
+        [{json.dumps(t("Unlock the bootloader", "Sblocca il bootloader"))}, {json.dumps(t("Once per phone. If it is already unlocked, skip this.", "Una volta per telefono. Se è già sbloccato, salta."))}, [{json.dumps(t("How to unlock it", "Come sbloccarlo"))}, {json.dumps(GH + "/blob/main/docs/guides/UNLOCK-BOOTLOADER.md")}]],
+        [{json.dumps(t("Start fastboot and connect", "Avvia fastboot e collega"))}, how + " " + {json.dumps(t("Then connect it to this computer with a USB data cable. Chrome or Edge.", "Poi collegalo a questo computer con un cavo USB dati. Chrome o Edge."))}],
+        [{json.dumps(t("Press Install", "Premi Installa"))}, {json.dumps(t("Pick the phone in the window that opens. About 10 minutes, then Cheip OS starts by itself. First password: 147147.", "Scegli il telefono nella finestra che si apre. Circa 10 minuti, poi Cheip OS parte da solo. Prima password: 147147."))}],
+      ].forEach((x) => {{ const li = mk("li"); li.appendChild(mk("strong", "", x[0])); const p = mk("p", "", x[1]); if (x[2]) {{ const a = mk("a", "", x[2][0]); a.href = x[2][1]; p.appendChild(document.createTextNode(" ")); p.appendChild(a); }} li.appendChild(p); ol.appendChild(li); }});
+      box.appendChild(ol);
+      const wrap = mk("div", "oneclick");
+      const go = mk("button", "btn solid", {json.dumps(t("Install Cheip OS", "Installa Cheip OS"))} + " " + d.img.ver);
       const pb = mk("div", "bar"); pb.appendChild(mk("i"));
-      one.appendChild(go); one.appendChild(pb); one.appendChild(st); box.appendChild(one);
+      const st = mk("p", "note");
+      wrap.appendChild(go); wrap.appendChild(pb); wrap.appendChild(st); box.appendChild(wrap);
       go.onclick = async () => {{
         if (!window.cheipPortInstall) return;
         go.disabled = true;
@@ -866,11 +884,15 @@ window.CHEIP_LANG = "{p.lang}";
         }});
         go.disabled = false;
       }};
+      // by hand, for who wants it: the files and the porter's steps, closed
+      hand = document.createElement("details"); hand.className = "way";
+      hand.appendChild(mk("summary", "", {json.dumps(t("Install by hand (advanced)", "Installa a mano (avanzato)"))}));
+      box.appendChild(hand);
     }}
     if (d.img) {{
       const dl = mk("div", "btns");
       d.img.files.forEach((f) => {{ const a = mk("a", "btn tonal small", f[0]); a.href = f[1]; dl.appendChild(a); }});
-      box.appendChild(dl);
+      hand.appendChild(dl);
     }}
     (d.steps || []).forEach((w, n) => {{
       const det = document.createElement("details"); det.className = "way"; det.open = n === 0;
@@ -884,7 +906,8 @@ window.CHEIP_LANG = "{p.lang}";
       w.steps.forEach((x) => {{ const li = mk("li"); if (x.t) li.appendChild(mk("strong", "", x.t)); if (x.b) li.appendChild(mk("p", "", x.b)); ol.appendChild(li); }});
       det.appendChild(ol);
       if (w.back) {{ det.appendChild(mk("p", "lbl", {json.dumps(t("To go back", "Per tornare indietro"))})); det.appendChild(mk("p", "sum", w.back)); }}
-      box.appendChild(det);
+      if (hand !== box) det.open = false;
+      hand.appendChild(det);
     }});
   }}
   function models() {{

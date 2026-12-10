@@ -29,8 +29,8 @@
    "id": "lumia-830",
    "name": "Lumia 830",
    "maker": "Microsoft / Nokia",
-   "status": "testing",
-   "maintainer": "cheipstudio-cmyk",
+   "status": "ready",
+   "maintainer": null,
    "folder": "microsoft-superman-lte",
    "works": [
     "display",
@@ -54,8 +54,8 @@
    "id": "lumia-640",
    "name": "Lumia 640 LTE",
    "maker": "Microsoft / Nokia",
-   "status": "testing",
-   "maintainer": "cheipstudio-cmyk",
+   "status": "ready",
+   "maintainer": null,
    "folder": "microsoft-superman-lte",
    "works": [
     "display",
@@ -194,7 +194,7 @@
    "id": "oneplus-fajita",
    "name": "OnePlus 6T",
    "maker": "OnePlus",
-   "status": "testing",
+   "status": "ready",
    "maintainer": "adewaleafolabi",
    "folder": "oneplus-fajita",
    "works": [
@@ -288,7 +288,7 @@
    "id": "xiaomi-nitrogen",
    "name": "Mi MAX 3",
    "maker": "Mi",
-   "status": "testing",
+   "status": "ready",
    "maintainer": "XerlB",
    "folder": "xiaomi-nitrogen",
    "works": [
