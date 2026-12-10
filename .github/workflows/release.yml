@@ -697,7 +697,10 @@ jobs:
         if: failure()
         run: |
           tail -n 400 "$WORK/log.txt" > ci-log.txt 2>&1 || true
-          cat ci-log.txt | tail -n 200
+          echo "== righe di errore apk =="
+          grep -nE "ERROR|unable to select|no such package|breaks:|conflicts:|satisfies:" "$WORK/log.txt" | grep -vE "^\s*[0-9]+:\s+\S+-r[0-9]+\[" | tail -n 60 || true
+          echo "== coda del log (senza le liste required by) =="
+          grep -vE "^\s+\S+-r[0-9]+\[" ci-log.txt | tail -n 120
 
       # Public copy of the failure log (job logs need a GitHub login to read)
       - name: Pubblica il log dell'errore
