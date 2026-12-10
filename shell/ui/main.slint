@@ -657,7 +657,7 @@ export component AppWindow inherits Window {
             Icon { d: Shell.headsup.glyph; size: 24px; tint: Theme.on-primary-container; }
         }
         VerticalLayout {
-            x: 70px; width: parent.width - 86px; alignment: center; spacing: 2px;
+            x: 70px; width: parent.width - (Math.mod(Shell.headsup.actions, 2) == 1 ? 136px : 86px); alignment: center; spacing: 2px;
             HorizontalLayout {
                 spacing: 6px;
                 Text { text: Shell.headsup.app; color: Theme.on-surface; font-family: Theme.body; font-size: 15px; font-weight: 600; overflow: elide; }
@@ -673,6 +673,69 @@ export component AppWindow inherits Window {
                     if (headsup.lift > 24px) { Shell.headsup-shown = false; }
                     else if (headsup.lift < 4px) { Shell.headsup-shown = false; Shell.open-notification(Shell.headsup.id); }
                     headsup.lift = 0px;
+                }
+            }
+        }
+        if Math.mod(Shell.headsup.actions, 2) == 1: Rectangle {
+            x: parent.width - 62px; y: 18px; width: 44px; height: 44px; border-radius: 22px;
+            background: hr.pressed ? Theme.secondary-container.darker(0.12) : Theme.secondary-container;
+            Icon { d: Icons.reply; size: 20px; tint: Theme.on-secondary-container; }
+            hr := TouchArea { clicked => { Shell.quick-reply = Shell.headsup; Shell.headsup-shown = false; Shell.quick-reply-open = true; } }
+        }
+    }
+
+    // Reply from a notification: the message and a field at the top, the
+    // keyboard opens under it, nothing covers what you type
+    if Shell.quick-reply-open: Rectangle {
+        background: #000000.with-alpha(0.45);
+        TouchArea { clicked => { Shell.quick-reply-open = false; } }
+    }
+    if Shell.quick-reply-open: Rectangle {
+        property <bool> shown: false;
+        init => { self.shown = true; qi.focus(); }
+        width: min(root.width - 16px, 560px);
+        x: (root.width - self.width) / 2;
+        y: self.shown ? 8px : -40px;
+        opacity: self.shown ? 1 : 0;
+        animate y, opacity { duration: Theme.lite ? 0ms : 320ms; easing: spring(0.3); }
+        height: qcol.preferred-height + 28px;
+        border-radius: 28px; background: Theme.container-high;
+        drop-shadow-blur: (Theme.lite || Theme.flat) ? 0px : 18px; drop-shadow-offset-y: 6px; drop-shadow-color: #00000050;
+        TouchArea { }
+        qcol := VerticalLayout {
+            x: 14px; y: 14px; width: parent.width - 28px; spacing: 12px;
+            HorizontalLayout {
+                spacing: 12px; height: 40px;
+                Rectangle {
+                    width: 40px; border-radius: 20px; background: Theme.primary-container;
+                    Icon { d: Shell.quick-reply.glyph; size: 22px; tint: Theme.on-primary-container; }
+                }
+                Text { text: Shell.quick-reply.app; vertical-alignment: center; color: Theme.on-surface; font-family: Theme.body; font-size: 16px; font-weight: 600; overflow: elide; horizontal-stretch: 1; }
+                Rectangle {
+                    width: 40px; border-radius: 20px; background: qx.pressed ? Theme.container-highest : transparent;
+                    Icon { d: Icons.close; size: 22px; tint: Theme.on-surface-variant; }
+                    qx := TouchArea { clicked => { Shell.quick-reply-open = false; } }
+                }
+            }
+            Text {
+                text: Shell.quick-reply.text; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 15px;
+                wrap: word-wrap; overflow: elide; max-height: 84px;
+            }
+            Rectangle {
+                height: 50px; border-radius: 25px; background: Theme.container-highest;
+                border-width: qi.has-focus ? 2px : 0px; border-color: Theme.primary;
+                qi := TextInput {
+                    x: 18px; width: parent.width - 76px; height: parent.height; vertical-alignment: center; single-line: true;
+                    color: Theme.on-surface; font-family: Theme.body; font-size: 16px;
+                    accepted => { if (self.text != "") { Shell.notif-reply(Shell.quick-reply.id, self.text); Shell.quick-reply-open = false; } }
+                }
+                if qi.text == "": Text { x: 18px; height: parent.height; vertical-alignment: center; text: @tr("Write an answer"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 16px; }
+                Rectangle {
+                    x: parent.width - 46px; y: 4px; width: 42px; height: 42px; border-radius: 21px;
+                    background: qi.text == "" ? Theme.container-high : (qs.pressed ? Theme.primary.darker(0.15) : Theme.primary);
+                    animate background { duration: Theme.fast; }
+                    Icon { d: Icons.send-f; size: 20px; tint: qi.text == "" ? Theme.on-surface-variant : Theme.on-primary; }
+                    qs := TouchArea { clicked => { if (qi.text != "") { Shell.notif-reply(Shell.quick-reply.id, qi.text); Shell.quick-reply-open = false; } } }
                 }
             }
         }

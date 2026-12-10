@@ -7,7 +7,7 @@ msgstr ""
 msgid "Version "
 msgstr "Versione "
 
-#: shell/ui/appopts.slint:90 shell/ui/files.slint:720 shell/ui/screens.slint:2234
+#: shell/ui/appopts.slint:90 shell/ui/files.slint:720 shell/ui/screens.slint:2223
 msgid "Install"
 msgstr "Installa"
 
@@ -19,7 +19,7 @@ msgstr "Aggiorna"
 msgid "Store page"
 msgstr "Pagina dello Store"
 
-#: shell/ui/appopts.slint:93 shell/ui/screens.slint:1617
+#: shell/ui/appopts.slint:93 shell/ui/screens.slint:1606
 msgid "Remove"
 msgstr "Rimuovi"
 
@@ -110,7 +110,7 @@ msgstr "Annulla"
 msgid "Save"
 msgstr "Salva"
 
-#: shell/ui/apps.slint:319 shell/ui/screens.slint:668 shell/ui/screens.slint:1485
+#: shell/ui/apps.slint:319 shell/ui/screens.slint:657 shell/ui/screens.slint:1474
 msgid "Notes"
 msgstr "Note"
 
@@ -178,7 +178,7 @@ msgstr "Connessione…"
 msgid "LIVE"
 msgstr "IN DIRETTA"
 
-#: shell/ui/audio.slint:123 shell/ui/screens.slint:666 apps/novagram/src/tg.rs:348
+#: shell/ui/audio.slint:123 shell/ui/screens.slint:655 apps/novagram/src/tg.rs:348
 msgid "Music"
 msgstr "Musica"
 
@@ -290,7 +290,7 @@ msgstr "Nessuna città con questo nome"
 msgid "Clock"
 msgstr "Orologio"
 
-#: shell/ui/clock.slint:491 shell/ui/clock.slint:517 shell/ui/screens.slint:2183
+#: shell/ui/clock.slint:491 shell/ui/clock.slint:517 shell/ui/screens.slint:2172
 msgid "Timer"
 msgstr "Timer"
 
@@ -306,11 +306,11 @@ msgstr "Ferma"
 msgid "Snooze"
 msgstr "Posponi"
 
-#: shell/ui/data.slint:837 shell/ui/files.slint:142 apps/code/ui/app.slint:282
+#: shell/ui/data.slint:841 shell/ui/files.slint:142 apps/code/ui/app.slint:282
 msgid "Files"
 msgstr "File"
 
-#: shell/ui/data.slint:968 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
+#: shell/ui/data.slint:972 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
 msgid "Settings"
 msgstr "Impostazioni"
 
@@ -370,7 +370,7 @@ msgstr "Avvia Detox"
 msgid "Apps in Detox"
 msgstr "App in Detox"
 
-#: shell/ui/detox.slint:352 shell/ui/files.slint:714 shell/ui/screens.slint:967
+#: shell/ui/detox.slint:352 shell/ui/files.slint:714 shell/ui/screens.slint:956
 msgid "Done"
 msgstr "Fatto"
 
@@ -702,7 +702,7 @@ msgstr "  a "
 msgid "Show as web page"
 msgstr "Mostra come pagina web"
 
-#: shell/ui/mail.slint:318 shell/ui/screens.slint:87 apps/novagram/src/ui.rs:207
+#: shell/ui/mail.slint:318 shell/ui/screens.slint:89 apps/novagram/src/ui.rs:207
 msgid "Reply"
 msgstr "Rispondi"
 
@@ -734,55 +734,59 @@ msgstr ", aggiornato ogni pochi secondi"
 msgid "Cheip OS"
 msgstr "Cheip OS"
 
-#: shell/ui/main.slint:877
+#: shell/ui/main.slint:732
+msgid "Write an answer"
+msgstr "Scrivi una risposta"
+
+#: shell/ui/main.slint:940
 msgid "Power off"
 msgstr "Spegni"
 
-#: shell/ui/main.slint:878 shell/ui/screens.slint:2234
+#: shell/ui/main.slint:941 shell/ui/screens.slint:2223
 msgid "Restart"
 msgstr "Riavvia"
 
-#: shell/ui/main.slint:879
+#: shell/ui/main.slint:942
 msgid "Lock"
 msgstr "Blocca"
 
-#: shell/ui/main.slint:906
+#: shell/ui/main.slint:969
 msgid "Restarting"
 msgstr "Riavvio"
 
-#: shell/ui/main.slint:906
+#: shell/ui/main.slint:969
 msgid "Powering off"
 msgstr "Spegnimento"
 
-#: shell/ui/main.slint:925 shell/ui/screens.slint:2224 shell/ui/settings.slint:333
+#: shell/ui/main.slint:988 shell/ui/screens.slint:2213 shell/ui/settings.slint:333
 msgid "Cheip OS "
 msgstr "Cheip OS "
 
-#: shell/ui/main.slint:925
+#: shell/ui/main.slint:988
 msgid " is ready"
 msgstr " è pronto"
 
-#: shell/ui/main.slint:930
+#: shell/ui/main.slint:993
 msgid "Restart the "
 msgstr "Riavvia il "
 
-#: shell/ui/main.slint:930
+#: shell/ui/main.slint:993
 msgid " to finish the update. Your apps and data stay as they are."
 msgstr " per finire l'aggiornamento. App e dati restano come sono."
 
-#: shell/ui/main.slint:935
+#: shell/ui/main.slint:998
 msgid "Later"
 msgstr "Più tardi"
 
-#: shell/ui/main.slint:936 shell/ui/settings.slint:814
+#: shell/ui/main.slint:999 shell/ui/settings.slint:814
 msgid "Restart now"
 msgstr "Riavvia ora"
 
-#: shell/ui/main.slint:958 shell/ui/screens.slint:925
+#: shell/ui/main.slint:1021 shell/ui/screens.slint:914
 msgid "Charging · "
 msgstr "In carica · "
 
-#: shell/ui/main.slint:958 shell/ui/screens.slint:664 shell/ui/screens.slint:925
+#: shell/ui/main.slint:1021 shell/ui/screens.slint:653 shell/ui/screens.slint:914
 msgid "Charging"
 msgstr "In carica"
 
@@ -1010,371 +1014,367 @@ msgstr "Salva qui"
 msgid "Send "
 msgstr "Invia "
 
-#: shell/ui/screens.slint:93
+#: shell/ui/screens.slint:97
 msgid "Play"
 msgstr "Riproduci"
 
-#: shell/ui/screens.slint:105
-msgid "Write an answer"
-msgstr "Scrivi una risposta"
-
-#: shell/ui/screens.slint:233
+#: shell/ui/screens.slint:222
 msgid "They don't match, try again"
 msgstr "Non corrispondono, riprova"
 
-#: shell/ui/screens.slint:233
+#: shell/ui/screens.slint:222
 msgid "Wrong PIN"
 msgstr "PIN sbagliato"
 
-#: shell/ui/screens.slint:233
+#: shell/ui/screens.slint:222
 msgid "Wrong pattern"
 msgstr "Sequenza sbagliata"
 
-#: shell/ui/screens.slint:234
+#: shell/ui/screens.slint:223
 msgid "Choose a PIN (4 to 8 digits)"
 msgstr "Scegli un PIN (da 4 a 8 cifre)"
 
-#: shell/ui/screens.slint:234
+#: shell/ui/screens.slint:223
 msgid "Draw a pattern (4 dots or more)"
 msgstr "Disegna una sequenza (4 punti o più)"
 
-#: shell/ui/screens.slint:234
+#: shell/ui/screens.slint:223
 msgid "Type it again"
 msgstr "Scrivilo di nuovo"
 
-#: shell/ui/screens.slint:234
+#: shell/ui/screens.slint:223
 msgid "Draw it again"
 msgstr "Disegnala di nuovo"
 
-#: shell/ui/screens.slint:235
+#: shell/ui/screens.slint:224
 msgid "Enter your PIN"
 msgstr "Inserisci il PIN"
 
-#: shell/ui/screens.slint:235
+#: shell/ui/screens.slint:224
 msgid "Draw your pattern"
 msgstr "Disegna la sequenza"
 
-#: shell/ui/screens.slint:414
+#: shell/ui/screens.slint:403
 msgid "Detox on"
 msgstr "Detox attivo"
 
-#: shell/ui/screens.slint:431
+#: shell/ui/screens.slint:420
 msgid "Unlock to see it"
 msgstr "Sblocca per vederla"
 
-#: shell/ui/screens.slint:465
+#: shell/ui/screens.slint:454
 msgid "Unlock to open it"
 msgstr "Sblocca per aprirla"
 
-#: shell/ui/screens.slint:465
+#: shell/ui/screens.slint:454
 msgid "Swipe up to unlock"
 msgstr "Scorri in su per sbloccare"
 
-#: shell/ui/screens.slint:528 shell/ui/screens.slint:674
+#: shell/ui/screens.slint:517 shell/ui/screens.slint:663
 msgid "No events"
 msgstr "Nessun evento"
 
-#: shell/ui/screens.slint:529 shell/ui/screens.slint:673
+#: shell/ui/screens.slint:518 shell/ui/screens.slint:662
 msgid "Nothing playing"
 msgstr "Niente in riproduzione"
 
-#: shell/ui/screens.slint:530
+#: shell/ui/screens.slint:519
 msgid "of "
 msgstr "di "
 
-#: shell/ui/screens.slint:530
+#: shell/ui/screens.slint:519
 msgid " MB, Android "
 msgstr " MB, Android "
 
-#: shell/ui/screens.slint:664 shell/ui/screens.slint:1487 shell/ui/screens.slint:1548
+#: shell/ui/screens.slint:653 shell/ui/screens.slint:1476 shell/ui/screens.slint:1537
 msgid "Memory"
 msgstr "Memoria"
 
-#: shell/ui/screens.slint:664 shell/ui/screens.slint:1486 shell/ui/screens.slint:1549
+#: shell/ui/screens.slint:653 shell/ui/screens.slint:1475 shell/ui/screens.slint:1538
 msgid "Battery"
 msgstr "Batteria"
 
-#: shell/ui/screens.slint:665 shell/ui/screens.slint:1488 shell/ui/settings.slint:321
+#: shell/ui/screens.slint:654 shell/ui/screens.slint:1477 shell/ui/settings.slint:321
 msgid "Storage"
 msgstr "Spazio"
 
-#: shell/ui/screens.slint:665 shell/ui/screens.slint:1481 shell/ui/screens.slint:1546
+#: shell/ui/screens.slint:654 shell/ui/screens.slint:1470 shell/ui/screens.slint:1535
 msgid "Weather"
 msgstr "Meteo"
 
-#: shell/ui/screens.slint:666
+#: shell/ui/screens.slint:655
 msgid "Playing"
 msgstr "In riproduzione"
 
-#: shell/ui/screens.slint:666
+#: shell/ui/screens.slint:655
 msgid "Paused"
 msgstr "In pausa"
 
-#: shell/ui/screens.slint:667 shell/src/controller.rs:139
+#: shell/ui/screens.slint:656 shell/src/controller.rs:139
 msgid "Calendar"
 msgstr "Calendario"
 
-#: shell/ui/screens.slint:675
+#: shell/ui/screens.slint:664
 msgid "None set"
 msgstr "Nessuna impostata"
 
-#: shell/ui/screens.slint:676
+#: shell/ui/screens.slint:665
 msgid "No notes"
 msgstr "Nessuna nota"
 
-#: shell/ui/screens.slint:678
+#: shell/ui/screens.slint:667
 msgid "System "
 msgstr "Sistema "
 
-#: shell/ui/screens.slint:925
+#: shell/ui/screens.slint:914
 msgid "Alarm "
 msgstr "Sveglia "
 
-#: shell/ui/screens.slint:925
+#: shell/ui/screens.slint:914
 msgid "Battery level not available"
 msgstr "Livello batteria non disponibile"
 
-#: shell/ui/screens.slint:925
+#: shell/ui/screens.slint:914
 msgid "% battery"
 msgstr "% di batteria"
 
-#: shell/ui/screens.slint:960
+#: shell/ui/screens.slint:949
 msgid "Widget"
 msgstr "Widget"
 
-#: shell/ui/screens.slint:973
+#: shell/ui/screens.slint:962
 msgid "Hold and drag to rearrange"
 msgstr "Tieni premuto e trascina per riordinare"
 
-#: shell/ui/screens.slint:1482 shell/ui/screens.slint:1551
+#: shell/ui/screens.slint:1471 shell/ui/screens.slint:1540
 msgid "Now playing"
 msgstr "In riproduzione"
 
-#: shell/ui/screens.slint:1483 shell/ui/screens.slint:1550
+#: shell/ui/screens.slint:1472 shell/ui/screens.slint:1539
 msgid "Next event"
 msgstr "Prossimo evento"
 
-#: shell/ui/screens.slint:1497
+#: shell/ui/screens.slint:1486
 msgid "Widgets"
 msgstr "Widget"
 
-#: shell/ui/screens.slint:1500
+#: shell/ui/screens.slint:1489
 msgid "Four at most: remove one first"
 msgstr "Al massimo quattro: prima togline uno"
 
-#: shell/ui/screens.slint:1500
+#: shell/ui/screens.slint:1489
 msgid "Tap + to add, hold to move"
 msgstr "Tocca + per aggiungere, tieni premuto per spostare"
 
-#: shell/ui/screens.slint:1512
+#: shell/ui/screens.slint:1501
 msgid "Big clock"
 msgstr "Orologio grande"
 
-#: shell/ui/screens.slint:1513
+#: shell/ui/screens.slint:1502
 msgid "Clock and three readings"
 msgstr "Orologio e tre informazioni"
 
-#: shell/ui/screens.slint:1517 shell/ui/screens.slint:1529
+#: shell/ui/screens.slint:1506 shell/ui/screens.slint:1518
 msgid "On home"
 msgstr "Sulla home"
 
-#: shell/ui/screens.slint:1517 shell/ui/webchrome.slint:317
+#: shell/ui/screens.slint:1506 shell/ui/webchrome.slint:317
 msgid "Add"
 msgstr "Aggiungi"
 
-#: shell/ui/screens.slint:1547
+#: shell/ui/screens.slint:1536
 msgid "Next alarm"
 msgstr "Prossima sveglia"
 
-#: shell/ui/screens.slint:1558
+#: shell/ui/screens.slint:1547
 msgid "Customize big clock"
 msgstr "Personalizza l'orologio grande"
 
-#: shell/ui/screens.slint:1569 shell/ui/screens.slint:1657
+#: shell/ui/screens.slint:1558 shell/ui/screens.slint:1646
 msgid "Background"
 msgstr "Sfondo"
 
-#: shell/ui/screens.slint:1570 shell/ui/screens.slint:1658
+#: shell/ui/screens.slint:1559 shell/ui/screens.slint:1647
 msgid "Glass"
 msgstr "Vetro"
 
-#: shell/ui/screens.slint:1571 shell/ui/screens.slint:1659
+#: shell/ui/screens.slint:1560 shell/ui/screens.slint:1648
 msgid "Solid"
 msgstr "Pieno"
 
-#: shell/ui/screens.slint:1578 shell/ui/screens.slint:1666
+#: shell/ui/screens.slint:1567 shell/ui/screens.slint:1655
 msgid "Colour"
 msgstr "Colore"
 
-#: shell/ui/screens.slint:1590
+#: shell/ui/screens.slint:1579
 msgid "Clock size"
 msgstr "Dimensione orologio"
 
-#: shell/ui/screens.slint:1597
+#: shell/ui/screens.slint:1586
 msgid "Shows (up to three)"
 msgstr "Mostra (fino a tre)"
 
-#: shell/ui/screens.slint:1630
+#: shell/ui/screens.slint:1619
 msgid "Show the description"
 msgstr "Mostra la descrizione"
 
-#: shell/ui/screens.slint:1631
+#: shell/ui/screens.slint:1620
 msgid "Show the time of the event"
 msgstr "Mostra l'ora dell'evento"
 
-#: shell/ui/screens.slint:1632
+#: shell/ui/screens.slint:1621
 msgid "Show the artist"
 msgstr "Mostra l'artista"
 
-#: shell/ui/screens.slint:1633
+#: shell/ui/screens.slint:1622
 msgid "Show system, Android and swap"
 msgstr "Mostra sistema, Android e swap"
 
-#: shell/ui/screens.slint:1633 shell/ui/screens.slint:1634 shell/ui/screens.slint:1635
+#: shell/ui/screens.slint:1622 shell/ui/screens.slint:1623 shell/ui/screens.slint:1624
 msgid "Show the bar"
 msgstr "Mostra la barra"
 
-#: shell/ui/screens.slint:1646
+#: shell/ui/screens.slint:1635
 msgid "Customize "
 msgstr "Personalizza "
 
-#: shell/ui/screens.slint:1677 apps/code/ui/app.slint:560
+#: shell/ui/screens.slint:1666 apps/code/ui/app.slint:560
 msgid "Text size"
 msgstr "Dimensione testo"
 
-#: shell/ui/screens.slint:1684
+#: shell/ui/screens.slint:1673
 msgid "Shows"
 msgstr "Mostra"
 
-#: shell/ui/screens.slint:1735 shell/ui/screens.slint:1751
+#: shell/ui/screens.slint:1724 shell/ui/screens.slint:1740
 msgid "Edit home screen"
 msgstr "Modifica la home"
 
-#: shell/ui/screens.slint:1739
+#: shell/ui/screens.slint:1728
 msgid "Delete folder"
 msgstr "Elimina cartella"
 
-#: shell/ui/screens.slint:1743
+#: shell/ui/screens.slint:1732
 msgid "Dock is full"
 msgstr "Il dock è pieno"
 
-#: shell/ui/screens.slint:1743
+#: shell/ui/screens.slint:1732
 msgid "Add to dock"
 msgstr "Aggiungi al dock"
 
-#: shell/ui/screens.slint:1747
+#: shell/ui/screens.slint:1736
 msgid "Remove from dock"
 msgstr "Togli dal dock"
 
-#: shell/ui/screens.slint:1755 shell/ui/settings.slint:838
+#: shell/ui/screens.slint:1744 shell/ui/settings.slint:838
 msgid "App info"
 msgstr "Info app"
 
-#: shell/ui/screens.slint:1759 shell/ui/screens.slint:1797 shell/ui/settings.slint:853
+#: shell/ui/screens.slint:1748 shell/ui/screens.slint:1786 shell/ui/settings.slint:853
 msgid "Uninstall"
 msgstr "Disinstalla"
 
-#: shell/ui/screens.slint:1786
+#: shell/ui/screens.slint:1775
 msgid "Uninstall "
 msgstr "Disinstallare "
 
-#: shell/ui/screens.slint:1787
+#: shell/ui/screens.slint:1776
 msgid "The app and all its data are removed from the "
 msgstr "L'app e tutti i suoi dati vengono rimossi dal "
 
-#: shell/ui/screens.slint:1787
+#: shell/ui/screens.slint:1776
 msgid ". You can install it again from the Store."
 msgstr ". Puoi reinstallarla dallo Store."
 
-#: shell/ui/screens.slint:1932
+#: shell/ui/screens.slint:1921
 msgid "Let go to put it on the home"
 msgstr "Lascia per metterla sulla home"
 
-#: shell/ui/screens.slint:1932
+#: shell/ui/screens.slint:1921
 msgid "Hold an app and drag it out"
 msgstr "Tieni premuta un'app e trascinala fuori"
 
-#: shell/ui/screens.slint:1957
+#: shell/ui/screens.slint:1946
 msgid "On"
 msgstr "Attivo"
 
-#: shell/ui/screens.slint:1957 shell/src/ctl_settings.rs:772
+#: shell/ui/screens.slint:1946 shell/src/ctl_settings.rs:772
 msgid "Off"
 msgstr "Disattivo"
 
-#: shell/ui/screens.slint:1994
+#: shell/ui/screens.slint:1983
 msgid "Edit tiles"
 msgstr "Modifica riquadri"
 
-#: shell/ui/screens.slint:1996
+#: shell/ui/screens.slint:1985
 msgid "Reset"
 msgstr "Ripristina"
 
-#: shell/ui/screens.slint:2005
+#: shell/ui/screens.slint:1994
 msgid "Hold and drag to move · tap − to remove"
 msgstr "Tieni premuto e trascina per spostare · tocca − per togliere"
 
-#: shell/ui/screens.slint:2055
+#: shell/ui/screens.slint:2044
 msgid "Add tiles"
 msgstr "Aggiungi riquadri"
 
-#: shell/ui/screens.slint:2058
+#: shell/ui/screens.slint:2047
 msgid "Every tile is in use"
 msgstr "Tutti i riquadri sono già in uso"
 
-#: shell/ui/screens.slint:2170
+#: shell/ui/screens.slint:2159
 msgid "No notifications"
 msgstr "Nessuna notifica"
 
-#: shell/ui/screens.slint:2170 shell/ui/settings.slint:319 shell/src/ctl_settings.rs:749
+#: shell/ui/screens.slint:2159 shell/ui/settings.slint:319 shell/src/ctl_settings.rs:749
 msgid "Notifications"
 msgstr "Notifiche"
 
-#: shell/ui/screens.slint:2173 shell/ui/screens.slint:2609
+#: shell/ui/screens.slint:2162 shell/ui/screens.slint:2598
 msgid "Clear all"
 msgstr "Cancella tutto"
 
-#: shell/ui/screens.slint:2183
+#: shell/ui/screens.slint:2172
 msgid "Timer paused"
 msgstr "Timer in pausa"
 
-#: shell/ui/screens.slint:2196
+#: shell/ui/screens.slint:2185
 msgid "Stopwatch  "
 msgstr "Cronometro  "
 
-#: shell/ui/screens.slint:2201
+#: shell/ui/screens.slint:2190
 msgid "Next alarm  "
 msgstr "Prossima sveglia  "
 
-#: shell/ui/screens.slint:2234
+#: shell/ui/screens.slint:2223
 msgid "Check"
 msgstr "Controlla"
 
-#: shell/ui/screens.slint:2343 shell/ui/screens.slint:2603
+#: shell/ui/screens.slint:2332 shell/ui/screens.slint:2592
 msgid " MB"
 msgstr " MB"
 
-#: shell/ui/screens.slint:2343
+#: shell/ui/screens.slint:2332
 msgid "Killed"
 msgstr "Chiusa"
 
-#: shell/ui/screens.slint:2343
+#: shell/ui/screens.slint:2332
 msgid "Built in"
 msgstr "Di sistema"
 
-#: shell/ui/screens.slint:2539
+#: shell/ui/screens.slint:2528
 msgid "No recent apps"
 msgstr "Nessuna app recente"
 
-#: shell/ui/screens.slint:2556
+#: shell/ui/screens.slint:2545
 msgid " MB freed"
 msgstr " MB liberati"
 
-#: shell/ui/screens.slint:2556
+#: shell/ui/screens.slint:2545
 msgid " MB used"
 msgstr " MB usati"
 
-#: shell/ui/screens.slint:2603
+#: shell/ui/screens.slint:2592
 msgid "Swap "
 msgstr "Swap "
 

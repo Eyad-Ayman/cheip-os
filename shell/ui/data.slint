@@ -347,6 +347,10 @@ export global Shell {
     callback open-notification(int);
     // what a notification lets you do in place (actions: 1 answer, 2 play)
     callback notif-reply(int, string);
+    // Reply on a notification: a card at the top with the message and a
+    // field, the keyboard opens under it
+    in-out property <NotifItem> quick-reply;
+    in-out property <bool> quick-reply-open: false;
     callback notif-play(int);
     callback dismiss-notification(int);
     callback clear-notifications();
