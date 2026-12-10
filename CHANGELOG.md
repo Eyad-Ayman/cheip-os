@@ -2,6 +2,13 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.39
+- Maps: guiding in 3D, the road ahead seen from behind the car with the buildings standing up, the way in blue, day and night looks; a 2D/3D button on the guidance bar
+- Notifications: Reply opens a card at the top with the message and the field, the keyboard opens under it and no longer covers what you write; Reply and Play are real buttons with an icon, also on the notification that drops in from the top
+- Lumia: the interface stays on the graphics chip after changing the display size (three changes in a row left it drawing with the processor until a restart: slow and hard on the battery)
+- Novagram: the photos of the chats load reliably (one stuck photo held up all the others), the list of chats is tried again when it does not come the first time, a clear message when a profile photo is not JPG or PNG
+- Novagram and Maps: the Cheip OS loader wherever they wait
+
 ## 0.6.38
 - Wi-Fi: joining a network with a password from Settings works again (since 0.6.36 it said "Connection failed" on every phone)
 - Battery Saver with each phone's own numbers: how many cores stay on and the top speed come from its processor (half the cores on the Lumias, only the efficient cores on big.LITTLE phones), and Settings says them
