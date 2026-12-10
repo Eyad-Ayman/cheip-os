@@ -15,7 +15,7 @@ use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use super::net::{self, Place, Route};
 use super::tiles::{Done, Key, Tiles};
 use super::Win;
-use crate::{MapLabel, MapPlace, MapStep, MapTile, Maps};
+use crate::{MapLabel, MapMark, MapPlace, MapStep, MapTile, Maps};
 
 /// What the system gives the app: position, voice, language
 pub struct Host {
@@ -169,6 +169,8 @@ struct St {
     me: Option<(f64, f64)>,
     pin: Option<Place>,
     results: Vec<Place>,
+    /// the results stand on the map as red dots
+    marks: bool,
     route: Option<Route>,
     dest: Option<Place>,
     nav: Nav,
@@ -194,6 +196,7 @@ impl Default for St {
             me: None,
             pin: None,
             results: Vec::new(),
+            marks: false,
             route: None,
             dest: None,
             nav: Nav::default(),
@@ -365,6 +368,15 @@ fn refresh(ui: &Win, anchor: bool) {
     } else {
         m.set_has_me(false);
     }
+    let mk: Vec<MapMark> = if s.marks && !m.get_navigating() {
+        s.results.iter().map(|p| {
+            let (x, y) = ap(&s, p.lat, p.lon);
+            MapMark { x, y }
+        }).collect()
+    } else {
+        Vec::new()
+    };
+    m.set_marks(ModelRc::new(VecModel::from(mk)));
     if let Some(p) = s.pin.clone().or_else(|| s.dest.clone()) {
         let (x, y) = ap(&s, p.lat, p.lon);
         m.set_pin_x(x);
@@ -916,12 +928,118 @@ pub fn wire(ui: &Win) {
                         let sw = st();
                         let mut s = sw.borrow_mut();
                         s.results = list;
+                        s.marks = true;
+                        m.set_near_kind(-1);
                         push_results(&ui, &s);
                     }
                     Err(_) => toast(&ui, &tr("Search is not available now. Check the connection")),
                 }
             });
         });
+    });
+    let w = ui.as_weak();
+    m.on_near(move |k| {
+        let Some(ui) = w.upgrade() else { return };
+        let m = ui.global::<Maps>();
+        // the same chip again: the dots go away
+        if m.get_near_kind() == k {
+            m.set_near_kind(-1);
+            m.set_query("".into());
+            {
+                let sw = st();
+                let mut s = sw.borrow_mut();
+                s.results.clear();
+                s.marks = false;
+                push_results(&ui, &s);
+            }
+            refresh(&ui, true);
+            return;
+        }
+        const TAGS: [&str; 7] = ["amenity=restaurant", "amenity=cafe", "shop=supermarket", "amenity=fuel", "amenity=pharmacy", "amenity=parking", "tourism=hotel"];
+        let Some(tag) = TAGS.get(k as usize).copied() else { return };
+        m.set_near_kind(k);
+        m.set_busy(true);
+        // around you when the phone knows where it is, else around the map
+        let near = {
+            let s = st();
+            let s = s.borrow();
+            s.me.unwrap_or_else(|| {
+                let k0 = scale_px(s.z);
+                unmerc(s.c.0 + m.get_pan_x() as f64 / k0, s.c.1 + m.get_pan_y() as f64 / k0)
+            })
+        };
+        let label = m.get_query().to_string();
+        let w = ui.as_weak();
+        std::thread::spawn(move || {
+            let r = net::nearby(tag, near);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = w.upgrade() else { return };
+                let m = ui.global::<Maps>();
+                m.set_busy(false);
+                if m.get_near_kind() != k {
+                    return;
+                }
+                match r {
+                    Ok(mut list) if !list.is_empty() => {
+                        for p in list.iter_mut() {
+                            if p.name.is_empty() {
+                                p.name = label.trim_end_matches('s').to_string();
+                            }
+                        }
+                        // the map shows you and the nearest ones
+                        let (mut la0, mut la1, mut lo0, mut lo1) = (near.0, near.0, near.1, near.1);
+                        for p in list.iter().take(8) {
+                            la0 = la0.min(p.lat);
+                            la1 = la1.max(p.lat);
+                            lo0 = lo0.min(p.lon);
+                            lo1 = lo1.max(p.lon);
+                        }
+                        let (w_px, h_px) = ((m.get_view_w() as f64).max(200.0), (m.get_view_h() as f64).max(200.0));
+                        let span_x = ((lo1 - lo0) / 360.0).max(1e-6);
+                        let (y0, y1) = (merc(la1, lo0).1, merc(la0, lo0).1);
+                        let span_y = (y1 - y0).max(1e-6);
+                        let z = ((w_px * 0.8 / 256.0 / span_x).log2()).min((h_px * 0.6 / 256.0 / span_y).log2()).clamp(11.0, 17.0);
+                        {
+                            let sw = st();
+                            let mut s = sw.borrow_mut();
+                            s.results = list;
+                            s.marks = true;
+                            push_results(&ui, &s);
+                        }
+                        m.set_no_results(false);
+                        m.set_follow(false);
+                        go_to(&ui, (la0 + la1) / 2.0, (lo0 + lo1) / 2.0, Some(z));
+                    }
+                    Ok(_) => {
+                        m.set_near_kind(-1);
+                        toast(&ui, &tr("Nothing of this kind nearby"));
+                    }
+                    Err(_) => {
+                        m.set_near_kind(-1);
+                        toast(&ui, &tr("Search is not available now. Check the connection"));
+                    }
+                }
+            });
+        });
+    });
+    let w = ui.as_weak();
+    m.on_tap(move |dx, dy| {
+        let Some(ui) = w.upgrade() else { return };
+        let m = ui.global::<Maps>();
+        let (px, py, sc) = (m.get_pan_x(), m.get_pan_y(), m.get_scale());
+        let mut best = (f32::MAX, None);
+        for (i, mk) in m.get_marks().iter().enumerate() {
+            let (x, y) = ((mk.x - px) * sc, (mk.y - py) * sc);
+            let d = (x - dx).powi(2) + (y - dy).powi(2);
+            if d < best.0 {
+                best = (d, Some(i));
+            }
+        }
+        if let (d, Some(i)) = best {
+            if d < 30.0 * 30.0 {
+                m.invoke_pick(i as i32);
+            }
+        }
     });
     let w = ui.as_weak();
     m.on_pick(move |i| {

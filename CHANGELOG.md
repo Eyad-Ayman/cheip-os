@@ -2,8 +2,14 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.36
+- Maps: the kinds of places (restaurants, cafés, supermarkets, fuel, pharmacies, parking, hotels) show as red dots around you, the nearest first, from OpenStreetMap; a tap on a dot opens the place. Tap the same kind again to clear them
+- Maps: your position comes only from the GPS or from the Wi-Fi networks around you, never guessed from the internet connection (it could put you in another town)
+- Battery: Maps left open with the screen off no longer keeps the GPS and the position lookups going (it could empty the battery in a night)
+- Search results stand on the map as red dots too
+
 ## 0.6.35
-- Maps, the official map of Cheip OS: the map of OpenStreetMap drawn on the phone, places and addresses, kinds of places one tap away, the way by car, on foot or by bike, guidance turn by turn with a voice, sideways too. In the Store, to add, updated on its own
+- Maps, the official map of Cheip OS: the map of OpenStreetMap drawn on the phone, places and addresses, kinds of places one tap away, the way by car, on foot or by bike, guidance turn by turn with a voice, sideways too. In the Store, to add
 - Novagram calls: call the person of a chat, calls coming in ring over everything, end-to-end encrypted with Telegram's own call engine
 - GPS also without a SIM, and the position from the Wi-Fi around when the GPS has no fix yet (Maps, Weather)
 - Lock screen: the PIN opens at its last digit, no OK key

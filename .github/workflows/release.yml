@@ -687,7 +687,8 @@ jobs:
             dist-*
             boot/BootShim.efi
             boot/emmc_appsboot.mbn
-            ota/armv7/*.apk
+            ota/armv7/cheip-shell-*.apk
+            ota/armv7/postmarketos-ui-cheip-*.apk
             ota/manifest.json
             kernel-log.txt
             kernel-APKBUILD.txt
