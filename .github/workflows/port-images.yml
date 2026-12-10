@@ -151,7 +151,8 @@ jobs:
           for pk in cheip-shell postmarketos-ui-cheip $EXTRA; do
             pmbootstrap checksum "$pk" || { echo "::error::checksum $pk"; tail -n 60 "$WORK/log.txt"; exit 1; }
           done
-          pmbootstrap build --arch aarch64 cheip-shell postmarketos-ui-cheip $EXTRA || { tail -n 120 "$WORK/log.txt"; exit 1; }
+          # a mirror that fails once is tried again
+          pmbootstrap build --arch aarch64 cheip-shell postmarketos-ui-cheip $EXTRA || { sleep 60; pmbootstrap build --arch aarch64 cheip-shell postmarketos-ui-cheip $EXTRA; } || { tail -n 120 "$WORK/log.txt"; exit 1; }
       - name: Device kernel and image
         run: |
           set -x
@@ -159,7 +160,10 @@ jobs:
           case "$DEV" in
             lg-mh2lm)
               # its build.sh builds the kernel, installs and exports
-              CHEIP_OUT="$PWD/out" sh devices/lg-mh2lm/build.sh || { tail -n 150 "$WORK/log.txt"; exit 1; }
+              # the patched kernel (its device tree is in the patches) is
+              # built here: the mirror has a kernel of the same version without it
+              printf '#!/bin/sh\nif [ "$1" = "-y" ] && [ "$2" = "install" ]; then pmbootstrap -y build --force --arch aarch64 linux-postmarketos-qcom-sm8150 || exit 1; fi\nexec pmbootstrap "$@"\n' > /tmp/pmb && chmod +x /tmp/pmb
+              PMB=/tmp/pmb CHEIP_OUT="$PWD/out" sh devices/lg-mh2lm/build.sh || { tail -n 150 "$WORK/log.txt"; exit 1; }
               ;;
             *)
               if [ -f "devices/$DEV/build.sh" ]; then
