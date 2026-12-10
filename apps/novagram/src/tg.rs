@@ -529,29 +529,66 @@ fn photo_id(p: &Peer) -> Option<i64> {
     }
 }
 
-/// The small photos of the chats, fetched one after the other on the side
-/// (the worker keeps answering meanwhile)
+/// The small photos of the chats. The ones already on disk come back at
+/// once; the others are fetched three at a time, each with a time limit:
+/// one photo stuck on another data centre held up all the ones after it,
+/// and most chats stayed with their letter (10/12)
 fn fetch_avatars(client: Client, list: Vec<(i64, Peer)>, tx: mpsc::UnboundedSender<Cmd>) {
-    tokio::spawn(async move {
-        let _ = std::fs::create_dir_all(data_dir().join("avatars"));
-        for (id, peer) in list {
-            let Some(pid) = photo_id(&peer) else { continue };
-            let path = avatar_path(id, pid);
-            if !path.exists() {
-                let Ok(Some(ph)) = peer.photo(false).await else { continue };
-                let tmp = path.with_extension("part");
-                if client.download_media(&ph, &tmp).await.is_ok() && std::fs::metadata(&tmp).map(|m| m.len() > 0).unwrap_or(false) {
-                    let _ = std::fs::rename(&tmp, &path);
-                } else {
-                    let _ = std::fs::remove_file(&tmp);
-                    continue;
-                }
-            }
+    let _ = std::fs::create_dir_all(data_dir().join("avatars"));
+    let mut todo = std::collections::VecDeque::new();
+    for (id, peer) in list {
+        let Some(pid) = photo_id(&peer) else { continue };
+        let path = avatar_path(id, pid);
+        if path.exists() {
             if tx.send(Cmd::AvatarDone(id, path.to_string_lossy().to_string())).is_err() {
                 return;
             }
+        } else {
+            todo.push_back((id, peer, path));
         }
-    });
+    }
+    if todo.is_empty() {
+        return;
+    }
+    let todo = std::sync::Arc::new(std::sync::Mutex::new(todo));
+    for _ in 0..3 {
+        let (client, tx, todo) = (client.clone(), tx.clone(), todo.clone());
+        tokio::spawn(async move {
+            loop {
+                let Some((id, peer, path)) = todo.lock().ok().and_then(|mut q| q.pop_front()) else { return };
+                let mut ok = false;
+                for _ in 0..2 {
+                    match tokio::time::timeout(std::time::Duration::from_secs(20), one_avatar(&client, &peer, &path)).await {
+                        Ok(Ok(())) => {
+                            ok = true;
+                            break;
+                        }
+                        Ok(Err(e)) => eprintln!("novagram: photo of {id}: {e}"),
+                        Err(_) => eprintln!("novagram: photo of {id}: no answer in 20 s"),
+                    }
+                }
+                if ok && tx.send(Cmd::AvatarDone(id, path.to_string_lossy().to_string())).is_err() {
+                    return;
+                }
+            }
+        });
+    }
+}
+
+async fn one_avatar(client: &Client, peer: &Peer, path: &std::path::Path) -> Result<(), String> {
+    let ph = match peer.photo(false).await {
+        Ok(Some(ph)) => ph,
+        Ok(None) => return Err("not reachable from this session".into()),
+        Err(e) => return Err(e.to_string()),
+    };
+    let tmp = path.with_extension("part");
+    let r = client.download_media(&ph, &tmp).await;
+    if r.is_ok() && std::fs::metadata(&tmp).map(|m| m.len() > 0).unwrap_or(false) {
+        std::fs::rename(&tmp, path).map_err(|e| e.to_string())
+    } else {
+        let _ = std::fs::remove_file(&tmp);
+        Err(r.err().map(|e| e.to_string()).unwrap_or_else(|| "empty file".into()))
+    }
 }
 
 /// Seconds and waveform of a voice message
@@ -761,10 +798,29 @@ const PAGE: usize = 40;
 
 impl Worker {
     fn ev(&self, e: Ev) {
+        // what went wrong also goes to the log: a report says more than "it
+        // does not load"
+        if let Ev::Error(t) = &e {
+            eprintln!("novagram: {t}");
+        }
         (self.send)(e);
     }
 
     async fn chats(&mut self) {
+        // the first page can fail right after connecting (the network still
+        // coming up, a server switch): tried again three times before the
+        // error, or the list stayed empty until the app was opened again
+        for wait in [2u64, 5, 10] {
+            if self.chats_once(false).await {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
+        }
+        self.chats_once(true).await;
+    }
+
+    /// One read of the list; false when not even the first page came
+    async fn chats_once(&mut self, last: bool) -> bool {
         let mut it = self.client.iter_dialogs();
         let mut rows = Vec::new();
         let mut faces = Vec::new();
@@ -787,10 +843,15 @@ impl Worker {
                 }
                 Ok(None) => break,
                 Err(e) => {
-                    self.ev(Ev::Error(explain(&e)));
                     if rows.is_empty() {
-                        return;
+                        if last {
+                            self.ev(Ev::Error(explain(&e)));
+                        } else {
+                            eprintln!("novagram: chats: {e}, trying again");
+                        }
+                        return false;
                     }
+                    self.ev(Ev::Error(explain(&e)));
                     break;
                 }
             }
@@ -798,6 +859,7 @@ impl Worker {
         self.push_chats();
         self.session.save();
         fetch_avatars(self.client.clone(), faces, self.tx.clone());
+        true
     }
 
     /// The list as it is now: pinned first, then the newest

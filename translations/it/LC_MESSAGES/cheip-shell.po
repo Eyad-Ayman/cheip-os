@@ -3098,7 +3098,7 @@ msgstr "Dado"
 msgid "Attachment"
 msgstr "Allegato"
 
-#: apps/novagram/src/tg.rs:372 apps/novagram/src/tg.rs:1130
+#: apps/novagram/src/tg.rs:372 apps/novagram/src/tg.rs:1192
 msgid "Someone"
 msgstr "Qualcuno"
 
@@ -3158,263 +3158,263 @@ msgstr "Cronologia cancellata"
 msgid "Service message"
 msgstr "Messaggio di servizio"
 
-#: apps/novagram/src/tg.rs:608
+#: apps/novagram/src/tg.rs:645
 msgid "Forwarded from %1"
 msgstr "Inoltrato da %1"
 
-#: apps/novagram/src/tg.rs:609
+#: apps/novagram/src/tg.rs:646
 msgid "Forwarded"
 msgstr "Inoltrato"
 
-#: apps/novagram/src/tg.rs:691
+#: apps/novagram/src/tg.rs:728
 msgid "Saved Messages"
 msgstr "Messaggi salvati"
 
-#: apps/novagram/src/tg.rs:691 apps/novagram/src/tg.rs:1529
+#: apps/novagram/src/tg.rs:728 apps/novagram/src/tg.rs:1591
 msgid "Deleted account"
 msgstr "Account eliminato"
 
-#: apps/novagram/src/tg.rs:709
+#: apps/novagram/src/tg.rs:746
 msgid "That phone number is not valid. Write it with the country code, like +39 333 1234567"
 msgstr "Il numero non è valido. Scrivilo col prefisso, tipo +39 333 1234567"
 
-#: apps/novagram/src/tg.rs:711
+#: apps/novagram/src/tg.rs:748
 msgid "Telegram has blocked this number"
 msgstr "Telegram ha bloccato questo numero"
 
-#: apps/novagram/src/tg.rs:713 apps/novagram/src/tg.rs:1647
+#: apps/novagram/src/tg.rs:750 apps/novagram/src/tg.rs:1709
 msgid "The code is not right"
 msgstr "Il codice non è giusto"
 
-#: apps/novagram/src/tg.rs:715
+#: apps/novagram/src/tg.rs:752
 msgid "The code expired. Go back and ask for a new one"
 msgstr "Il codice è scaduto. Torna indietro e chiedine uno nuovo"
 
-#: apps/novagram/src/tg.rs:717 apps/novagram/src/tg.rs:1649 apps/novagram/src/tg.rs:1663
+#: apps/novagram/src/tg.rs:754 apps/novagram/src/tg.rs:1711 apps/novagram/src/tg.rs:1725
 msgid "The password is not right"
 msgstr "La password non è giusta"
 
-#: apps/novagram/src/tg.rs:720
+#: apps/novagram/src/tg.rs:757
 msgid "Too many tries. Telegram asks to wait %1 minutes"
 msgstr "Troppi tentativi. Telegram chiede di aspettare %1 minuti"
 
-#: apps/novagram/src/tg.rs:720
+#: apps/novagram/src/tg.rs:757
 msgid "Too many tries. Wait %1 seconds"
 msgstr "Troppi tentativi. Aspetta %1 secondi"
 
-#: apps/novagram/src/tg.rs:722
+#: apps/novagram/src/tg.rs:759
 msgid "Telegram refused this app's key (api_id and api_hash)"
 msgstr "Telegram ha rifiutato la chiave dell'app (api_id e api_hash)"
 
-#: apps/novagram/src/tg.rs:724
+#: apps/novagram/src/tg.rs:761
 msgid "This device was signed out of the account. Sign in again"
 msgstr "Questo dispositivo è stato disconnesso dall'account. Accedi di nuovo"
 
-#: apps/novagram/src/tg.rs:726
+#: apps/novagram/src/tg.rs:763
 msgid "You cannot write in this chat"
 msgstr "Non puoi scrivere in questa chat"
 
-#: apps/novagram/src/tg.rs:728
+#: apps/novagram/src/tg.rs:765
 msgid "This message cannot be deleted"
 msgstr "Questo messaggio non si può eliminare"
 
-#: apps/novagram/src/tg.rs:730
+#: apps/novagram/src/tg.rs:767
 msgid "No connection to Telegram. Check Wi-Fi or data"
 msgstr "Nessuna connessione a Telegram. Controlla Wi-Fi o dati"
 
-#: apps/novagram/src/tg.rs:1009
+#: apps/novagram/src/tg.rs:1071
 msgid "You are already in a call"
 msgstr "Sei già in una chiamata"
 
-#: apps/novagram/src/tg.rs:1013 apps/novagram/src/tg.rs:1021
+#: apps/novagram/src/tg.rs:1075 apps/novagram/src/tg.rs:1083
 msgid "Could not start the call"
 msgstr "Non sono riuscito a far partire la chiamata"
 
-#: apps/novagram/src/tg.rs:1017 apps/novagram/src/tg.rs:1071 apps/novagram/src/tg.rs:1108
+#: apps/novagram/src/tg.rs:1079 apps/novagram/src/tg.rs:1133 apps/novagram/src/tg.rs:1170
 msgid "Calls need the call engine: it comes with the next update"
 msgstr "Per le chiamate serve il motore delle chiamate: arriva col prossimo aggiornamento"
 
-#: apps/novagram/src/tg.rs:1054
+#: apps/novagram/src/tg.rs:1116
 msgid "This person does not take calls"
 msgstr "Questa persona non accetta chiamate"
 
-#: apps/novagram/src/tg.rs:1056
+#: apps/novagram/src/tg.rs:1118
 msgid "Their Telegram app is too old for calls"
 msgstr "La sua app Telegram è troppo vecchia per le chiamate"
 
-#: apps/novagram/src/tg.rs:1146 apps/novagram/src/tg.rs:1181
+#: apps/novagram/src/tg.rs:1208 apps/novagram/src/tg.rs:1243
 msgid "The call could not be secured"
 msgstr "Non sono riuscito a proteggere la chiamata"
 
-#: apps/novagram/src/tg.rs:1196
+#: apps/novagram/src/tg.rs:1258
 msgid "Busy"
 msgstr "Occupato"
 
-#: apps/novagram/src/tg.rs:1197 apps/novagram/src/tg.rs:2028
+#: apps/novagram/src/tg.rs:1259 apps/novagram/src/tg.rs:2090
 msgid "No answer"
 msgstr "Nessuna risposta"
 
-#: apps/novagram/src/tg.rs:1198 apps/novagram/src/tg.rs:1242 apps/novagram/src/tg.rs:1750
+#: apps/novagram/src/tg.rs:1260 apps/novagram/src/tg.rs:1304 apps/novagram/src/tg.rs:1812
 msgid "Call ended"
 msgstr "Chiamata terminata"
 
-#: apps/novagram/src/tg.rs:1202
+#: apps/novagram/src/tg.rs:1264
 msgid "Missed Telegram call"
 msgstr "Chiamata Telegram persa"
 
-#: apps/novagram/src/tg.rs:1233
+#: apps/novagram/src/tg.rs:1295
 msgid "The connection was lost"
 msgstr "La connessione si è persa"
 
-#: apps/novagram/src/tg.rs:1242
+#: apps/novagram/src/tg.rs:1304
 msgid "The call engine stopped"
 msgstr "Il motore delle chiamate si è fermato"
 
-#: apps/novagram/src/tg.rs:1328
+#: apps/novagram/src/tg.rs:1390
 msgid "%1 subscribers"
 msgstr "%1 iscritti"
 
-#: apps/novagram/src/tg.rs:1328 apps/novagram/src/tg.rs:1338
+#: apps/novagram/src/tg.rs:1390 apps/novagram/src/tg.rs:1400
 msgid "%1 members"
 msgstr "%1 membri"
 
-#: apps/novagram/src/tg.rs:1374
+#: apps/novagram/src/tg.rs:1436
 msgid "Changing the profile photo"
 msgstr "Cambio la foto profilo"
 
-#: apps/novagram/src/tg.rs:1379 apps/novagram/src/tg.rs:1698
+#: apps/novagram/src/tg.rs:1441 apps/novagram/src/tg.rs:1760
 msgid "Could not read %1: %2"
 msgstr "Non riesco a leggere %1: %2"
 
-#: apps/novagram/src/tg.rs:1390
+#: apps/novagram/src/tg.rs:1452
 msgid "Profile photo changed"
 msgstr "Foto profilo cambiata"
 
-#: apps/novagram/src/tg.rs:1423
+#: apps/novagram/src/tg.rs:1485
 msgid "This button needs the account password: use the official app"
 msgstr "Questo pulsante chiede la password dell'account: usa l'app ufficiale"
 
-#: apps/novagram/src/tg.rs:1449 apps/novagram/src/ui.rs:1141 shell/src/ctl_browser.rs:377
+#: apps/novagram/src/tg.rs:1511 apps/novagram/src/ui.rs:1141 shell/src/ctl_browser.rs:377
 msgid "Copied"
 msgstr "Copiato"
 
-#: apps/novagram/src/tg.rs:1451 apps/novagram/src/tg.rs:1463
+#: apps/novagram/src/tg.rs:1513 apps/novagram/src/tg.rs:1525
 msgid "This button works only in the official app for now"
 msgstr "Per ora questo pulsante funziona solo nell'app ufficiale"
 
-#: apps/novagram/src/tg.rs:1485
+#: apps/novagram/src/tg.rs:1547
 msgid "Saving %1"
 msgstr "Salvo %1"
 
-#: apps/novagram/src/tg.rs:1492
+#: apps/novagram/src/tg.rs:1554
 msgid "Nothing to save in this message"
 msgstr "In questo messaggio non c'è niente da salvare"
 
-#: apps/novagram/src/tg.rs:1495
+#: apps/novagram/src/tg.rs:1557
 msgid "Could not save it: %1"
 msgstr "Non sono riuscito a salvarlo: %1"
 
-#: apps/novagram/src/tg.rs:1512 apps/novagram/src/tg.rs:1888
+#: apps/novagram/src/tg.rs:1574 apps/novagram/src/tg.rs:1950
 msgid "Could not load the voice message"
 msgstr "Non sono riuscito a caricare il vocale"
 
-#: apps/novagram/src/tg.rs:1565
+#: apps/novagram/src/tg.rs:1627
 msgid "Write at least 4 letters of the @name"
 msgstr "Scrivi almeno 4 lettere del @nome"
 
-#: apps/novagram/src/tg.rs:1568
+#: apps/novagram/src/tg.rs:1630
 msgid "Looking for @%1"
 msgstr "Cerco @%1"
 
-#: apps/novagram/src/tg.rs:1569
+#: apps/novagram/src/tg.rs:1631
 msgid "Nobody is called @%1 on Telegram"
 msgstr "Su Telegram nessuno si chiama @%1"
 
-#: apps/novagram/src/tg.rs:1585
+#: apps/novagram/src/tg.rs:1647
 msgid "@%1 cannot be opened"
 msgstr "@%1 non si può aprire"
 
-#: apps/novagram/src/tg.rs:1620
+#: apps/novagram/src/tg.rs:1682
 msgid "Write your phone number with the country code, like +39 333 1234567"
 msgstr "Scrivi il numero col prefisso, tipo +39 333 1234567"
 
-#: apps/novagram/src/tg.rs:1648
+#: apps/novagram/src/tg.rs:1710
 msgid "This number has no Telegram account yet. Make one with the official app first"
 msgstr "Questo numero non ha ancora un account Telegram. Crealo prima con l'app ufficiale"
 
-#: apps/novagram/src/tg.rs:1694
+#: apps/novagram/src/tg.rs:1756
 msgid "Sending %1 of %2"
 msgstr "Invio %1 di %2"
 
-#: apps/novagram/src/tg.rs:1694 apps/novagram/src/tg.rs:1712
+#: apps/novagram/src/tg.rs:1756 apps/novagram/src/tg.rs:1774
 msgid "Sending"
 msgstr "Invio"
 
-#: apps/novagram/src/tg.rs:1718
+#: apps/novagram/src/tg.rs:1780
 msgid "Could not read the recording: %1"
 msgstr "Non riesco a leggere la registrazione: %1"
 
-#: apps/novagram/src/tg.rs:1736
+#: apps/novagram/src/tg.rs:1798
 msgid "Forwarded to %1"
 msgstr "Inoltrato a %1"
 
-#: apps/novagram/src/tg.rs:1784
+#: apps/novagram/src/tg.rs:1846
 msgid "Loading the music"
 msgstr "Carico la musica"
 
-#: apps/novagram/src/tg.rs:1784
+#: apps/novagram/src/tg.rs:1846
 msgid "Loading the video"
 msgstr "Carico il video"
 
-#: apps/novagram/src/tg.rs:1790
+#: apps/novagram/src/tg.rs:1852
 msgid "Could not load it"
 msgstr "Non sono riuscito a caricarlo"
 
-#: apps/novagram/src/tg.rs:1812
+#: apps/novagram/src/tg.rs:1874
 msgid "Notifications off for this chat"
 msgstr "Notifiche disattivate per questa chat"
 
-#: apps/novagram/src/tg.rs:1812
+#: apps/novagram/src/tg.rs:1874
 msgid "Notifications on for this chat"
 msgstr "Notifiche attive per questa chat"
 
-#: apps/novagram/src/tg.rs:1826
+#: apps/novagram/src/tg.rs:1888
 msgid "Blocked"
 msgstr "Bloccato"
 
-#: apps/novagram/src/tg.rs:1826
+#: apps/novagram/src/tg.rs:1888
 msgid "Unblocked"
 msgstr "Sbloccato"
 
-#: apps/novagram/src/tg.rs:1840
+#: apps/novagram/src/tg.rs:1902
 msgid "Chat cleared"
 msgstr "Chat svuotata"
 
-#: apps/novagram/src/tg.rs:1869 shell/src/ctl_mail.rs:646
+#: apps/novagram/src/tg.rs:1931 shell/src/ctl_mail.rs:646
 msgid "Sent"
 msgstr "Inviata"
 
-#: apps/novagram/src/tg.rs:1936
+#: apps/novagram/src/tg.rs:1998
 msgid "Group"
 msgstr "Gruppo"
 
-#: apps/novagram/src/tg.rs:1937
+#: apps/novagram/src/tg.rs:1999
 msgid "Channel"
 msgstr "Canale"
 
-#: apps/novagram/src/tg.rs:1938
+#: apps/novagram/src/tg.rs:2000
 msgid "Bot"
 msgstr "Bot"
 
-#: apps/novagram/src/tg.rs:1939
+#: apps/novagram/src/tg.rs:2001
 msgid "your own notes and files"
 msgstr "le tue note e i tuoi file"
 
-#: apps/novagram/src/tg.rs:1957
+#: apps/novagram/src/tg.rs:2019
 msgid "Both come from my.telegram.org: a number and a long code"
 msgstr "Entrambi arrivano da my.telegram.org: un numero e un codice lungo"
 
-#: apps/novagram/src/tg.rs:2052
+#: apps/novagram/src/tg.rs:2114
 msgid "Could not start: %1"
 msgstr "Non riesco a partire: %1"
 
@@ -3466,15 +3466,19 @@ msgstr "Quel messaggio non c'è più"
 msgid "Choosing a photo is not available here"
 msgstr "Qui non si può scegliere una foto"
 
-#: apps/novagram/src/ui.rs:1377
+#: apps/novagram/src/ui.rs:1260
+msgid "Pick a JPG or PNG picture"
+msgstr "Scegli una foto JPG o PNG"
+
+#: apps/novagram/src/ui.rs:1385
 msgid "Voice messages play in Novagram on Cheip OS"
 msgstr "I vocali si ascoltano in Novagram su Cheip OS"
 
-#: apps/novagram/src/ui.rs:1443
+#: apps/novagram/src/ui.rs:1451
 msgid "The microphone recorded nothing"
 msgstr "Il microfono non ha registrato niente"
 
-#: apps/novagram/src/ui.rs:1453
+#: apps/novagram/src/ui.rs:1461
 msgid "Hold the microphone to record, let go to send"
 msgstr "Tieni premuto il microfono per registrare, lascia per inviare"
 

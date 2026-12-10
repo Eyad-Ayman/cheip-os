@@ -1244,12 +1244,20 @@ pub fn wire(ui: &Win, notify: fn(&Win, &str, &str)) {
             toast(&ui, &tg::tr("Choosing a photo is not available here"));
             return;
         };
+        let w2 = ui.as_weak();
         (h.pick)(&ui, Box::new(move |paths| {
+            if paths.is_empty() {
+                return;
+            }
             if let Some(p) = paths.into_iter().find(|p| {
                 let l = p.to_lowercase();
                 l.ends_with(".jpg") || l.ends_with(".jpeg") || l.ends_with(".png")
             }) {
                 send(Cmd::SetPhoto(p));
+            } else if let Some(ui) = w2.upgrade() {
+                // a picture Telegram does not take as a profile photo: said,
+                // not silently ignored
+                toast(&ui, &tg::tr("Pick a JPG or PNG picture"));
             }
         }));
     });
