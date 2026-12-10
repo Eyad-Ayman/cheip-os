@@ -112,7 +112,11 @@ case "${1:-}" in
 		total=$(echo "${2:-}" | tr -cd 0-9); [ -n "$total" ] || { echo "uso: zram MB" >&2; exit 2; }
 		[ "$total" -le 4096 ] || total=4096
 		mb=$total; [ "$mb" -le 1024 ] || mb=1024
-		fmb=$((total - mb))
+		# a device may ask for more compressed swap than that (more RAM, more
+		# cores to compress it): /var/lib/cheip/zram-min, unless swap is off
+		zmin=$(cat /var/lib/cheip/zram-min 2>/dev/null | tr -cd 0-9)
+		if [ "$total" -gt 0 ] && [ "${zmin:-0}" -gt "$mb" ]; then mb=$zmin; fi
+		fmb=$((total - mb)); [ "$fmb" -ge 0 ] || fmb=0
 		mkdir -p /var/lib/cheip; echo "$mb" > /var/lib/cheip/zram; echo "$fmb" > /var/lib/cheip/swapfile
 		SF=/var/cheip-swap
 		{

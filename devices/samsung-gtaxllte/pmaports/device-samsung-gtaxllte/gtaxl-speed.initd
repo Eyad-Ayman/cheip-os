@@ -24,6 +24,11 @@ gov() {
 
 start() {
 	ebegin "Speeding up the interface"
+	# the cpufreq driver may still be loading (gtaxl-cpufreq): wait for it
+	n=0
+	while [ $n -lt 30 ] && ! grep -q 1690000 /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 2>/dev/null; do
+		sleep 1; n=$((n + 1))
+	done
 	gov performance
 	g=/sys/class/devfreq/11400000.gpu
 	[ -w "$g/min_freq" ] && cat "$g/max_freq" > "$g/min_freq"
@@ -48,6 +53,8 @@ start() {
 	( hot=0
 	  while :; do
 		v=$(cat "$t" 2>/dev/null || echo 0)
+		# a driver reload puts schedutil back: keep performance while cool
+		if [ $hot = 0 ] && ! grep -q performance /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; then gov performance; fi
 		if [ $hot = 0 ] && [ "$v" -gt 420 ]; then hot=1; gov schedutil
 		elif [ $hot = 1 ] && [ "$v" -lt 380 ]; then hot=0; gov performance
 		fi
