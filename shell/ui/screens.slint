@@ -845,8 +845,36 @@ export component HomeScreen inherits Rectangle {
         let i = root.page == root.wp ? root.before + (row - root.wrows) * root.cols + col : root.start-of(root.page) + row * root.cols + col;
         return i < root.n ? i : -1;
     }
+    // where an icon sits on the strip of all the pages (the strip moves as
+    // one piece: one animation for a page turn, not one per icon)
+    pure function slot-ax(s: int) -> length {
+        return root.page-of(s) * root.gw + mod(root.local-of(s), root.cols) * root.col-w + (root.col-w - root.icon) / 2;
+    }
     pure function slot-x(s: int) -> length {
-        return (root.page-of(s) - root.page) * root.gw + mod(root.local-of(s), root.cols) * root.col-w + (root.col-w - root.icon) / 2;
+        return root.slot-ax(s) - root.page * root.gw;
+    }
+    // the pages follow the finger, then settle on a page
+    property <length> pan-dx: 0px;
+    property <bool> panning: false;
+    property <length> pan: -root.page * root.gw + root.pan-dx;
+    animate pan { duration: root.panning ? 0ms : 300ms; easing: Theme.decel; }
+    // over the widgets: the finger in window coordinates (the widget moves with the pages)
+    property <length> pan-ax0;
+    function pan-follow(ax: length, dx: length, dy: length) {
+        if (!root.panning && abs(dx) > 12px && abs(dx) > abs(dy) && root.pages > 1 && !Shell.edit-mode) { root.panning = true; }
+        if (root.panning) {
+            let d = ax - root.pan-ax0;
+            root.pan-dx = (d > 0 && root.page == 0) || (d < 0 && root.page >= root.pages - 1) ? d * 0.25 : d;
+        }
+    }
+    // the finger left: the page it was dragged towards, or back
+    function pan-finish() -> bool {
+        if (!root.panning) { return false; }
+        if (root.pan-dx < -50px) { root.page = min(root.pages - 1, root.page + 1); }
+        else if (root.pan-dx > 50px) { root.page = max(0, root.page - 1); }
+        root.panning = false;
+        root.pan-dx = 0px;
+        return true;
     }
     pure function slot-y(s: int) -> length {
         // icon and label centred in the row, whatever its height
@@ -994,9 +1022,11 @@ export component HomeScreen inherits Rectangle {
         property <length> content-height: self.height;
         property <length> content-y: 0px;
 
+        track := Rectangle {
+        x: root.pan; width: parent.width; height: parent.height;
         for a[i] in Shell.apps: Rectangle {
             property <int> slot: root.slot-of(i);
-            x: root.slot-x(slot);
+            x: root.slot-ax(slot);
             y: root.slot-y(slot);
             width: root.icon; height: root.icon;
             animate x, y { duration: 380ms; easing: spring(0.3); }
@@ -1041,6 +1071,7 @@ export component HomeScreen inherits Rectangle {
                 Icon { d: Icons.close; size: 14px; tint: Theme.on-error; }
                 TouchArea { clicked => { Shell.uninstall(a.id); } }
             }
+        }
         }
 
         grid-touch := TouchArea {
@@ -1094,12 +1125,23 @@ export component HomeScreen inherits Rectangle {
                     }
                     root.press-index = -1;
                     root.long-fired = false;
+                    root.panning = false;
+                    root.pan-dx = 0px;
                 }
             }
             moved => {
                 root.px = self.mouse-x; root.py = self.mouse-y;
                 if (abs(self.mouse-x - self.pressed-x) > 10px || abs(self.mouse-y - self.pressed-y) > 10px) {
+                    if (!root.moved-far && root.drag-index < 0 && !root.long-fired
+                        && abs(self.mouse-x - self.pressed-x) > abs(self.mouse-y - self.pressed-y) && root.pages > 1) {
+                        root.panning = true;
+                    }
                     root.moved-far = true;
+                }
+                if (root.panning) {
+                    let dx = self.mouse-x - self.pressed-x;
+                    // past the first or the last page it gives a little, then stops
+                    root.pan-dx = (dx > 0 && root.page == 0) || (dx < 0 && root.page >= root.pages - 1) ? dx * 0.25 : dx;
                 }
                 if (root.drag-index >= 0) {
                     let t = root.index-at(max(0, min(self.width - 1px, self.mouse-x)), max(0, self.mouse-y));
@@ -1183,8 +1225,7 @@ export component HomeScreen inherits Rectangle {
         // The big widget, on the first page. Tap: the Clock (or Customize
         // in edit mode); hold: edit mode, with its remove and edit buttons
         if root.hero && root.hrows > 0: hero-box := Rectangle {
-            x: (root.wp - root.page) * root.gw; y: 6px + root.wrise; width: root.gw; height: root.hrows * root.row-step - 12px;
-            animate x { duration: 380ms; easing: spring(0.3); }
+            x: root.wp * root.gw + root.pan; y: 6px + root.wrise; width: root.gw; height: root.hrows * root.row-step - 12px;
             transform-rotation: Shell.edit-mode && !Shell.widget-picker && !Sys.hero-sheet ? sin((animation-tick() / 1ms) * 0.012rad) * 0.6deg : 0deg;
             transform-scale: root.wblock ? 1.04 : ht.pressed && !Shell.edit-mode ? 0.97 : 1;
             animate transform-scale { duration: 140ms; easing: Theme.ease; }
@@ -1194,12 +1235,13 @@ export component HomeScreen inherits Rectangle {
                 // a sideways swipe over the widget turns the page, like on the icons
                 property <bool> slid: false;
                 pointer-event(ev) => {
-                    if (ev.kind == PointerEventKind.down) { self.long = false; self.slid = false; }
-                    if (ev.kind == PointerEventKind.up && !self.long && !root.wblock && root.swipe-page(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y)) { self.slid = true; }
+                    if (ev.kind == PointerEventKind.down) { self.long = false; self.slid = false; root.pan-ax0 = self.absolute-position.x + self.mouse-x; }
+                    if ((ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel) && root.pan-finish()) { self.slid = true; }
                     if (ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel) { root.wblock = false; root.wedge = 0; }
                 }
                 moved => {
                     if (abs(self.mouse-x - self.pressed-x) > 12px || abs(self.mouse-y - self.pressed-y) > 12px) { self.slid = true; }
+                    if (!self.long && !root.wblock) { root.pan-follow(self.absolute-position.x + self.mouse-x, self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y); }
                     // edit mode: held and dragged to a side, the widgets go to that page
                     if (Shell.edit-mode && self.slid) { root.wblock = true; root.widget-edge(self.absolute-position.x + self.mouse-x); }
                 }
@@ -1229,8 +1271,7 @@ export component HomeScreen inherits Rectangle {
         // Widgets: same size each, two per row, under the big one; in edit
         // mode they wiggle, move with a long press and drag, close with the x
         if root.widget && root.srows > 0: wbox := Rectangle {
-            x: (root.wp - root.page) * root.gw; y: root.hrows * root.row-step + root.wrise; width: root.gw; height: root.srows * root.row-step;
-            animate x { duration: 380ms; easing: spring(0.3); }
+            x: root.wp * root.gw + root.pan; y: root.hrows * root.row-step + root.wrise; width: root.gw; height: root.srows * root.row-step;
             for w[i] in Shell.widgets: Rectangle {
                 visible: i < root.srows * 2;
                 property <int> slot: root.wslot(i);
@@ -1249,8 +1290,8 @@ export component HomeScreen inherits Rectangle {
                     property <bool> long: false;
                     property <bool> slid: false;
                     pointer-event(ev) => {
-                        if (ev.kind == PointerEventKind.down) { self.long = false; self.slid = false; }
-                        if (ev.kind == PointerEventKind.up && !self.long && root.wdrag < 0 && root.swipe-page(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y)) { self.slid = true; }
+                        if (ev.kind == PointerEventKind.down) { self.long = false; self.slid = false; root.pan-ax0 = self.absolute-position.x + self.mouse-x; }
+                        if ((ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel) && root.pan-finish()) { self.slid = true; }
                         if (ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel) {
                             root.wedge = 0;
                             if (root.wdrag >= 0 && root.wtarget >= 0 && root.wtarget != root.wdrag) { Shell.widget-move(root.wdrag, root.wtarget); }
@@ -1259,6 +1300,7 @@ export component HomeScreen inherits Rectangle {
                     }
                     moved => {
                         if (root.wdrag < 0 && (abs(self.mouse-x - self.pressed-x) > 12px || abs(self.mouse-y - self.pressed-y) > 12px)) { self.slid = true; }
+                        if (root.wdrag < 0 && !self.long) { root.pan-follow(self.absolute-position.x + self.mouse-x, self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y); }
                         if (root.wdrag >= 0) {
                             root.widget-edge(self.absolute-position.x + self.mouse-x);
                             // screen coordinates: the widget itself moves under the finger

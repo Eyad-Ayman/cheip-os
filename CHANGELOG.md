@@ -2,6 +2,13 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.37
+- Code, a new app in the Store for people who write code: an editor with colours for 16 languages, tabs, undo, find and replace, brackets and indents done for you; errors found as you write and by the real tools (cargo, Python, Node, gcc, shell); an assistant that explains and fixes the file with your own Anthropic or OpenAI key; a Linux terminal inside the app; files shared or exported in one tap
+- Novagram: profile photos everywhere, your own photo changed from the app, the profile of a person, group or channel with its bio, a tap on a quote jumps to that message, swipe a message to the left to answer it, reactions, links that open in the Browser
+- Novagram: answer a message or play a voice message from the notification, its own photo viewer (pinch, double tap, swipe between photos), video player and music bar
+- Novagram: a call coming in while you are in another app shows as a banner at the top with the Novagram mark; mute, block, clear or leave a chat from its menu
+- Home: the pages follow the finger and settle in one smooth move, the icons no longer animate one by one when the page turns
+
 ## 0.6.36
 - Maps: the kinds of places (restaurants, cafés, supermarkets, fuel, pharmacies, parking, hotels) show as red dots around you, the nearest first, from OpenStreetMap; a tap on a dot opens the place. Tap the same kind again to clear them
 - Maps: your position comes only from the GPS or from the Wi-Fi networks around you, never guessed from the internet connection (it could put you in another town)
