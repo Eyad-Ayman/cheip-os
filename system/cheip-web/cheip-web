@@ -80,9 +80,9 @@ else:
     # rectangles of each frame
     os.environ.setdefault("GSK_RENDERER", "cairo")
     os.environ.setdefault("GDK_DISABLE", "gl,vulkan")
-# page painting on three of the four cores (WebKit's Skia CPU painter), the
-# fourth stays free for the shell and touch
-os.environ.setdefault("WEBKIT_SKIA_CPU_PAINTING_THREADS", "3")
+# page painting on all cores but two (WebKit's Skia CPU painter): two
+# stay free for the shell and touch
+os.environ.setdefault("WEBKIT_SKIA_CPU_PAINTING_THREADS", str(max(3, min(6, (os.cpu_count() or 4) - 2))))
 # videos (YouTube): GStreamer scans its plugins in the web process itself.
 # Its helper program cannot run inside WebKit's sandbox ("External plugin
 # loader failed"), so no decoder was found and videos never opened (05/12)

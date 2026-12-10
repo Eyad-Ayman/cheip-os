@@ -1,4 +1,5 @@
 #!/bin/sh
 rc-update -q add gtaxl-macs default
 rc-update -q add gtaxl-cpufreq default
+rc-update -q add gtaxl-speed default
 exit 0

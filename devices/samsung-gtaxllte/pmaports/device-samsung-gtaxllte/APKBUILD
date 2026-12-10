@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=16
+pkgrel=17
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -31,6 +31,7 @@ source="
 	cheip-shell.env
 	gtaxl-display-modules.conf
 	gtaxl-cpufreq.initd
+	gtaxl-speed.initd
 	gtaxl-audio-defaults
 	90-gtaxl-audio.rules
 	gtaxl-macs.initd
@@ -53,6 +54,7 @@ package() {
 		"$pkgdir"/etc/modprobe.d/gtaxl-display-modules.conf
 	# loaded by its init script (overclock with a fall back), not modules-load
 	install -Dm755 "$srcdir"/gtaxl-cpufreq.initd "$pkgdir"/etc/init.d/gtaxl-cpufreq
+	install -Dm755 "$srcdir"/gtaxl-speed.initd "$pkgdir"/etc/init.d/gtaxl-speed
 	install -Dm755 "$srcdir"/gtaxl-audio-defaults 		"$pkgdir"/usr/libexec/gtaxl-audio-defaults
 	install -Dm644 "$srcdir"/90-gtaxl-audio.rules 		"$pkgdir"/usr/lib/udev/rules.d/90-gtaxl-audio.rules
 	install -Dm755 "$srcdir"/gtaxl-macs.initd 		"$pkgdir"/etc/init.d/gtaxl-macs
@@ -66,6 +68,7 @@ sha512sums="
 4e3147f9145294a4cd56d3fc251982c5796956768fe7838b40f86c6ddfef8b50dc552550664fdb4f95ea50c16682e067a09b93804bd32cf7d3c682cc1609b7e9  cheip-shell.env
 1b1435ce589a53afa18062b619666375979a82b68995fe5b57453f96bebdfe11b8fed4e52079c48868f04b74c3fd176e62885edfa68c0a627b7adf9862e6d2e7  gtaxl-display-modules.conf
 de595144f1d9f8a97c4536487bbf46349b419e1ffd382dfab426af08250a88c52aa0246b9e212a3607ef243d1880e78594e2335bc244b64d26612282bb2fff5f  gtaxl-cpufreq.initd
+87e228a01a669d615be970dd898ff7050ef61337b0867dbcd726136e4bd463ff072fc60bfcb4a6fb16c4831615d554fd17cd0e3d0a22ecf2f10da04a24ffc0f1  gtaxl-speed.initd
 2daa8615947480737777361c48c729450fdb928083bf569da8e3e0967b1ed799c81b2066533babfdd2458b9d18fededcf2674a2a45fd4e338bd733aea3f79daa  gtaxl-audio-defaults
 ebb836e297f8fafe7b0727e1c2b3e7f66130333db27f012e0cd235fea03e191935e61b9697de91f41a58439df21f5368efe1426d1712cdf2df29d8ce75c60562  90-gtaxl-audio.rules
 df81d6384d8281959fd9243004432501e311e4b93a9542e3930347220dc067195626b028c8e3c6371a08ae824f27a0fa33989cb9a8b23b034d55ea9f69b44fd5  gtaxl-macs.initd
