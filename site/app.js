@@ -462,7 +462,9 @@ async function autoInstall() {
 async function installOs(auto) {
   if (!dev || !sd || !manifest || busy) return;
   if (manifest.size > sd.bytes) return log(L("The microSD is too small for Cheip OS."));
-  if (FDT[store.get("cheip-model", "")] && !(manifest.fdt && manifest.fdt.length)) {
+  // the 640 XL's device tree is in the images from 0.6.38 on
+  const older = (v) => String(v || "0").split(".").map(Number).reduce((a, n, i) => a || (n !== [0, 6, 38][i] ? (n < [0, 6, 38][i] ? 1 : -1) : 0), 0) === 1;
+  if (FDT[store.get("cheip-model", "")] && (!(manifest.fdt && manifest.fdt.length) || (store.get("cheip-model", "") === "640xl" && older(manifest.version)))) {
     log(L("This image does not have the Lumia 830, 640 and 640 XL device trees yet: they come with the next release."));
     return phone("error", L("Not in this image yet"), L("This image does not have the Lumia 830, 640 and 640 XL device trees yet: they come with the next release."));
   }
