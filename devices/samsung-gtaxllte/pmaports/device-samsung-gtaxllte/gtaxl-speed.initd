@@ -26,13 +26,20 @@ start() {
 	ebegin "Speeding up the interface"
 	# the cpufreq driver may still be loading (gtaxl-cpufreq): wait for it
 	n=0
-	while [ $n -lt 30 ] && ! grep -q 1690000 /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 2>/dev/null; do
+	while [ $n -lt 30 ] && ! grep -q 1690000 /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 2>/dev/null \
+		&& [ ! -e /var/lib/gtaxl-oc.disabled ]; do
 		sleep 1; n=$((n + 1))
 	done
 	gov performance
 	g=/sys/class/devfreq/11400000.gpu
 	[ -w "$g/min_freq" ] && cat "$g/max_freq" > "$g/min_freq"
 	for d in /sys/block/mmcblk*/queue/scheduler; do echo none > "$d" 2>/dev/null; done
+	# the touch keys as Cheip OS had them on Linux 7.1 (back, recent apps):
+	# Linux 7.3's stmfts reports key 0 as MENU and key 1 as BACK, and its
+	# key_swap gives key 0 BACK and key 1 MENU (the shell's recent apps)
+	for k in /sys/bus/i2c/drivers/stmfts/*/key_swap; do
+		[ -w "$k" ] && echo 1 > "$k"
+	done
 	rc-service -q modemmanager stop 2>/dev/null; rc-update -q del modemmanager default 2>/dev/null
 	n=0
 	while [ $n -lt 20 ] && ! pgrep -f "supervise-daemon cheip-shell" >/dev/null; do

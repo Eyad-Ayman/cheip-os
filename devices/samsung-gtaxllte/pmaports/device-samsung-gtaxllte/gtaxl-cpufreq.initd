@@ -1,16 +1,22 @@
 #!/sbin/openrc-run
-# Cheip OS, Galaxy Tab A 10.1 (2016): CPU frequency scaling, overclocked to
-# 1690 MHz (exynos7870-cpufreq oc=1), with a way back to stock by itself.
+# Cheip OS, Galaxy Tab A 10.1 (2016): the 1690 MHz CPU overclock, with a way
+# back to stock by itself.
+#
+# Since Linux 7.3 the CPUs scale through cpufreq-dt, built in, from the
+# device tree's OPPs (343-1586 MHz); 1690 MHz is a turbo OPP there, used
+# only while /sys/devices/system/cpu/cpufreq/boost is 1. This service turns
+# it on.
 #
 # Each overclocked boot leaves /var/lib/gtaxl-oc.pending behind until it has
 # stayed up for three minutes. A boot that finds the file still there means
-# the previous one did not make it: that boot and every later one load the
-# stock table (343-1586 MHz) until /var/lib/gtaxl-oc.disabled is removed.
+# the previous one did not make it: that boot and every later one stay at
+# stock speeds until /var/lib/gtaxl-oc.disabled is removed.
 
-description="CPU frequency scaling, overclocked to 1690 MHz with a fall back"
+description="CPU overclock to 1690 MHz, with a fall back"
 
 PENDING=/var/lib/gtaxl-oc.pending
 DISABLED=/var/lib/gtaxl-oc.disabled
+BOOST=/sys/devices/system/cpu/cpufreq/boost
 
 depend() {
 	after modules localmount
@@ -22,22 +28,28 @@ start() {
 		rm -f "$PENDING"
 		touch "$DISABLED"
 	fi
-	if [ -e "$DISABLED" ]; then
-		ebegin "Loading CPU frequency scaling (stock, up to 1586 MHz)"
-		modprobe exynos7870-cpufreq
-		eend $?
+	# cpufreq-dt may still be probing (it waits for the CPU rail)
+	n=0
+	while [ $n -lt 20 ] && [ ! -e "$BOOST" ]; do sleep 0.5; n=$((n + 1)); done
+	if [ -e "$DISABLED" ] || [ ! -w "$BOOST" ]; then
+		ebegin "CPU at stock speeds, up to 1586 MHz"
+		[ -w "$BOOST" ] && echo 0 > "$BOOST"
+		eend 0
 		return 0
 	fi
-	ebegin "Loading CPU frequency scaling (overclocked, up to 1690 MHz)"
+	ebegin "CPU overclocked, up to 1690 MHz"
 	touch "$PENDING"
 	sync
-	if ! modprobe exynos7870-cpufreq oc=1; then
+	if ! echo 1 > "$BOOST"; then
 		rm -f "$PENDING"
-		modprobe exynos7870-cpufreq
-		eend $? "overclock refused, stock speeds"
+		eend 0 "overclock refused, stock speeds"
 		return 0
 	fi
-	# the boot is good once it has stayed up for three minutes
 	( sleep 180; rm -f "$PENDING"; sync ) </dev/null >/dev/null 2>&1 &
 	eend 0
+}
+
+stop() {
+	[ -w "$BOOST" ] && echo 0 > "$BOOST"
+	return 0
 }

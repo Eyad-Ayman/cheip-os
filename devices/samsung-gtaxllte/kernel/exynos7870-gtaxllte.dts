@@ -1,867 +1,153 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * Samsung Galaxy Tab A 10.1 (2016) LTE, SM-T585 (gtaxllte) device tree source
+ * Samsung Galaxy Tab A 10.1 (2016) LTE, SM-T585 (gtaxllte), for Cheip OS
  *
- * First bring-up: only what is needed to boot and log in over USB.
- * Screen = DECON + DSI + HX8279D panel, GPU, eMMC, USB, buttons, PMIC, touch.
- * Touch (stmfts), then Wi-Fi, SD card, battery, sound and modem come later, one per boot.
+ * The SM-T585 is the SM-T580 (gtaxlwifi) with an LTE modem, which Linux
+ * does not drive: same board, panel, touch, Wi-Fi (QCA9377 on SDIO, same
+ * lines), eMMC, sound and cameras. So this is the LineageOS device tree of
+ * the SM-T580, with the native display (DECON + DSI + HX8279D panel), from
+ * github.com/alessandro-fontana/linux-exynos7870 (gtaxlwifi/7.3), with:
  *
- * Hardware facts from the vendor (GPL) device tree exynos7870-gtaxl_common.dtsi
- * and exynos7870-gtaxllte_eur_open_05.dts; layout follows exynos7870-a6lte.dts
- * from gitlab.com/exynos7870-mainline/mainline-patches.
+ *  - the names and the model_info properties the Samsung bootloader picks a
+ *    DTB by (dtbTool-exynos), as Cheip OS boots it from S-BOOT directly;
+ *  - the CPU voltages Cheip OS has run on this tablet since Linux 7.1: the
+ *    highest of every ASV table and group, not the lower ones of one fused
+ *    group, which the LineageOS tree uses for its own tablet's chip;
+ *  - 1690 MHz as a boost level, tested on this tablet (1794 MHz froze).
  */
 
-/dts-v1/;
-#include "exynos7870.dtsi"
-#include <dt-bindings/gpio/gpio.h>
-#include <dt-bindings/input/input.h>
-#include <dt-bindings/interrupt-controller/irq.h>
+#include "exynos7870-gtaxlwifi-decon.dts"
 
 / {
 	model = "Samsung Galaxy Tab A 10.1 (2016) LTE";
 	compatible = "samsung,gtaxllte", "samsung,exynos7870";
-	chassis-type = "tablet";
 
-	/*
-	 * Read by dtbTool-exynos: the Samsung bootloader picks a DTB by chip
-	 * and board revision. 0..255 matches every revision of this tablet.
-	 */
+	/* dtbTool-exynos: 0..255 matches every revision of this tablet */
 	model_info-chip = <7870>;
 	model_info-hw_rev = <0>;
 	model_info-hw_rev_end = <255>;
+};
 
-	aliases {
-		mmc0 = &mmc0;
-		serial2 = &serial2;
+&cpucl0_opp_table {
+	/* overclock, off until /sys/devices/system/cpu/cpufreq/boost is 1 (gtaxl-cpufreq) */
+	opp-1690000000 {
+		opp-hz = /bits/ 64 <1690000000>;
+		opp-microvolt = <1237500 1237500 1300000>;
+		clock-latency-ns = <140000>;
+		turbo-mode;
 	};
 
-	chosen {
-		#address-cells = <2>;
-		#size-cells = <1>;
-		ranges;
-
-		stdout-path = &serial2;
+	opp-1586000000 {
+		opp-microvolt = <1175000 1175000 1300000>;
 	};
 
-	/* the vibration motor, on the SM5703's LDO2 (VDD_MOTOR_3.3) */
-	haptic {
-		compatible = "regulator-haptic";
-		haptic-supply = <&vdd_motor>;
-		min-microvolt = <2600000>;
-		max-microvolt = <3300000>;
+	opp-1482000000 {
+		opp-microvolt = <1112500 1112500 1300000>;
 	};
 
-	gpio-keys {
-		compatible = "gpio-keys";
-
-		pinctrl-names = "default";
-		pinctrl-0 = <&key_power &key_voldown &key_volup &key_home>;
-
-		key-power {
-			label = "gpio-keys: KEY_POWER";
-			gpios = <&gpa0 0 GPIO_ACTIVE_LOW>;
-			linux,code = <KEY_POWER>;
-			wakeup-source;
-		};
-
-		key-voldown {
-			label = "gpio-keys: KEY_VOLUMEDOWN";
-			gpios = <&gpa2 1 GPIO_ACTIVE_LOW>;
-			linux,code = <KEY_VOLUMEDOWN>;
-		};
-
-		key-volup {
-			label = "gpio-keys: KEY_VOLUMEUP";
-			gpios = <&gpa2 0 GPIO_ACTIVE_LOW>;
-			linux,code = <KEY_VOLUMEUP>;
-		};
-
-		key-home {
-			label = "gpio-keys: KEY_HOMEPAGE";
-			gpios = <&gpa1 7 GPIO_ACTIVE_LOW>;
-			linux,code = <KEY_HOMEPAGE>;
-		};
+	opp-1352000000 {
+		opp-microvolt = <1050000 1050000 1300000>;
 	};
 
-	/* touchscreen power, GPIO-switched (vendor board DT eur_open_05) */
-	tsp_dvdd: regulator-tsp-dvdd {
-		compatible = "regulator-fixed";
-		regulator-name = "tsp_dvdd";
-		regulator-min-microvolt = <1800000>;
-		regulator-max-microvolt = <1800000>;
-		gpio = <&gpd1 4 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
+	opp-1248000000 {
+		opp-microvolt = <1000000 1000000 1300000>;
 	};
 
-	tsp_avdd: regulator-tsp-avdd {
-		compatible = "regulator-fixed";
-		regulator-name = "tsp_avdd";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpio = <&gpd1 6 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
+	opp-1144000000 {
+		opp-microvolt = <950000 950000 1300000>;
 	};
 
-	/* 2 GB, as in the vendor device tree */
-	memory@40000000 {
-		device_type = "memory";
-		reg = <0x0 0x40000000 0x3e400000>,
-		      <0x0 0x80000000 0x40000000>;
+	opp-1014000000 {
+		opp-microvolt = <900000 900000 1300000>;
 	};
 
-	reserved-memory {
-		#address-cells = <2>;
-		#size-cells = <1>;
-		ranges;
+	opp-902200000 {
+		opp-microvolt = <875000 875000 1300000>;
+	};
 
-		/*
-		 * Kernel log survives a crash: /sys/fs/pstore. Same address as
-		 * the TWRP kernel (omni_gtaxllte, Linux 3.18), so TWRP shows our
-		 * console log after a failed boot. 3.18 puts the console right
-		 * after one 16 KiB dmesg record (0x4000); newer kernels give the
-		 * dmesg records everything not used by the other zones, so the
-		 * ftrace zone is made 8 KiB to put our console at 0x4000 too.
-		 */
-		ramoops@46a00000 {
-			compatible = "ramoops";
-			reg = <0x0 0x46a00000 0x8000>;
-			record-size = <0x4000>;
-			console-size = <0x1000>;
-			ftrace-size = <0x2000>;
-			pmsg-size = <0x1000>;
-			no-map;
-		};
+	opp-838500000 {
+		opp-microvolt = <837500 837500 1300000>;
+	};
 
-		/* left on screen by the bootloader, scanned out until DECON starts */
-		cont_splash_mem: framebuffer@67000000 {
-			reg = <0x0 0x67000000 (1200 * 1920 * 4)>;
-			iommu-addresses = <&decon 0x67000000 (1200 * 1920 * 4)>;
-			no-map;
-		};
+	opp-756600000 {
+		opp-microvolt = <806250 806250 1300000>;
+	};
 
-		/* video codec firmware, secure in the vendor tree: keep Linux out */
-		mfc@ae600000 {
-			reg = <0x0 0xae600000 0x400000>;
-			no-map;
-		};
+	opp-676000000 {
+		opp-microvolt = <775000 775000 1300000>;
+	};
+
+	opp-546000000 {
+		opp-microvolt = <743750 743750 1300000>;
+	};
+
+	opp-448500000 {
+		opp-microvolt = <712500 712500 1300000>;
+	};
+
+	opp-342875000 {
+		opp-microvolt = <687500 687500 1300000>;
 	};
 };
 
-&hsi2c0 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-
-	status = "okay";
-
-	/*
-	 * S2MPU05. Only the regulators the kernel must manage are listed;
-	 * the others stay as the bootloader left them. Voltages from the
-	 * vendor tree (not a6lte: LDO29/30/33 power cameras/sensors here).
-	 */
-	pmic@66 {
-		compatible = "samsung,s2mpu05-pmic";
-		reg = <0x66>;
-		interrupt-parent = <&gpa0>;
-		interrupts = <2 IRQ_TYPE_LEVEL_LOW>;
-
-		pinctrl-names = "default";
-		pinctrl-0 = <&pmic_irq>;
-
-		regulators {
-			vdd_buck1: buck1 {
-				regulator-name = "vdd_buck1";
-				regulator-min-microvolt = <500000>;
-				regulator-max-microvolt = <1300000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			vdd_buck2: buck2 {
-				regulator-name = "vdd_buck2";
-				regulator-min-microvolt = <500000>;
-				regulator-max-microvolt = <1300000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			vdd_buck3: buck3 {
-				regulator-name = "vdd_buck3";
-				regulator-min-microvolt = <500000>;
-				regulator-max-microvolt = <1300000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			vdd_buck4: buck4 {
-				regulator-name = "vdd_buck4";
-				regulator-min-microvolt = <1200000>;
-				regulator-max-microvolt = <1500000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			vdd_buck5: buck5 {
-				regulator-name = "vdd_buck5";
-				regulator-min-microvolt = <1800000>;
-				regulator-max-microvolt = <2100000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			/* usbdrd: vdd33. Fixed at what stock runs (TWRP, 2026-12-08) */
-			vdd_ldo8: ldo8 {
-				regulator-name = "vdd_ldo8";
-				regulator-min-microvolt = <3000000>;
-				regulator-max-microvolt = <3000000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			/* mmc0 (eMMC): vmmc. Fixed at what stock runs */
-			vdd_ldo26: ldo26 {
-				regulator-name = "vemmc";
-				regulator-min-microvolt = <2850000>;
-				regulator-max-microvolt = <2850000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			/* mmc0 (eMMC): vqmmc. Fixed at what stock runs */
-			vdd_ldo27: ldo27 {
-				regulator-name = "vqemmc";
-				regulator-min-microvolt = <1800000>;
-				regulator-max-microvolt = <1800000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			/* rear camera: VCM (LDO29), core (LDO30), I/O (LDO34), vendor board DT */
-			/*
-			 * The DW9807 focus driver has no supply property: keep
-			 * its rail on (the VCM idles in its power-down mode).
-			 */
-			vdd_cam_af: ldo29 {
-				regulator-name = "vdd_cam_af_2p8";
-				regulator-min-microvolt = <2800000>;
-				regulator-max-microvolt = <2800000>;
-				regulator-ramp-delay = <12000>;
-				regulator-always-on;
-			};
-
-			vdd_cam_core: ldo30 {
-				regulator-name = "vdd_cam_core_1p2";
-				regulator-min-microvolt = <1200000>;
-				regulator-max-microvolt = <1200000>;
-				regulator-ramp-delay = <12000>;
-			};
-
-			/*
-			 * RT5659 codec rails, always on as in the stock DT (its
-			 * codec driver never switched them): without LDO25 the
-			 * codec does not answer on I2C. LDO31 is always on in
-			 * stock too, at 2.8 V.
-			 */
-			vdd_codec_1p8: ldo25 {
-				regulator-name = "vdd_codec_1p8";
-				regulator-min-microvolt = <1800000>;
-				regulator-max-microvolt = <1800000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			vdd_ldo31: ldo31 {
-				regulator-name = "vdd_ldo31";
-				regulator-min-microvolt = <2800000>;
-				regulator-max-microvolt = <2800000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			vdd_codec_3p3: ldo32 {
-				regulator-name = "vdd_codec_3p3";
-				regulator-min-microvolt = <3300000>;
-				regulator-max-microvolt = <3300000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-
-			/*
-			 * Also feeds the pull-ups of the camera I2C bus (hsi2c2)
-			 * that the DW9807 focus motor sits on: kept on, or the
-			 * focus cannot be driven while the sensor is off.
-			 */
-			vddio_cam: ldo34 {
-				regulator-name = "vddio_cam_1p8";
-				regulator-min-microvolt = <1800000>;
-				regulator-max-microvolt = <1800000>;
-				regulator-ramp-delay = <12000>;
-				regulator-always-on;
-			};
-
-			/* VDD_SENSOR_2P8: accelerometer and light sensor (vendor board DT, LDO33) */
-			vdd_ldo33: ldo33 {
-				regulator-name = "vdd_sensor_2p8";
-				regulator-min-microvolt = <2800000>;
-				regulator-max-microvolt = <2800000>;
-				regulator-ramp-delay = <12000>;
-				regulator-always-on;
-			};
-
-			/* LCD_1P8: panel logic supply (vendor board DT, LDO35) */
-			vdd_ldo35: ldo35 {
-				regulator-name = "vdd_lcd_1p8";
-				regulator-min-microvolt = <1800000>;
-				regulator-max-microvolt = <1800000>;
-				regulator-ramp-delay = <12000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-		};
-	};
-};
-
-/*
- * Display: DECON (with its SYSMMU; the splash stays mapped 1:1, see
- * iommu-addresses above) -> DSIM -> HX8279D panel. The drivers are
- * modules, loaded by udev; panfrost is still kept from loading at boot.
- */
-&decon {
-	memory-region = <&cont_splash_mem>;
-
-	status = "okay";
-};
-
-/* Mali-T830 MP1 (panfrost) */
-/*
- * Stock Mali DVFS table (gpu_exynos7870.c), 160 to 1001 MHz (GPU_MAX_CLOCK),
- * on BUCK2 (the stock driver's g3d regulator), at the table voltages
- * rounded up to the BUCK2 6.25 mV step (the OPP core drops the others).
- */
-&gpu {
-	mali-supply = <&vdd_buck2>;
-	operating-points-v2 = <&gpu_opp_table>;
-	status = "okay";
-
-	gpu_opp_table: opp-table {
-		compatible = "operating-points-v2";
-
-		opp-160000000 {
-			opp-hz = /bits/ 64 <160000000>;
-			opp-microvolt = <800000>;
-		};
-		opp-343000000 {
-			opp-hz = /bits/ 64 <343000000>;
-			opp-microvolt = <812500>;
-		};
-		opp-450000000 {
-			opp-hz = /bits/ 64 <450000000>;
-			opp-microvolt = <825000>;
-		};
-		opp-545000000 {
-			opp-hz = /bits/ 64 <545000000>;
-			opp-microvolt = <831250>;
-		};
-		opp-676000000 {
-			opp-hz = /bits/ 64 <676000000>;
-			opp-microvolt = <843750>;
-		};
-		opp-728000000 {
-			opp-hz = /bits/ 64 <728000000>;
-			opp-microvolt = <850000>;
-		};
-		opp-845000000 {
-			opp-hz = /bits/ 64 <845000000>;
-			opp-microvolt = <862500>;
-		};
-		opp-1001000000 {
-			opp-hz = /bits/ 64 <1001000000>;
-			opp-microvolt = <881250>;
-		};
-	};
-};
-
-&dsi {
-	#address-cells = <1>;
-	#size-cells = <0>;
-
-	/* vendor hx8279d_wuxga: timing,pms = <3 226 1>, 26 MHz in, ~980 MHz */
-	samsung,burst-clock-frequency = <980000000>;
-	samsung,esc-clock-frequency = <16000000>;
-	samsung,pll-clock-frequency = <26000000>;
-
-	status = "okay";
-
-	panel@0 {
-		compatible = "samsung,gtaxl-boe-hx8279d";
-		reg = <0>;
-
-		vdd-supply = <&vdd_ldo35>;
-		/* vendor decon_board: gpio_buck_en, gpio_lcd_rst */
-		enable-gpios = <&gpd3 4 GPIO_ACTIVE_HIGH>;
-		reset-gpios = <&gpd4 1 GPIO_ACTIVE_LOW>;
-	};
-};
-
-/*
- * Battery: SM5703 fuel gauge at 0x71 on vendor i2c@13830000, SM5703 charger,
- * flash LED and regulators (MFD) at 0x49 on vendor i2c@13870000. The
- * fuel gauge is read only; of the MFD only the flash LED, as a torch.
- */
-&i2c0 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	samsung,i2c-sda-delay = <100>;
-	samsung,i2c-max-bus-freq = <400000>;
-
-	status = "okay";
-
-	/* read only: 0007-power-supply-add-a-read-only-SM5703-fuel-gauge-driver.patch */
-	fuel-gauge@71 {
-		compatible = "siliconmitus,sm5703-fuelgauge";
-		reg = <0x71>;
-	};
-};
-
-&i2c4 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	samsung,i2c-sda-delay = <100>;
-	samsung,i2c-max-bus-freq = <400000>;
-
-	status = "okay";
-
-	/*
-	 * the MFD's flash LED, and its LDO2 for the vibration motor:
-	 * 0008-leds-flash-add-a-Silicon-Mitus-SM5703-torch-driver.patch,
-	 * 0015-leds-flash-sm5703-register-the-motor-LDO-as-a-regulator.patch
-	 */
-	led-controller@49 {
-		compatible = "siliconmitus,sm5703-flash";
-		reg = <0x49>;
-
-		regulators {
-			vdd_motor: LDO2 {
-				regulator-name = "vdd_motor";
-				regulator-min-microvolt = <2600000>;
-				regulator-max-microvolt = <3300000>;
-			};
-		};
-	};
-};
-
-/*
- * Wi-Fi + Bluetooth: Qualcomm QCA9377 (stock: qcacld cnss_sdio, BT "ROME").
- * Wi-Fi on mmc1 (SDIO), WLAN_EN gpd3-6; Bluetooth on uart0 (serial1), BT_EN gpd4-0.
- * Both behind the DCDC_EN switch gpa0-6 (vendor cnss_dcdc_en, board rev 5+).
- * ath10k_sdio and hci_uart (qca) with linux-firmware's public files.
- */
-/ {
-	/* rear camera analog 2.8 V, 8MCAM_LDO_EN */
-	vdd_cam_a2p8: regulator-cam-a2p8 {
-		compatible = "regulator-fixed";
-		regulator-name = "vdd_cam_a2p8";
-		regulator-min-microvolt = <2800000>;
-		regulator-max-microvolt = <2800000>;
-		gpio = <&gpd4 4 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
+&cpucl1_opp_table {
+	/* overclock, off until /sys/devices/system/cpu/cpufreq/boost is 1 (gtaxl-cpufreq) */
+	opp-1690000000 {
+		opp-hz = /bits/ 64 <1690000000>;
+		opp-microvolt = <1237500 1237500 1300000>;
+		clock-latency-ns = <140000>;
+		turbo-mode;
 	};
 
-	vdd_wlan_dcdc: regulator-wlan-dcdc {
-		compatible = "regulator-fixed";
-		regulator-name = "cnss_dcdc_en";
-		/* the mmc core needs a voltage to set the SDIO OCR */
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpio = <&gpa0 6 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
-		startup-delay-us = <4000>;
-		/* Bluetooth needs it too and has no supply property for it */
-		regulator-always-on;
+	opp-1586000000 {
+		opp-microvolt = <1175000 1175000 1300000>;
 	};
 
-	pwrseq_mmc1: pwrseq-mmc1 {
-		compatible = "mmc-pwrseq-simple";
-		reset-gpios = <&gpd3 6 GPIO_ACTIVE_LOW>;
-	};
-};
-
-&mmc1 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&sd1_clk &sd1_cmd &sd1_bus1 &sd1_bus4>;
-
-	mmc-pwrseq = <&pwrseq_mmc1>;
-	vmmc-supply = <&vdd_wlan_dcdc>;
-
-	bus-width = <4>;
-	fifo-depth = <64>;
-	samsung,dw-mshc-ciu-div = <3>;
-	samsung,dw-mshc-sdr-timing = <0 3>;
-	samsung,dw-mshc-ddr-timing = <1 2>;
-	non-removable;
-	cap-sd-highspeed;
-	cap-sdio-irq;
-	keep-power-in-suspend;
-
-	status = "okay";
-};
-
-/*
- * Bluetooth: vendor "UART_BTWIFIFM" at 0x13810000 (serial1 here), the
- * 4-wire port on gpb0 with RTS/CTS. serial2 is the 2-wire debug port.
- */
-&serial1 {
-	status = "okay";
-
-	bluetooth {
-		compatible = "qcom,qca9377-bt";
-		enable-gpios = <&gpd4 0 GPIO_ACTIVE_HIGH>;
-		max-speed = <3000000>;
-	};
-};
-
-/* I2C_SENSOR1 (vendor i2c@138D0000): K2HH accelerometer, CM3323 light sensor */
-&i2c7 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	samsung,i2c-sda-delay = <100>;
-	samsung,i2c-max-bus-freq = <400000>;
-
-	status = "okay";
-
-	/*
-	 * K2HH is ST's LIS2HH12; vendor: negate_z, no axis swap. Polled, no IRQ.
-	 * X and Y negated too: with them as read, Cheip OS turned landscape the
-	 * wrong way round on the tablet (2026-12-09).
-	 */
-	accelerometer@1d {
-		compatible = "st,lis2hh12";
-		reg = <0x1d>;
-		vdd-supply = <&vdd_ldo33>;
-
-		mount-matrix = "-1",  "0",  "0",
-			        "0", "-1",  "0",
-			        "0",  "0", "-1";
+	opp-1482000000 {
+		opp-microvolt = <1112500 1112500 1300000>;
 	};
 
-	light-sensor@10 {
-		compatible = "capella,cm3323";
-		reg = <0x10>;
-	};
-};
-
-&i2c1 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	samsung,i2c-sda-delay = <100>;
-	samsung,i2c-max-bus-freq = <400000>;
-
-	status = "okay";
-
-	/* STMicro FTS1A096 (FTS version 5): stmfts with 0001-Input-stmfts-support-FTS-version-5-controllers.patch */
-	touchscreen@49 {
-		compatible = "st,fts1a096", "st,stmfts";
-		reg = <0x49>;
-		interrupt-parent = <&gpa0>;
-		interrupts = <4 IRQ_TYPE_LEVEL_LOW>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&touch_irq>;
-		vdd-supply = <&tsp_dvdd>;
-		avdd-supply = <&tsp_avdd>;
-		touchscreen-size-x = <1200>;
-		touchscreen-size-y = <1920>;
-		/* the Back and Recent touch keys beside Home: bit 0 and bit 1 */
-		touch-key-connected;
-		linux,keycodes = <KEY_BACK KEY_APPSELECT>;
-	};
-};
-
-&mmc0 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&sd0_clk &sd0_cmd &sd0_rdqs &sd0_bus1 &sd0_bus4 &sd0_bus8>;
-
-	vmmc-supply = <&vdd_ldo26>;
-	vqmmc-supply = <&vdd_ldo27>;
-
-	fifo-depth = <64>;
-	samsung,dw-mshc-ciu-div = <3>;
-	samsung,dw-mshc-sdr-timing = <0 4>;
-	samsung,dw-mshc-ddr-timing = <2 4>;
-	non-removable;
-
-	/*
-	 * HS400: 8 bit DDR at 200 MHz, reached through HS200 (SDR 200 MHz
-	 * from the 800 MHz CIU clock / 4, sample phase tuned at boot), as the
-	 * stock kernel runs it: the same drive strengths (sdr <0 4>,
-	 * ddr <2 4>, hs400 <0 4>) and read strobe delay (0x75). If tuning
-	 * ever fails the eMMC does not come up: drop mmc-hs400-1_8v to go
-	 * back to HS200.
-	 */
-	cap-mmc-highspeed;
-	mmc-ddr-1_8v;
-	mmc-hs200-1_8v;
-	mmc-hs400-1_8v;
-	samsung,dw-mshc-hs400-timing = <0 4>;
-	samsung,read-strobe-delay = <0x75>;
-
-	status = "okay";
-};
-
-&oscclk {
-	clock-frequency = <26000000>;
-};
-
-&pinctrl_alive {
-	key_power: key-power-pins {
-		samsung,pins = "gpa0-0";
-		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
-		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
+	opp-1352000000 {
+		opp-microvolt = <1050000 1050000 1300000>;
 	};
 
-	key_voldown: key-voldown-pins {
-		samsung,pins = "gpa2-1";
-		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
-		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
+	opp-1248000000 {
+		opp-microvolt = <1000000 1000000 1300000>;
 	};
 
-	key_volup: key-volup-pins {
-		samsung,pins = "gpa2-0";
-		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
-		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
+	opp-1144000000 {
+		opp-microvolt = <950000 950000 1300000>;
 	};
 
-	key_home: key-home-pins {
-		samsung,pins = "gpa1-7";
-		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
-		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
+	opp-1014000000 {
+		opp-microvolt = <900000 900000 1300000>;
 	};
 
-	touch_irq: touch-irq-pins {
-		samsung,pins = "gpa0-4";
-		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
-		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
+	opp-902200000 {
+		opp-microvolt = <875000 875000 1300000>;
 	};
 
-	pmic_irq: pmic-irq-pins {
-		samsung,pins = "gpa0-2";
-		samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR4>;
-	};
-};
-
-&serial2 {
-	status = "okay";
-};
-
-&usbdrd {
-	vdd33-supply = <&vdd_ldo8>;
-
-	status = "okay";
-};
-
-&pinctrl_top {
-	cam_mclk0: cam-mclk0-pins {
-		samsung,pins = "gpe0-0";
-		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
-		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR1>;
-	};
-};
-
-/*
- * Rear camera: Samsung S5K4H5YC, 8 MP RAW10 over 4 MIPI lanes (689 Mbps)
- * to CSIS0, MCLK 26 MHz from CMU_MIF, DW9807 focus motor on hsi2c2.
- */
-&hsi2c1 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	clock-frequency = <400000>;
-	status = "okay";
-
-	camera@37 {
-		compatible = "samsung,s5k4h5yc";
-		reg = <0x37>;
-		clocks = <&cmu_mif CLK_GOUT_MIF_CMU_ISP_SENSOR0>;
-		assigned-clocks = <&cmu_mif CLK_DOUT_MIF_CMU_ISP_SENSOR0>;
-		assigned-clock-rates = <26000000>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&cam_mclk0>;
-		reset-gpios = <&gpf3 3 GPIO_ACTIVE_LOW>;
-		vdda-supply = <&vdd_cam_a2p8>;
-		vddd-supply = <&vdd_cam_core>;
-		vddio-supply = <&vddio_cam>;
-		lens-focus = <&rear_vcm>;
-		orientation = <1>;	/* back */
-
-		port {
-			rear_cam_out: endpoint {
-				remote-endpoint = <&csis0_in>;
-				data-lanes = <1 2 3 4>;
-				link-frequencies = /bits/ 64 <344500000>;
-			};
-		};
-	};
-};
-
-&hsi2c2 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	clock-frequency = <400000>;
-	status = "okay";
-
-	rear_vcm: camera-lens@c {
-		compatible = "dongwoon,dw9807-vcm";
-		reg = <0x0c>;
-	};
-};
-
-&soc {
-	/*
-	 * CSIS0 with its DMA writer. The second range is the ISP SysMMU in
-	 * front of that DMA, which the boot loader leaves enabled and blocked
-	 * with no page table: the driver switches it to bypass.
-	 */
-	csis0: csis@14420000 {
-		compatible = "samsung,exynos7870-csis";
-		reg = <0x14420000 0x2000>, <0x14470000 0x1000>;
-		reg-names = "csis", "sysmmu";
-		interrupts = <GIC_SPI 144 IRQ_TYPE_LEVEL_HIGH>;
-		clocks = <&cmu_isp CLK_GOUT_ISP_CAM>,
-			 <&cmu_isp CLK_GOUT_ISP_CAM_HALF>,
-			 <&cmu_isp CLK_GOUT_ISP_MUX_RXBYTECLKHS0_SENSOR0_USER>;
-		clock-names = "cam", "cam_half", "rxbyte";
-		phys = <&mipi_phy 0>;
-		phy-names = "csis";
-
-		port {
-			csis0_in: endpoint {
-				remote-endpoint = <&rear_cam_out>;
-				data-lanes = <1 2 3 4>;
-			};
-		};
-	};
-};
-
-/*
- * Sound: I2S0 -> S1402X mixer -> Realtek RT5659 on i2c5, as in the vendor
- * board DT. The audio PLL runs at 98.304 MHz (2048 x 48 kHz), I2S and
- * mixer clocks at 24.576 MHz (512 fs).
- */
-&soc {
-	adma: dma-controller@14890000 {
-		compatible = "arm,pl330", "arm,primecell";
-		reg = <0x14890000 0x1000>;
-		interrupts = <GIC_SPI 73 IRQ_TYPE_LEVEL_HIGH>;
-		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD>;
-		clock-names = "apb_pclk";
-		#dma-cells = <1>;
+	opp-838500000 {
+		opp-microvolt = <837500 837500 1300000>;
 	};
 
-	audio_mixer: audio-mixer@14880000 {
-		compatible = "samsung,s1402x";
-		reg = <0x14880000 0x200>, <0x148f1000 0x4>;
-		reg-names = "mixer", "cfg";
-		/*
-		 * The mixer registers sit behind APB_AUD (gate bit 2), not
-		 * APB_AUD_AMP: with APB_AUD off, the first access hangs the bus.
-		 */
-		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD>,
-			 <&cmu_dispaud CLK_GOUT_DISPAUD_MIXER_AUD_SYSCLK>,
-			 <&cmu_dispaud CLK_DOUT_DISPAUD_MIXER>;
-		clock-names = "pclk", "sysclk", "sysclk_div";
-		assigned-clocks = <&cmu_dispaud CLK_FOUT_DISPAUD_AUD_PLL>;
-		assigned-clock-rates = <98304019>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&aud_codec_bus>;
-		samsung,pmu-syscon = <&pmu_system_controller>;
-		#sound-dai-cells = <0>;
+	opp-756600000 {
+		opp-microvolt = <806250 806250 1300000>;
 	};
 
-	i2s0: i2s@148a0000 {
-		compatible = "samsung,exynos7-i2s";
-		reg = <0x148a0000 0x100>;
-		interrupts = <GIC_SPI 69 IRQ_TYPE_LEVEL_HIGH>;
-		dmas = <&adma 0>, <&adma 2>;
-		dma-names = "tx", "rx";
-		clocks = <&cmu_dispaud CLK_GOUT_DISPAUD_APB_AUD>,
-			 <&cmu_dispaud CLK_GOUT_DISPAUD_MI2S_AUD_I2SCODCLKI>,
-			 <&cmu_dispaud CLK_GOUT_DISPAUD_MI2S_AUD_I2SCODCLKI>;
-		clock-names = "iis", "i2s_opclk0", "i2s_opclk1";
-		assigned-clocks = <&cmu_dispaud CLK_DOUT_DISPAUD_MI2S>;
-		assigned-clock-rates = <24576005>;
-		#clock-cells = <1>;
-		#sound-dai-cells = <1>;
+	opp-676000000 {
+		opp-microvolt = <775000 775000 1300000>;
 	};
-};
 
-&pinctrl_dispaud {
-	aud_codec_bus: aud-codec-bus-pins {
-		samsung,pins = "gpz1-0", "gpz1-1", "gpz1-2", "gpz1-3";
-		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
-		samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
-		samsung,pin-drv = <EXYNOS5433_PIN_DRV_FAST_SR3>;
+	opp-546000000 {
+		opp-microvolt = <743750 743750 1300000>;
 	};
-};
 
-&i2c5 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	samsung,i2c-sda-delay = <100>;
-	samsung,i2c-max-bus-freq = <400000>;
-	status = "okay";
-
-	rt5659: audio-codec@1b {
-		compatible = "realtek,rt5659";
-		reg = <0x1b>;
-		/*
-		 * No interrupt: the vendor DT names gpd3-7 here, but that pin
-		 * is CAM_TORCH_EN, and with no jack source set the driver
-		 * queued an uninitialised work item on every edge. The
-		 * headphone jack is sensed by its own pin (gpa0-5).
-		 */
-		/* both driven high to run, as the vendor driver does */
-		ldo1-en-gpios = <&gpd3 2 GPIO_ACTIVE_HIGH>;
-		reset-gpios = <&gpd3 3 GPIO_ACTIVE_HIGH>;
-		realtek,in3-differential;
-		realtek,in4-differential;
-		#sound-dai-cells = <0>;
+	opp-448500000 {
+		opp-microvolt = <712500 712500 1300000>;
 	};
-};
 
-/ {
-	sound {
-		compatible = "samsung,gtaxl-rt5659";
-		model = "Galaxy Tab A 10.1";
-		samsung,pmu-syscon = <&pmu_system_controller>;
-		audio-routing = "Headphone", "HPOL",
-				"Headphone", "HPOR",
-				"Receiver", "MONOOUT",
-				"Speaker", "SPOL",
-				"Speaker", "SPOR",
-				"IN1P", "Headset Mic",
-				"IN1N", "Headset Mic",
-				"IN3P", "MICBIAS2",
-				"IN3P", "Main Mic",
-				"IN3N", "Main Mic";
-
-		cpu {
-			sound-dai = <&i2s0 0>;
-		};
-
-		codec {
-			sound-dai = <&audio_mixer>, <&rt5659>;
-		};
+	opp-342875000 {
+		opp-microvolt = <687500 687500 1300000>;
 	};
 };
