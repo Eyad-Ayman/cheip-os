@@ -23,7 +23,7 @@ export component Icon inherits Path {
     // femtovg re-parses the SVG string, flattens the curves and fills with a
     // stencil pass for every Path on every frame. Cached, an icon is one
     // textured quad until its glyph, tint or size changes (CPU renderer: ignored)
-    cache-rendering-hint: true;
+    cache-rendering-hint: Sys.icon-cache;
 }
 
 // Contenuto della batteria: fulmine opzionale e numero, centrati.
@@ -214,7 +214,7 @@ export component AppIcon inherits Rectangle {
     height: self.size;
     // Drawn once into a texture and reused: the shape and glyph paths are not
     // tessellated again on every frame (femtovg; ignored by the CPU renderer)
-    cache-rendering-hint: true;
+    cache-rendering-hint: Sys.icon-cache;
     // press: it sinks quickly, and on release springs back with a small
     // overshoot (Material 3 Expressive)
     transform-scale: root.down ? 0.88 : 1;

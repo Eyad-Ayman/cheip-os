@@ -427,7 +427,7 @@ impl DrmOutput {
             let Ok(mut event_it) = self.drm_device.receive_events() else {
                 return false;
             };
-            if event_it.any(|event| matches!(event, drm::control::Event::PageFlip(..))) {
+            if event_it.any(flip_event) {
                 self.page_flip_state.replace(PageFlipState::ReadyForNextBuffer);
                 return true;
             }
@@ -449,7 +449,7 @@ impl DrmOutput {
                 return;
             };
 
-            if event_it.any(|event| matches!(event, drm::control::Event::PageFlip(..)))
+            if event_it.any(flip_event)
                 && let PageFlipState::WaitingForPageFlip { .. } =
                     self.page_flip_state.replace(PageFlipState::ReadyForNextBuffer)
             {
@@ -696,3 +696,14 @@ fn select_requested_mode(
 
 #[cfg(test)]
 mod mode_tests;
+
+/// Cheip OS: a page flip event (its refresh goes to the frame timing)
+fn flip_event(event: drm::control::Event) -> bool {
+    match event {
+        drm::control::Event::PageFlip(e) => {
+            crate::frame_stats::flip(e.duration);
+            true
+        }
+        _ => false,
+    }
+}

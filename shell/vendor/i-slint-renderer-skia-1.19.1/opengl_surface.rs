@@ -147,6 +147,7 @@ impl super::Surface for OpenGLSurface {
         );
         skia_canvas.restore();
         result?;
+        cheip_cache_care(gr_context);
 
         if let Some(pre_present_callback) = pre_present_callback.borrow_mut().as_mut() {
             pre_present_callback();
@@ -599,4 +600,43 @@ fn resolves_multisampled_r8_on_cpu(gl: &glow::Context) -> bool {
         && (extensions.contains("GL_EXT_multisampled_render_to_texture")
             || extensions.contains("GL_IMG_multisampled_render_to_texture"));
     !renders_to_texture
+}
+
+/// Cheip OS: Skia's GPU cache. Textures not drawn for a minute are given
+/// back (checked every 5 s), so a cache sized for smooth frames does not
+/// hold memory the rest of the system needs. With CHEIP_FRAME_STATS=1, a
+/// line a second: the most it held after a frame, against its limit. Near
+/// the limit, textures are thrown out and uploaded again frame after frame
+fn cheip_cache_care(ctx: &mut skia_safe::gpu::DirectContext) {
+    use std::cell::Cell;
+    use std::time::{Duration, Instant};
+    thread_local! {
+        static LAST_CLEAN: Cell<Option<Instant>> = const { Cell::new(None) };
+        // start of the second, frames, peak bytes, peak resources
+        static STATS: Cell<(Option<Instant>, u32, usize, usize)> = const { Cell::new((None, 0, 0, 0)) };
+    }
+    static STATS_ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let now = Instant::now();
+    if LAST_CLEAN.with(|c| c.get().is_none_or(|t| now - t >= Duration::from_secs(5))) {
+        LAST_CLEAN.with(|c| c.set(Some(now)));
+        ctx.perform_deferred_cleanup(Duration::from_secs(60), None);
+    }
+    if !*STATS_ON.get_or_init(|| std::env::var_os("CHEIP_FRAME_STATS").is_some()) {
+        return;
+    }
+    let u = ctx.resource_cache_usage();
+    let (start, frames, bytes, count) = STATS.with(|s| s.get());
+    let start = start.unwrap_or(now);
+    let (frames, bytes, count) = (frames + 1, bytes.max(u.resource_bytes), count.max(u.resource_count));
+    if now - start >= Duration::from_secs(1) {
+        eprintln!(
+            "skia-cache: {frames} frames, peak {:.1} MB in {count} resources, limit {} MB, {:.1} MB unused now",
+            bytes as f64 / 1048576.0,
+            ctx.resource_cache_limit() >> 20,
+            ctx.resource_cache_purgeable_bytes() as f64 / 1048576.0
+        );
+        STATS.with(|s| s.set((Some(now), 0, 0, 0)));
+    } else {
+        STATS.with(|s| s.set((Some(start), frames, bytes, count)));
+    }
 }

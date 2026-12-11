@@ -7,6 +7,10 @@
 
 #[cfg(target_os = "linux")]
 mod fullscreenwindowadapter;
+// Cheip OS: frame timing (CHEIP_FRAME_STATS=1)
+#[cfg(target_os = "linux")]
+#[allow(dead_code)]
+mod frame_stats;
 
 #[cfg(target_os = "linux")]
 use std::os::fd::OwnedFd;

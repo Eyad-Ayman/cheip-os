@@ -68,6 +68,11 @@ export global Sys {
     // previews of the device are drawn sideways
     in property <bool> tablet: false;
     in property <string> dev: "phone";
+    // Test switches for frame timing runs, read once at start:
+    // CHEIP_ICON_CACHE=0 draws icons straight instead of from a cached
+    // texture each, CHEIP_NO_WALLPAPER=1 leaves the wallpaper picture out
+    in property <bool> icon-cache: true;
+    in property <bool> no-wallpaper: false;
     // Display & touch
     in-out property <int> display-size: 1;
     in-out property <int> screen-timeout: 1;

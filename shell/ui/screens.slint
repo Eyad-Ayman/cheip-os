@@ -7,7 +7,7 @@ export component Wallpaper inherits Rectangle {
     in property <float> dim: 0;
     clip: true;
     background: Style.amoled ? #000000 : transparent;
-    if !Style.amoled: Image {
+    if !Style.amoled && !Sys.no-wallpaper: Image {
         width: root.width; height: root.height;
         source: Style.wp-image;
         image-fit: cover;

@@ -942,7 +942,13 @@ impl SkiaRenderer {
                 // For the BeforeRendering rendering notifier callback it's important that this happens *after* clearing
                 // the back buffer, in order to allow the callback to provide its own rendering of the background.
                 // Skia's clear() will merely schedule a clear call, so flush right away to make it immediate.
-                if let Some(ctx) = gr_context.as_mut() {
+                // Cheip OS: not here. The shell's callback draws nothing before
+                // the frame, and the flush cost every frame an extra trip
+                // through Skia; CHEIP_SKIA_PREFLUSH=1 brings it back
+                static PREFLUSH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+                if *PREFLUSH.get_or_init(|| std::env::var_os("CHEIP_SKIA_PREFLUSH").is_some())
+                    && let Some(ctx) = gr_context.as_mut()
+                {
                     ctx.flush(None).map_err(|err| format!("Skia renderer: {err}"))?;
                 }
 

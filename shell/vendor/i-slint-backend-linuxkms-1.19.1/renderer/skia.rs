@@ -179,6 +179,8 @@ impl SkiaRendererAdapter {
         let queue = crate::display::gbmdisplay::queue_frames();
         renderer.renderer.set_pre_present_callback(Some(Box::new({
             move || {
+                crate::frame_stats::wait_begin();
+                let _done = Defer(crate::frame_stats::wait_end);
                 if queue {
                     // Cheip OS: the frame queued last time goes on the screen
                     // once its flip is free; the one just drawn queues behind
@@ -280,13 +282,16 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for SkiaRendererAdapter 
         &self,
         rotation: RenderingRotation,
     ) -> Result<DrawOutcome, PlatformError> {
+        crate::frame_stats::frame_begin();
         let outcome = self.renderer.render_transformed(
             rotation.degrees(),
             rotation.translation_after_rotation(self.size),
             self.size,
         )?;
         if matches!(outcome, DrawOutcome::Success) {
+            crate::frame_stats::swapped();
             self.presenter.present()?;
+            crate::frame_stats::presented();
         }
         Ok(outcome)
     }
@@ -465,4 +470,13 @@ fn drm_format_to_skia_color_type(
             .into());
         }
     })
+}
+
+/// Cheip OS: runs a function when dropped (the end of the wait for the
+/// screen, on every way out of the pre-present callback)
+struct Defer(fn());
+impl Drop for Defer {
+    fn drop(&mut self) {
+        (self.0)()
+    }
 }

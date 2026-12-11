@@ -52,6 +52,13 @@ fn main() -> Result<(), slint::PlatformError> {
         // GPU: animations stay, blurred shadows go (see Theme.flat)
         ui.global::<cheip_shell::Theme>().set_flat(true);
     }
+    // test switches for frame timing runs (see Sys.icon-cache)
+    if std::env::var("CHEIP_ICON_CACHE").is_ok_and(|v| v == "0") {
+        ui.global::<cheip_shell::Sys>().set_icon_cache(false);
+    }
+    if std::env::var_os("CHEIP_NO_WALLPAPER").is_some() {
+        ui.global::<cheip_shell::Sys>().set_no_wallpaper(true);
+    }
     // The whole shell stays locked in RAM, heap included. 0.6.26 unlocked the
     // heap after the start to save memory: it went to the swap (17 MB
     // resident, 05/12) and every touch and frame waited for it to come back
