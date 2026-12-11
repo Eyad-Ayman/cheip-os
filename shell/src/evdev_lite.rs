@@ -13,10 +13,10 @@ pub const FF_RUMBLE: u16 = 0x50;
 pub const KEY_VOLUMEDOWN: u16 = 114;
 pub const KEY_VOLUMEUP: u16 = 115;
 pub const KEY_POWER: u16 = 116;
-/// Navigation keys under the screen (Galaxy Tab A: Home is a gpio key,
-/// Back and Recent are touch keys on the touchscreen controller)
+pub const KEY_HOME: u16 = 102;
 pub const KEY_MENU: u16 = 139;
 pub const KEY_BACK: u16 = 158;
+/// Home on the Galaxy Tab A (gtaxllte): a gpio key sending KEY_HOMEPAGE
 pub const KEY_HOMEPAGE: u16 = 172;
 pub const KEY_APPSELECT: u16 = 0x244;
 
