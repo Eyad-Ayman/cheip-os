@@ -45,104 +45,116 @@ component RBtn inherits Rectangle {
     }
 }
 
-// Every code set of the TV: send it, then say if it worked
-component TestScreen inherits Rectangle {
+// Find the code of a TV: the phone tries codes one by one, you say if the TV reacted
+component FindScreen inherits Rectangle {
     background: Theme.surface;
+    property <[string]> titles: ["Power", "Volume +", "Volume −", "Mute", "Channel +", "Channel −"];
     TouchArea { }
     StatusBar { y: 0; width: parent.width; }
     Rectangle {
         x: 8px; y: 34px; width: 48px; height: 48px; border-radius: 24px;
         background: bk.pressed ? Theme.on-surface.with-alpha(0.1) : transparent;
         Icon { d: Icons.back; size: 22px; tint: Theme.on-surface; }
-        bk := TouchArea { clicked => { Remote.testing = false; } }
+        bk := TouchArea { clicked => { Remote.finding = false; } }
     }
     Text {
         x: 64px; y: 34px; height: 48px; width: parent.width - 80px;
-        text: "Test codes"; color: Theme.on-surface;
+        text: "Find my TV"; color: Theme.on-surface;
         font-family: Theme.display; font-size: 22px; font-weight: 500; vertical-alignment: center;
     }
-    Text {
-        x: 20px; y: 88px; width: parent.width - 40px;
-        text: "Point the phone at the TV. Tap Send, then say if the TV reacted. The remote then uses the code marked Works.";
-        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; wrap: word-wrap;
-    }
-    Segmented {
-        x: 12px; y: 142px; width: min(root.width - 24px, 520px);
-        items: ["Power", "Vol +", "Vol −", "Mute", "Ch +", "Ch −"];
-        selected <=> Remote.test-key;
-    }
-    if Remote.custom: RBtn { x: root.width - 152px; y: 38px; width: 140px; label: "Delete this TV"; clicked => { Remote.delete-custom(); } }
-    Text {
-        x: 12px; y: 190px; width: root.width - 24px;
-        text: Remote.status; color: Theme.error;
-        font-family: Theme.body; font-size: 13px; horizontal-alignment: center; overflow: elide;
-    }
-    Flickable {
-        y: 214px; height: root.height - 214px;
-        viewport-height: lst.preferred-height + 24px;
-        lst := VerticalLayout {
-            x: 0; width: parent.width; spacing: 6px;
-            for name[i] in Remote.sets: Rectangle {
-                height: 64px;
-                Rectangle {
-                    x: 12px; width: parent.width - 24px; border-radius: 20px;
-                    background: Remote.marks[i] == "ok" ? Theme.primary-container : (Remote.marks[i] == "bad" ? Theme.error-container : Theme.container-low);
-                    Text {
-                        x: 16px; width: parent.width - 252px; text: name; overflow: elide;
-                        color: Theme.on-surface; font-family: Theme.body; font-size: 15px; vertical-alignment: center;
-                    }
-                    RBtn { x: parent.width - 236px; y: 12px; width: 70px; label: "Send"; clicked => { Remote.test(i); } }
-                    RBtn { x: parent.width - 160px; y: 12px; width: 76px; label: "Works"; on: Remote.marks[i] == "ok"; fill: Theme.primary; ink: Theme.on-primary;
-                        clicked => { Remote.mark(i, Remote.marks[i] == "ok" ? "clear" : "ok"); } }
-                    RBtn { x: parent.width - 78px; y: 12px; width: 68px; label: "No"; on: Remote.marks[i] == "bad"; fill: Theme.error; ink: Theme.on-error;
-                        clicked => { Remote.mark(i, Remote.marks[i] == "bad" ? "clear" : "bad"); } }
-                }
-            }
-        }
-    }
-}
 
-// Your own TV: protocol and codes in hex
-component AddScreen inherits Rectangle {
-    background: Theme.surface;
-    property <int> proto: 0;
-    TouchArea { }
-    StatusBar { y: 0; width: parent.width; }
-    Rectangle {
-        x: 8px; y: 34px; width: 48px; height: 48px; border-radius: 24px;
-        background: bk.pressed ? Theme.on-surface.with-alpha(0.1) : transparent;
-        Icon { d: Icons.back; size: 22px; tint: Theme.on-surface; }
-        bk := TouchArea { clicked => { Remote.adding = false; } }
-    }
-    Text {
-        x: 64px; y: 34px; height: 48px; width: parent.width - 80px;
-        text: "Add your TV"; color: Theme.on-surface;
-        font-family: Theme.display; font-size: 22px; font-weight: 500; vertical-alignment: center;
-    }
-    Flickable {
+    // 0: the brand
+    if Remote.find-phase == 0: Rectangle {
         y: 92px; height: root.height - 92px;
-        viewport-height: col.preferred-height + 24px;
-        col := VerticalLayout {
-            x: 0; width: parent.width; spacing: 10px; padding-left: 16px; padding-right: 16px;
-            nm := Field { placeholder: "Name of the TV"; }
-            Text { text: "Protocol"; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; }
-            Segmented { items: ["NEC", "NEC ext", "Samsung", "Sony", "RC5", "RC6"]; selected <=> root.proto; }
-            ad := Field { placeholder: root.proto == 1 ? "Address, 2 bytes (04 F4)" : "Address in hex (04)"; }
-            Text { text: "Codes in hex. Leave empty a key you do not know."; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; }
-            c0 := Field { placeholder: "Power"; }
-            c1 := Field { placeholder: "Volume +"; }
-            c2 := Field { placeholder: "Volume −"; }
-            c3 := Field { placeholder: "Mute"; }
-            c4 := Field { placeholder: "Channel +"; }
-            c5 := Field { placeholder: "Channel −"; }
-            RBtn {
-                label: "Save"; on: true; fill: Theme.primary; ink: Theme.on-primary;
-                clicked => {
-                    Remote.add-custom(nm.text, ["nec", "necext", "samsung", "sirc", "rc5", "rc6"][root.proto], ad.text,
-                        c0.text, c1.text, c2.text, c3.text, c4.text, c5.text);
+        Text {
+            x: 20px; y: 0px; width: parent.width - 40px; height: 56px;
+            text: "Which brand is your TV? The codes of that brand are tried first.";
+            color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; vertical-alignment: center;
+        }
+        Flickable {
+            y: 60px; height: parent.height - 60px;
+            viewport-height: fl.preferred-height + 24px;
+            fl := VerticalLayout {
+                x: 0; width: parent.width; padding-left: 8px; padding-right: 8px;
+                ListRow { label: "I don't know"; detail: "Try the most common codes first"; clicked => { Remote.find-start(""); } }
+                for b[i] in Remote.brands: ListRow {
+                    label: b;
+                    clicked => { Remote.find-start(b); }
                 }
             }
         }
+    }
+
+    // 1: one key at a time
+    if Remote.find-phase == 1: Rectangle {
+        y: 92px; height: root.height - 92px;
+        Text {
+            x: 20px; y: 8px; width: parent.width - 40px; height: 22px;
+            text: "Step " + (Remote.find-step + 1) + " of 6";
+            color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; font-weight: 600;
+        }
+        Text {
+            x: 20px; y: 32px; width: parent.width - 40px; height: 48px;
+            text: root.titles[Remote.find-step]; color: Theme.on-surface;
+            font-family: Theme.display; font-size: 32px; font-weight: 500;
+        }
+        Text {
+            x: 20px; y: 92px; width: parent.width - 40px; height: 150px;
+            text: Remote.find-step == 0
+                ? "Point the top of the phone at the TV. The phone has just sent a code. Did the TV turn on or off?\n\nIf it turned off, turn it on again with its own remote before you answer."
+                : "The phone has just sent this key. Did the TV react (volume, mute or channel)?";
+            color: Theme.on-surface; font-family: Theme.body; font-size: 16px; wrap: word-wrap;
+        }
+        if Remote.find-step == 0: Text {
+            x: 20px; y: 250px; width: parent.width - 40px; height: 22px;
+            text: "Code " + (Remote.find-index + 1) + " of " + Remote.find-total;
+            color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px;
+        }
+        Text {
+            x: 20px; y: 276px; width: parent.width - 40px; height: 40px;
+            text: Remote.status; color: Theme.error;
+            font-family: Theme.body; font-size: 13px; wrap: word-wrap;
+        }
+        RBtn { x: 20px; y: 330px; width: parent.width - 40px; height: 56px; border-radius: 28px; label: "Yes, it worked"; on: true; fill: Theme.primary; ink: Theme.on-primary; clicked => { Remote.find-yes(); } }
+        RBtn { x: 20px; y: 398px; width: parent.width - 40px; height: 56px; border-radius: 28px;
+            label: Remote.find-step == 0 ? "No, try the next code" : "No, skip this key"; clicked => { Remote.find-no(); } }
+        RBtn { x: 20px; y: 466px; width: parent.width - 40px; height: 48px; border-radius: 24px; label: "Send it again"; clicked => { Remote.find-send(); } }
+    }
+
+    // 2: found it, name it
+    if Remote.find-phase == 2: Rectangle {
+        y: 92px; height: root.height - 92px;
+        Text {
+            x: 20px; y: 8px; width: parent.width - 40px; height: 40px;
+            text: "Found it"; color: Theme.on-surface; font-family: Theme.display; font-size: 28px; font-weight: 500;
+        }
+        Text {
+            x: 20px; y: 56px; width: parent.width - 40px; height: 80px;
+            text: "These keys work: " + Remote.find-worked + ".\nGive your TV a name to keep it.";
+            color: Theme.on-surface; font-family: Theme.body; font-size: 16px; wrap: word-wrap;
+        }
+        nm := Field { x: 20px; y: 150px; width: parent.width - 40px; placeholder: "Name of the TV (Living room)"; }
+        Text {
+            x: 20px; y: 214px; width: parent.width - 40px; height: 40px;
+            text: Remote.status; color: Theme.error;
+            font-family: Theme.body; font-size: 13px; wrap: word-wrap;
+        }
+        RBtn { x: 20px; y: 262px; width: parent.width - 40px; height: 56px; border-radius: 28px; label: "Save"; on: true; fill: Theme.primary; ink: Theme.on-primary; clicked => { Remote.find-save(nm.text); } }
+    }
+
+    // 3: nothing worked
+    if Remote.find-phase == 3: Rectangle {
+        y: 92px; height: root.height - 92px;
+        Text {
+            x: 20px; y: 8px; width: parent.width - 40px; height: 40px;
+            text: "No code worked"; color: Theme.on-surface; font-family: Theme.display; font-size: 28px; font-weight: 500;
+        }
+        Text {
+            x: 20px; y: 56px; width: parent.width - 40px; height: 140px;
+            text: "All the codes we know were tried. Check that the phone points at the TV (the infrared window is on its top edge), that the TV is on, and try again from the brand list.";
+            color: Theme.on-surface; font-family: Theme.body; font-size: 16px; wrap: word-wrap;
+        }
+        RBtn { x: 20px; y: 210px; width: parent.width - 40px; height: 56px; border-radius: 28px; label: "Start again"; on: true; fill: Theme.primary; ink: Theme.on-primary; clicked => { Remote.find-restart(); } }
     }
 }
 
@@ -163,16 +175,10 @@ export component RemoteApp inherits Rectangle {
     }
     AppGear { x: root.width - 56px; y: 30px; app: "remote"; }
     Rectangle {
-        x: root.width - 152px; y: 30px; width: 44px; height: 44px; border-radius: 22px;
-        background: ts.pressed ? Theme.on-surface.with-alpha(0.12) : transparent;
-        Icon { d: Icons.check; size: 22px; tint: Theme.on-surface; }
-        ts := TouchArea { clicked => { Remote.open-test(); } }
-    }
-    Rectangle {
         x: root.width - 104px; y: 30px; width: 44px; height: 44px; border-radius: 22px;
         background: ps.pressed ? Theme.on-surface.with-alpha(0.12) : transparent;
         Icon { d: Icons.plus; size: 22px; tint: Theme.on-surface; }
-        ps := TouchArea { clicked => { Remote.adding = true; } }
+        ps := TouchArea { clicked => { Remote.find-open(); } }
     }
     Rectangle {
         x: 12px; y: 84px; width: min(root.width - 24px, 520px); height: 44px; border-radius: 22px;
@@ -185,8 +191,14 @@ export component RemoteApp inherits Rectangle {
         Icon { x: parent.width - 36px; d: Icons.chevron; size: 22px; tint: Theme.on-secondary-container; }
         bp := TouchArea { clicked => { Remote.picking = true; } }
     }
+    if Remote.custom: Rectangle {
+        x: root.width - 172px; y: 132px; width: 160px; height: 28px; border-radius: 14px;
+        background: dl.pressed ? Theme.error-container : transparent;
+        Text { text: "Delete this TV"; color: Theme.error; font-family: Theme.body; font-size: 13px; font-weight: 600; }
+        dl := TouchArea { clicked => { Remote.delete-custom(); } }
+    }
     Text {
-        x: 12px; y: 132px; width: root.width - 24px;
+        x: 12px; y: 132px; width: root.width - 24px - (Remote.custom ? 160px : 0px);
         text: Remote.status; color: Theme.error;
         font-family: Theme.body; font-size: 13px; horizontal-alignment: center; overflow: elide;
     }
@@ -226,6 +238,5 @@ export component RemoteApp inherits Rectangle {
             }
         }
     }
-    if Remote.testing: TestScreen { }
-    if Remote.adding: AddScreen { }
+    if Remote.finding: FindScreen { }
 }

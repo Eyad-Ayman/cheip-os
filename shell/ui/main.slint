@@ -455,8 +455,7 @@ export component AppWindow inherits Window {
             if (Shell.app-id == "novagram" && Nova.menu) { Nova.menu = false; return; }
             if (Shell.app-id == "novagram" && Nova.chatting) { Nova.close(); return; }
             if (Shell.app-id == "remote" && Remote.picking) { Remote.picking = false; return; }
-            if (Shell.app-id == "remote" && Remote.adding) { Remote.adding = false; return; }
-            if (Shell.app-id == "remote" && Remote.testing) { Remote.testing = false; return; }
+            if (Shell.app-id == "remote" && Remote.finding) { Remote.finding = false; return; }
             if (Shell.app-id == "mail" && MailG.composing) { MailG.composing = false; return; }
             if (Shell.app-id == "mail" && MailG.drawer) { MailG.drawer = false; return; }
             if (Shell.app-id == "mail" && MailG.reading) { MailG.close-reading(); return; }

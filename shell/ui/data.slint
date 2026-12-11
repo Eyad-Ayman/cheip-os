@@ -497,21 +497,26 @@ export global Remote {
     in property <string> status: "";
     callback pick(int);
     callback send(string);
-    // test screen: the code sets of the TV, each with a mark ("", "ok", "bad")
-    in-out property <bool> testing: false;
     in-out property <bool> picking: false;
     in property <string> brand-name;
-    in property <[string]> sets;
-    in property <[string]> marks;
+    // a TV you saved (it can be deleted)
     in property <bool> custom: false;
-    in-out property <int> test-key: 0;
-    callback open-test();
-    callback test(int);
-    callback mark(int, string);
-    // add your own TV: name, protocol, address, power, then volume +, -, mute, channel +, -
-    in-out property <bool> adding: false;
-    callback add-custom(string, string, string, string, string, string, string, string, string);
     callback delete-custom();
+    // find the code of a TV: ask which brand, then try the codes one by one
+    in-out property <bool> finding: false;
+    // 0 brand, 1 asking about a key, 2 name it, 3 nothing worked
+    in property <int> find-phase: 0;
+    in property <int> find-step: 0;
+    in property <int> find-index: 0;
+    in property <int> find-total: 0;
+    in property <string> find-worked;
+    callback find-open();
+    callback find-start(string);
+    callback find-send();
+    callback find-yes();
+    callback find-no();
+    callback find-restart();
+    callback find-save(string);
 }
 
 export global Phone {
