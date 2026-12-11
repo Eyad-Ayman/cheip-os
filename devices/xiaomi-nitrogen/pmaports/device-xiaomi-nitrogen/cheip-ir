@@ -8,6 +8,11 @@
   cheip-ir send <tv> <key> [set]     key: power volup voldown mute chup chdown.
                                      Without a set: the first marked ok, else the first
   cheip-ir mark <tv> <set> ok|bad|clear
+  cheip-ir cands [tv]                the codes to try, best first: your brand's, then all the
+                                     others by how many remotes use them. One per line: id, name
+  cheip-ir try <id> <key>            send one key of one of those codes
+  cheip-ir custom save <name> <id> <key>...
+                                     keep that code for the listed keys, as your own TV
   cheip-ir custom add <name> <protocol> <address> <power> [volup voldown mute chup chdown]
                                      protocol: nec necext samsung rc5 sirc rc6; numbers in
                                      hex ("04", "0x04"; two bytes for necext: "04 F4");
@@ -16,7 +21,7 @@
 
 The codes are in /usr/share/cheip/ir-codes.json (public TV codes, see
 devices/xiaomi-nitrogen/build/make-ir-codes.py). Your own TVs and the marks
-are in /var/lib/cheip/ir-user.json.
+are in ~/.local/share/cheip/ir-user.json.
 """
 import fcntl
 import glob
@@ -29,7 +34,9 @@ KEYS = ("power", "volup", "voldown", "mute", "chup", "chdown")
 OTHER = "Other brand (try all)"
 
 DB = os.environ.get("CHEIP_IR_DB", "/usr/share/cheip/ir-codes.json")
-USER = os.environ.get("CHEIP_IR_USER", "/var/lib/cheip/ir-user.json")
+# your own TVs and marks: in the home of whoever runs the helper (the shell's user)
+USER = os.environ.get("CHEIP_IR_USER") or os.path.join(
+    os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "cheip", "ir-user.json")
 TOGGLE = os.environ.get("CHEIP_IR_TOGGLE", "/run/cheip-ir-toggle")
 
 CARRIER = {"nec": 38000, "necext": 38000, "samsung": 38000, "sirc": 40000, "sirc15": 40000,
@@ -203,6 +210,36 @@ def sets_of(tv):
     raise Fail("Unknown TV " + tv)
 
 
+def candidates(tv):
+    """[(id, code set)]: the TV's own sets first, then every other one; each remote
+    once (the same power code is not offered twice)"""
+    lib = library()
+    out, seen = [], set()
+
+    def add(ident, code_set):
+        sig = json.dumps([code_set["p"], code_set.get("a"), code_set["k"].get("power")])
+        if sig not in seen:
+            seen.add(sig)
+            out.append((ident, code_set))
+    for i, code_set in enumerate(lib["brands"].get(tv, [])):
+        add("b:%s:%d" % (tv, i), code_set)
+    for i, code_set in enumerate(lib["other"]):
+        add("o:%d" % i, code_set)
+    return out
+
+
+def set_of_id(ident):
+    lib = library()
+    try:
+        kind, rest = ident.split(":", 1)
+        if kind == "o":
+            return lib["other"][int(rest)]
+        tv, index = rest.rsplit(":", 1)
+        return lib["brands"][tv][int(index)]
+    except (ValueError, KeyError, IndexError):
+        raise Fail("Unknown code " + ident)
+
+
 def mark_id(tv, code_set):
     return "%s|%s" % (tv, code_set["l"])
 
@@ -279,6 +316,29 @@ def custom_add(args):
     save_user(u)
 
 
+def custom_save(args):
+    """custom save <name> <id> <key>...: the chosen code set, with only the keys that worked"""
+    if len(args) < 3:
+        raise Fail(__doc__)
+    name, ident, keys = args[0].strip(), args[1], args[2:]
+    if not name or name in tvs() or "|" in name or "\n" in name or len(name) > 30:
+        raise Fail("Pick another name (up to 30 letters, not one already used)")
+    if any(k not in KEYS for k in keys):
+        raise Fail("Unknown key")
+    source = set_of_id(ident)
+    kept = {k: source["k"][k] for k in keys if k in source["k"]}
+    if "power" not in kept:
+        raise Fail("Power must work first")
+    mine = {"p": source["p"], "k": kept, "l": "Yours"}
+    if "a" in source:
+        mine["a"] = source["a"]
+    if "f" in source:
+        mine["f"] = source["f"]
+    u = user()
+    u["custom"][name] = mine
+    save_user(u)
+
+
 def main(args):
     try:
         if args == ["list"]:
@@ -307,6 +367,15 @@ def main(args):
             else:
                 u["marks"][ident] = args[3]
             save_user(u)
+        elif args[:1] == ["cands"] and len(args) in (1, 2):
+            for ident, code_set in candidates(args[1] if len(args) == 2 else ""):
+                print("%s\t%s" % (ident, code_set["l"]))
+        elif len(args) == 3 and args[0] == "try":
+            if args[2] not in KEYS:
+                raise Fail("Unknown key " + args[2])
+            emit(*signal(set_of_id(args[1]), args[2]))
+        elif args[:2] == ["custom", "save"]:
+            custom_save(args[2:])
         elif args[:2] == ["custom", "add"]:
             custom_add(args[2:])
         elif len(args) == 3 and args[:2] == ["custom", "del"]:

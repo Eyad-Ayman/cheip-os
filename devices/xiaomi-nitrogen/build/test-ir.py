@@ -98,4 +98,23 @@ assert run("custom", "add", "Bad", "nope", "00", "12")[0] == 1
 assert run("custom", "add", "Ext", "necext", "04 F4", "08 F7")[0] == 0
 assert run("custom", "del", "Linsar")[0] == 0 and "Linsar" not in run("list")[1]
 assert run("custom", "del", "Linsar")[0] == 1
+# the guided search: candidates, try one, keep the one that worked
+code, out = run("cands", "Samsung")
+rows = out.split("\n")
+assert code == 0 and rows[0].startswith("b:Samsung:0\t") and len(rows) > 90, (code, rows[:2], len(rows))
+assert len({r.split("\t")[0] for r in rows}) == len(rows)             # ids are unique
+assert run("cands")[1].split("\n")[0].startswith("o:")                  # unknown brand: all, best first
+sent.clear()
+assert run("try", rows[0].split("\t")[0], "power")[0] == 0 and sent
+assert run("try", "o:99999", "power")[0] == 1 and run("try", "zzz", "power")[0] == 1
+assert run("try", rows[0].split("\t")[0], "nokey")[0] == 1
+first = rows[0].split("\t")[0]
+assert run("custom", "save", "My TV", first, "power", "volup")[0] == 0
+assert "My TV" in run("list")[1].split("\n")[:3]
+sent.clear()
+assert run("send", "My TV", "volup")[0] == 0 and run("send", "My TV", "mute")[0] == 1
+assert run("custom", "save", "My TV", first, "power")[0] == 1             # name taken
+assert run("custom", "save", "Other", first, "volup")[0] == 1             # power must work
+assert run("custom", "save", "Raw", [r for r in rows if r.startswith("o:")][-1].split("\t")[0], "power")[0] == 0
+assert run("custom", "del", "My TV")[0] == 0 and run("custom", "del", "Raw")[0] == 0
 print("helper commands work")
