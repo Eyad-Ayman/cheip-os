@@ -8,6 +8,7 @@
 # Engine -> shell: {"state": {...}} after every change.
 # Lite (default): ads and trackers blocked, no autoplay, the light search
 # page. The Lumia 735 has 738 MB of RAM and a 1.2 GHz CPU.
+import base64
 import html
 import json
 import os
@@ -87,6 +88,12 @@ os.environ.setdefault("WEBKIT_SKIA_CPU_PAINTING_THREADS", str(max(3, min(6, (os.
 # Its helper program cannot run inside WebKit's sandbox ("External plugin
 # loader failed"), so no decoder was found and videos never opened (05/12)
 os.environ.setdefault("GST_REGISTRY_FORK", "no")
+# HLS (YouTube's streams up to 1080p) is off in WebKit's GStreamer player
+# unless asked for
+os.environ.setdefault("WEBKIT_GST_ENABLE_HLS_SUPPORT", "1")
+# WebKit 2.54's player opens only the protocols listed here; data: (our
+# YouTube playlists, see yt_hls_pick) is not among its defaults
+os.environ.setdefault("WEBKIT_GST_ALLOWED_URI_PROTOCOLS", "http,https,file,blob,data,mediastream")
 
 
 def mem_total_mb():
@@ -151,10 +158,19 @@ YT_FAIL = """<!doctype html><meta name=viewport content="width=device-width">
 YT_PAGE = """<!doctype html><meta name=viewport content="width=device-width">
 <title>{title}</title>
 <body style="margin:0;background:#000;color:#eee;font:15px sans-serif">
-<video src="{src}" controls autoplay playsinline style="width:100%;max-height:70vh;background:#000;display:block"
- onerror="if(this.src.indexOf('cheip-yt:')==0)location.replace('https://www.youtube.com/watch?v={vid}#cheip-dl')"></video>
+<video controls autoplay playsinline style="width:100%;max-height:70vh;background:#000;display:block"><source src="{src}"{type}
+ onerror="if(this.src.indexOf('cheip-yt:')==0||this.src.indexOf('data:')==0)location.replace('https://www.youtube.com/watch?v={vid}#cheip-dl')"></video>
 <div style="padding:14px 16px"><div style="font-size:18px;font-weight:600;line-height:1.3">{title}</div>
 <a href="https://www.youtube.com/watch?v={vid}#cheip-full" style="color:#9fe0cf;display:inline-block;margin-top:14px">Open YouTube's page</a></div>"""
+
+def yt_type(url):
+    """The <source> type of a YouTube link. Left to guess from ".m3u8",
+    WebKit 2.54 named HLS "audio/x-mpegurl", which it lists as unsupported,
+    and refused both HLS links; only the slow third try (a plain file, about
+    45 s) played (12/12)"""
+    hls = "m3u8" in url or url.startswith(("cheip-yt:", "data:application/vnd.apple.mpegurl"))
+    return ' type="application/vnd.apple.mpegurl"' if hls else ""
+
 
 # YouTube's home and search: our own light page (search box and results from
 # YouTube's own data API) instead of its app of scripts
@@ -378,9 +394,11 @@ def yt_hls_pick(master, ua=None):
     out.append(video)
     if not yt_ok(video, ua):
         return None
-    key = "%x" % (abs(hash(video)) & 0xffffffffff)
-    YT_HLS[key] = "\n".join(out) + "\n"
-    return "cheip-yt://hls/%s.m3u8" % key
+    # WebKit 2.54's player opens only http(s), blob and data links ("No URI
+    # handler implemented for cheip-yt", 12/12): the short list goes in
+    # the link itself, GStreamer's dataurisrc reads it
+    text = "\n".join(out) + "\n"
+    return "data:application/vnd.apple.mpegurl;base64," + base64.b64encode(text.encode()).decode()
 
 
 def yt_direct(vid):
@@ -807,7 +825,7 @@ class Engine(Gtk.ApplicationWindow):
                     v.yt_state = "shown"
                     # a video you tapped plays at once (Lite blocks autoplay)
                     v.get_settings().set_media_playback_requires_user_gesture(False)
-                    v.load_html(YT_PAGE.format(title=html.escape(got[0]), src=html.escape(got[1], quote=True), vid=vid), page)
+                    v.load_html(YT_PAGE.format(title=html.escape(got[0]), src=html.escape(got[1], quote=True), type=yt_type(got[1]), vid=vid), page)
                 elif left[0] == 0:
                     print("cheip-web: youtube", vid, "no link", file=sys.stderr)
                     v.yt_state = "shown"
@@ -869,7 +887,7 @@ class Engine(Gtk.ApplicationWindow):
             title = html.escape(lines[0])
             v.yt_state = "shown"
             v.get_settings().set_media_playback_requires_user_gesture(False)
-            v.load_html(YT_PAGE.format(title=title, src=html.escape(lines[-1], quote=True), vid=vid), page)
+            v.load_html(YT_PAGE.format(title=title, src=html.escape(lines[-1], quote=True), type=yt_type(lines[-1]), vid=vid), page)
         proc.communicate_utf8_async(None, None, done)
 
     def on_load(self, view, event):
