@@ -106,7 +106,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: shell/ui/apps.slint:202 shell/ui/phone.slint:410 shell/ui/settings.slint:1175
+#: shell/ui/apps.slint:202 shell/ui/phone.slint:410 shell/ui/remote.slint:116
 msgid "Save"
 msgstr ""
 
@@ -306,15 +306,15 @@ msgstr ""
 msgid "Snooze"
 msgstr ""
 
-#: shell/ui/data.slint:882 shell/ui/files.slint:142 apps/code/ui/app.slint:282
+#: shell/ui/data.slint:887 shell/ui/files.slint:142 apps/code/ui/app.slint:282
 msgid "Files"
 msgstr ""
 
-#: shell/ui/data.slint:1013 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
+#: shell/ui/data.slint:1018 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
 msgid "Settings"
 msgstr ""
 
-#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:318
+#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:319
 msgid "Detox"
 msgstr ""
 
@@ -998,7 +998,7 @@ msgstr ""
 msgid "Unmute"
 msgstr ""
 
-#: shell/ui/phone.slint:608 apps/novagram/ui/app.slint:1353
+#: shell/ui/phone.slint:608 shell/ui/remote.slint:25 apps/novagram/ui/app.slint:1353
 msgid "Mute"
 msgstr ""
 
@@ -1036,6 +1036,118 @@ msgstr ""
 
 #: shell/ui/picker.slint:89
 msgid "Send "
+msgstr ""
+
+#: shell/ui/remote.slint:25
+msgid "Power"
+msgstr ""
+
+#: shell/ui/remote.slint:25
+msgid "Volume +"
+msgstr ""
+
+#: shell/ui/remote.slint:25
+msgid "Volume −"
+msgstr ""
+
+#: shell/ui/remote.slint:25
+msgid "Channel +"
+msgstr ""
+
+#: shell/ui/remote.slint:25
+msgid "Channel −"
+msgstr ""
+
+#: shell/ui/remote.slint:36
+msgid "Find my TV"
+msgstr ""
+
+#: shell/ui/remote.slint:45
+msgid "Which brand is your TV? The codes of that brand are tried first."
+msgstr ""
+
+#: shell/ui/remote.slint:53
+msgid "I don't know"
+msgstr ""
+
+#: shell/ui/remote.slint:53
+msgid "Try the most common codes first"
+msgstr ""
+
+#: shell/ui/remote.slint:67
+msgid "Step {} of 6"
+msgstr ""
+
+#: shell/ui/remote.slint:78
+msgid "Point the top of the phone at the TV. The phone has just sent a code. Did the TV turn on or off?\n\nIf it turned off, turn it on again with its own remote before you answer."
+msgstr ""
+
+#: shell/ui/remote.slint:79
+msgid "The phone has just sent this key. Did the TV react (volume, mute or channel)?"
+msgstr ""
+
+#: shell/ui/remote.slint:84
+msgid "Code {} of {}"
+msgstr ""
+
+#: shell/ui/remote.slint:92
+msgid "Yes, it worked"
+msgstr ""
+
+#: shell/ui/remote.slint:94
+msgid "No, try the next code"
+msgstr ""
+
+#: shell/ui/remote.slint:94
+msgid "No, skip this key"
+msgstr ""
+
+#: shell/ui/remote.slint:95
+msgid "Send it again"
+msgstr ""
+
+#: shell/ui/remote.slint:103
+msgid "Found it"
+msgstr ""
+
+#: shell/ui/remote.slint:107
+msgid "These keys work: {}.\nGive your TV a name to keep it."
+msgstr ""
+
+#: shell/ui/remote.slint:110
+msgid "Name of the TV (Living room)"
+msgstr ""
+
+#: shell/ui/remote.slint:124
+msgid "No code worked"
+msgstr ""
+
+#: shell/ui/remote.slint:128
+msgid "All the codes we know were tried. Check that the phone points at the TV (the infrared window is on its top edge), that the TV is on, and try again from the brand list."
+msgstr ""
+
+#: shell/ui/remote.slint:131
+msgid "Start again"
+msgstr ""
+
+#: shell/ui/remote.slint:201
+msgid "TV remote"
+msgstr ""
+
+#: shell/ui/remote.slint:235
+msgid "Delete this TV"
+msgstr ""
+
+#: shell/ui/remote.slint:264
+msgid "Volume"
+msgstr ""
+
+#: shell/ui/remote.slint:275 apps/novagram/src/tg.rs:1999
+msgid "Channel"
+msgstr ""
+
+#: shell/ui/remote.slint:282
+msgid "Choose your TV"
 msgstr ""
 
 #: shell/ui/screens.slint:97
@@ -1442,7 +1554,7 @@ msgstr ""
 msgid "Recent apps, all apps, Android"
 msgstr ""
 
-#: shell/ui/settings.slint:319 shell/src/controller.rs:310 shell/src/ctl_settings.rs:686
+#: shell/ui/settings.slint:319 shell/src/controller.rs:311 shell/src/ctl_settings.rs:686
 msgid "Do Not Disturb"
 msgstr ""
 
@@ -1510,7 +1622,7 @@ msgstr ""
 msgid "PIN, pattern, lock screen shortcuts"
 msgstr ""
 
-#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:322
+#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:323
 msgid "Location"
 msgstr ""
 
@@ -1594,7 +1706,7 @@ msgstr ""
 msgid "Like pressing a volume key"
 msgstr ""
 
-#: shell/ui/settings.slint:387 shell/src/controller.rs:308 shell/src/ctl_settings.rs:607
+#: shell/ui/settings.slint:387 shell/src/controller.rs:309 shell/src/ctl_settings.rs:607
 msgid "Internet"
 msgstr ""
 
@@ -1718,7 +1830,7 @@ msgstr ""
 msgid "   Brightness"
 msgstr ""
 
-#: shell/ui/settings.slint:539 shell/src/controller.rs:317 shell/src/ctl_settings.rs:704
+#: shell/ui/settings.slint:539 shell/src/controller.rs:318 shell/src/ctl_settings.rs:704
 msgid "Adaptive brightness"
 msgstr ""
 
@@ -1754,7 +1866,7 @@ msgstr ""
 msgid "   Night Light"
 msgstr ""
 
-#: shell/ui/settings.slint:548 shell/src/controller.rs:315 shell/src/ctl_settings.rs:706
+#: shell/ui/settings.slint:548 shell/src/controller.rs:316 shell/src/ctl_settings.rs:706
 msgid "Night Light"
 msgstr ""
 
@@ -1826,7 +1938,7 @@ msgstr ""
 msgid "   Battery Saver"
 msgstr ""
 
-#: shell/ui/settings.slint:637 shell/src/controller.rs:314
+#: shell/ui/settings.slint:637 shell/src/controller.rs:315
 msgid "Battery Saver"
 msgstr ""
 
@@ -3414,10 +3526,6 @@ msgstr ""
 msgid "Group"
 msgstr ""
 
-#: apps/novagram/src/tg.rs:1999
-msgid "Channel"
-msgstr ""
-
 #: apps/novagram/src/tg.rs:2000
 msgid "Bot"
 msgstr ""
@@ -3498,87 +3606,87 @@ msgstr ""
 msgid "Hold the microphone to record, let go to send"
 msgstr ""
 
-#: shell/src/controller.rs:715
+#: shell/src/controller.rs:716
 msgid "Couldn't take a screenshot"
 msgstr ""
 
-#: shell/src/controller.rs:743
+#: shell/src/controller.rs:744
 msgid "Couldn't save the screenshot"
 msgstr ""
 
-#: shell/src/controller.rs:1729
+#: shell/src/controller.rs:1730
 msgid "Charging: Battery Saver off"
 msgstr ""
 
-#: shell/src/controller.rs:2690
+#: shell/src/controller.rs:2691
 msgid "Apps updated. The screen comes back in a moment"
 msgstr ""
 
-#: shell/src/controller.rs:2819
+#: shell/src/controller.rs:2820
 msgid "The screen comes back in a moment with the new size"
 msgstr ""
 
-#: shell/src/controller.rs:3299
+#: shell/src/controller.rs:3300
 msgid "Could not change it"
 msgstr ""
 
-#: shell/src/controller.rs:3307
+#: shell/src/controller.rs:3308
 msgid "Android is not part of this system image"
 msgstr ""
 
-#: shell/src/controller.rs:3312
+#: shell/src/controller.rs:3313
 msgid "Android is busy, wait a moment"
 msgstr ""
 
-#: shell/src/controller.rs:3317
+#: shell/src/controller.rs:3318
 msgid "Downloading Android, about 600 MB. Follow it in the notifications"
 msgstr ""
 
-#: shell/src/controller.rs:3327
+#: shell/src/controller.rs:3328
 msgid "Starting Android"
 msgstr ""
 
-#: shell/src/controller.rs:3596
+#: shell/src/controller.rs:3597
 msgid "Three at most: take one off first"
 msgstr ""
 
-#: shell/src/controller.rs:3648
+#: shell/src/controller.rs:3649
 msgid "Add the app from the Store first"
 msgstr ""
 
-#: shell/src/controller.rs:3966
+#: shell/src/controller.rs:3967
 msgid "Give the event a title"
 msgstr ""
 
-#: shell/src/controller.rs:3986
+#: shell/src/controller.rs:3987
 msgid "Event deleted"
 msgstr ""
 
-#: shell/src/controller.rs:309 shell/src/ctl_settings.rs:625
+#: shell/src/controller.rs:310 shell/src/ctl_settings.rs:625
 msgid "Bluetooth"
 msgstr ""
 
-#: shell/src/controller.rs:311
+#: shell/src/controller.rs:312
 msgid "Dark theme"
 msgstr ""
 
-#: shell/src/controller.rs:312
+#: shell/src/controller.rs:313
 msgid "Flashlight"
 msgstr ""
 
-#: shell/src/controller.rs:313 shell/src/ctl_settings.rs:615 shell/src/ctl_settings.rs:615
+#: shell/src/controller.rs:314 shell/src/ctl_settings.rs:615 shell/src/ctl_settings.rs:615
 msgid "Mobile data"
 msgstr ""
 
-#: shell/src/controller.rs:316
+#: shell/src/controller.rs:317
 msgid "Auto-rotate"
 msgstr ""
 
-#: shell/src/controller.rs:319 shell/src/ctl_settings.rs:616
+#: shell/src/controller.rs:320 shell/src/ctl_settings.rs:616
 msgid "Airplane mode"
 msgstr ""
 
-#: shell/src/controller.rs:321
+#: shell/src/controller.rs:322
 msgid "Android"
 msgstr ""
 
