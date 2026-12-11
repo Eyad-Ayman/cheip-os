@@ -29,22 +29,21 @@
    "id": "lumia-830",
    "name": "Lumia 830",
    "maker": "Microsoft / Nokia",
-   "status": "ready",
-   "maintainer": null,
+   "status": "testing",
+   "maintainer": "cheipstudio-cmyk",
    "folder": "microsoft-superman-lte",
    "works": [
     "display",
     "touch",
-    "wifi",
-    "bluetooth",
-    "audio",
-    "charging",
     "gpu",
-    "rotation",
     "usb",
-    "vibration"
+    "charging"
    ],
    "missing": [
+    "wifi",
+    "audio",
+    "rotation",
+    "screen-off",
     "modem",
     "camera",
     "suspend"
@@ -54,22 +53,21 @@
    "id": "lumia-640",
    "name": "Lumia 640 LTE",
    "maker": "Microsoft / Nokia",
-   "status": "ready",
-   "maintainer": null,
+   "status": "testing",
+   "maintainer": "cheipstudio-cmyk",
    "folder": "microsoft-superman-lte",
    "works": [
     "display",
     "touch",
-    "wifi",
-    "bluetooth",
-    "audio",
-    "charging",
     "gpu",
-    "rotation",
     "usb",
-    "vibration"
+    "charging"
    ],
    "missing": [
+    "wifi",
+    "audio",
+    "rotation",
+    "screen-off",
     "modem",
     "camera",
     "suspend"
@@ -79,22 +77,21 @@
    "id": "lumia-640xl",
    "name": "Lumia 640 XL",
    "maker": "Microsoft / Nokia",
-   "status": "ready",
-   "maintainer": null,
+   "status": "testing",
+   "maintainer": "cheipstudio-cmyk",
    "folder": "microsoft-superman-lte",
    "works": [
     "display",
     "touch",
-    "wifi",
-    "bluetooth",
-    "audio",
-    "charging",
     "gpu",
-    "rotation",
     "usb",
-    "vibration"
+    "charging"
    ],
    "missing": [
+    "wifi",
+    "audio",
+    "rotation",
+    "screen-off",
     "modem",
     "camera",
     "suspend"
@@ -330,14 +327,16 @@
     "power-key",
     "volume-keys",
     "bluetooth",
+    "wifi",
     "vibration",
     "audio",
     "camera",
     "suspend",
-    "gps"
+    "gps",
+    "infrared",
+    "headphone-jack"
    ],
    "missing": [
-    "wifi",
     "modem",
     "cpufreq",
     "fingerprint",
@@ -356,21 +355,26 @@
     "usb",
     "wifi",
     "charging",
+    "battery",
     "touch",
+    "display",
+    "gpu",
+    "bluetooth",
+    "audio",
+    "headphone-jack",
     "vibration",
     "backlight",
     "flashlight",
     "infrared",
-    "buttons"
+    "buttons",
+    "cpufreq"
    ],
    "missing": [
-    "display",
-    "gpu",
-    "audio",
     "modem",
     "camera",
-    "suspend",
-    "bluetooth"
+    "sensors",
+    "fingerprint",
+    "suspend"
    ]
   }
  ]

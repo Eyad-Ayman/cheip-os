@@ -145,7 +145,10 @@ def ports_in_progress():
             d["maintainer"] = _clean(found[d["folder"]].get("maintainer"), 40)
             d["status"] = "testing"
         if d.get("folder") in found:
-            d["hw"] = _hw(found[d["folder"]])
+            # a phone sharing a port's folder (Lumia 830, 640, 640 XL on the
+            # 735's) has its own feature lists when they differ: the 830's
+            # badge copied the 735's and said Wi-Fi and sound work (10/12)
+            d["hw"] = _hw(d["hw_own"]) if d.get("hw_own") else _hw(found[d["folder"]])
             _hw_fill(d)
             d["steps"] = _steps(d["folder"])
     # one-click images in the pre-release "ports"
@@ -191,11 +194,11 @@ def ports_in_progress():
 
     # the Telegram bot reads this list from the site: devices, merged ports,
     # what works on each (feature names from its device.json)
-    def feats(code, k):
-        v = found.get(code, {}).get(k)
+    def feats(code, k, d=None):
+        v = ((d or {}).get("hw_own") or found.get(code, {})).get(k)
         return [_clean(x, 30) for x in v[:40] if _clean(x, 30)] if isinstance(v, list) else []
     bot = [{k: d.get(k) for k in ("id", "name", "maker", "status", "maintainer", "folder")}
-           | {"works": feats(d.get("folder"), "works"), "missing": feats(d.get("folder"), "missing")} for d in DEVICES + out]
+           | {"works": feats(d.get("folder"), "works", d), "missing": feats(d.get("folder"), "missing", d)} for d in DEVICES + out]
     json.dump({"devices": bot}, open(os.path.join(ROOT, "ports.json"), "w"), ensure_ascii=False, indent=1)
     try:
         for pr in _gh("pulls?state=open&per_page=100"):

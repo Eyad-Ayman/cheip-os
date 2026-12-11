@@ -37,7 +37,7 @@
    "id": "lumia-830",
    "name": "Lumia 830",
    "maker": "Microsoft / Nokia",
-   "status": "ready",
+   "status": "testing",
    "codename": "microsoft-tesla",
    "arch": "armv7",
    "soc": "Snapdragon 400",
@@ -55,21 +55,39 @@
     ]
    },
    "works": {
-    "en": "The same system as the Lumia 735, with this phone's own device tree: home, apps, Store, updates over the air. Windows Phone stays on the phone.",
-    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
+    "en": "Tested on a real 830 (thanks ro2342): the system starts, touch, GPU graphics, USB, charging, power and volume keys. Windows Phone stays on the phone.",
+    "it": "Provato su un 830 vero (grazie ro2342): il sistema parte, touch, grafica GPU, USB, ricarica, tasti accensione e volume. Windows Phone resta sul telefono."
    },
    "missing": {
-    "en": "Calls, SMS and mobile data come next: the modem already starts on the 735.",
-    "it": "Chiamate, SMS e dati mobili sono il prossimo passo: sul 735 il modem parte già."
+    "en": "Not yet: Wi-Fi (the 830 has a different Wi-Fi chip), sound, auto-rotate, the screen does not switch fully off (it stays grey), calls and mobile data. Being worked on with testers.",
+    "it": "Non ancora: Wi-Fi (l’830 ha un altro chip Wi-Fi), audio, rotazione automatica, lo schermo non si spegne del tutto (resta grigio), chiamate e dati. In lavorazione con i tester."
    },
    "folder": "microsoft-superman-lte",
-   "model": "830"
+   "model": "830",
+   "hw_own": {
+    "works": [
+     "display",
+     "touch",
+     "gpu",
+     "usb",
+     "charging"
+    ],
+    "missing": [
+     "wifi",
+     "audio",
+     "rotation",
+     "screen-off",
+     "modem",
+     "camera",
+     "suspend"
+    ]
+   }
   },
   {
    "id": "lumia-640",
    "name": "Lumia 640 LTE",
    "maker": "Microsoft / Nokia",
-   "status": "ready",
+   "status": "testing",
    "codename": "microsoft-dempsey",
    "arch": "armv7",
    "soc": "Snapdragon 400",
@@ -87,21 +105,39 @@
     ]
    },
    "works": {
-    "en": "The same system as the Lumia 735, with this phone's own device tree: home, apps, Store, updates over the air. Windows Phone stays on the phone.",
-    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
+    "en": "Starts with this phone’s own device tree: touch, GPU graphics, USB, charging. Not tested on a real phone yet: reports welcome.",
+    "it": "Parte con il device tree di questo telefono: touch, grafica GPU, USB, ricarica. Non ancora provato su un telefono vero: le segnalazioni sono benvenute."
    },
    "missing": {
-    "en": "Calls, SMS and mobile data come next: the modem already starts on the 735.",
-    "it": "Chiamate, SMS e dati mobili sono il prossimo passo: sul 735 il modem parte già."
+    "en": "Probably not yet, as on the 830: Wi-Fi, sound, auto-rotate, the screen switching fully off (LCD), calls and mobile data.",
+    "it": "Probabilmente non ancora, come sull’830: Wi-Fi, audio, rotazione automatica, spegnimento completo dello schermo (LCD), chiamate e dati."
    },
    "folder": "microsoft-superman-lte",
-   "model": "640"
+   "model": "640",
+   "hw_own": {
+    "works": [
+     "display",
+     "touch",
+     "gpu",
+     "usb",
+     "charging"
+    ],
+    "missing": [
+     "wifi",
+     "audio",
+     "rotation",
+     "screen-off",
+     "modem",
+     "camera",
+     "suspend"
+    ]
+   }
   },
   {
    "id": "lumia-640xl",
    "name": "Lumia 640 XL",
    "maker": "Microsoft / Nokia",
-   "status": "ready",
+   "status": "testing",
    "codename": "microsoft-makepeace",
    "arch": "armv7",
    "soc": "Snapdragon 400",
@@ -121,15 +157,33 @@
     ]
    },
    "works": {
-    "en": "The same system as the Lumia 735, with this phone's own device tree: home, apps, Store, updates over the air. Windows Phone stays on the phone.",
-    "it": "Lo stesso sistema del Lumia 735, con il device tree di questo telefono: home, app, Store, aggiornamenti via rete. Windows Phone resta sul telefono."
+    "en": "Starts with this phone’s own device tree: touch, GPU graphics, USB, charging. Not tested on a real phone yet: reports welcome.",
+    "it": "Parte con il device tree di questo telefono: touch, grafica GPU, USB, ricarica. Non ancora provato su un telefono vero: le segnalazioni sono benvenute."
    },
    "missing": {
-    "en": "Calls, SMS and mobile data come next: the modem already starts on the 735.",
-    "it": "Chiamate, SMS e dati mobili sono il prossimo passo: sul 735 il modem parte già."
+    "en": "Probably not yet, as on the 830: Wi-Fi, sound, auto-rotate, the screen switching fully off (LCD), calls and mobile data.",
+    "it": "Probabilmente non ancora, come sull’830: Wi-Fi, audio, rotazione automatica, spegnimento completo dello schermo (LCD), chiamate e dati."
    },
    "folder": "microsoft-superman-lte",
-   "model": "640xl"
+   "model": "640xl",
+   "hw_own": {
+    "works": [
+     "display",
+     "touch",
+     "gpu",
+     "usb",
+     "charging"
+    ],
+    "missing": [
+     "wifi",
+     "audio",
+     "rotation",
+     "screen-off",
+     "modem",
+     "camera",
+     "suspend"
+    ]
+   }
   },
   {
    "id": "yoga-tab-3",
