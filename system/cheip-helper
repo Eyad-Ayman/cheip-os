@@ -224,6 +224,22 @@ case "${1:-}" in
 					rm -f /var/lib/cheip/android-soft
 				fi
 				[ -e /sys/module/msm/parameters/vram_overflow ] && touch /var/lib/cheip/android-gpu-retry1
+				# Other GPUs (Mali on panfrost): one more try on the GPU for each
+				# GPU driver. 12/12 on the SM-T585 the fallback below had fired
+				# while Android was still being downloaded, and kept every app
+				# on the CPU from then on
+				GD=$(basename "$(readlink /sys/class/drm/renderD128/device/driver 2>/dev/null)" 2>/dev/null)
+				if [ -n "$GD" ] && [ "$GD" != msm ] && [ -e /var/lib/cheip/android-soft ] && [ ! -e "/var/lib/cheip/android-gpu-retry-$GD" ]; then
+					rm -f /var/lib/cheip/android-soft
+					touch "/var/lib/cheip/android-gpu-retry-$GD"
+				fi
+				# Not set up yet (the download is still running): nothing to
+				# start, and no verdict on the GPU
+				SP=$(cat /run/cheip-android-setup.pid 2>/dev/null)
+				if [ ! -f /var/lib/waydroid/waydroid.cfg ] || { [ -n "$SP" ] && kill -0 "$SP" 2>/dev/null; }; then
+					echo "$(date) android: not set up yet, not started" >> /var/log/cheip-android.txt
+					exit 0
+				fi
 				if [ -e /var/lib/cheip/android-soft ]; then GR=default; GL=swiftshader; else GR=gbm; GL=mesa; fi
 				if [ -f $C ] && ! grep -q "^ro.hardware.egl = $GL\$" $C; then
 					grep -q '^\[properties\]' $C || printf '\n[properties]\n' >> $C
@@ -297,6 +313,11 @@ case "${1:-}" in
 							sleep 5; i=$((i+1))
 							[ "$(timeout 8 lxc-attach -P /var/lib/waydroid/lxc -n waydroid --clear-env -- /system/bin/getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')" = 1 ] && exit 0
 						done
+						# Only a container that is still running and never
+						# finished booting says the GPU failed: one stopped
+						# or never started (stopped by hand, set up again)
+						# says nothing about it
+						pidof lxc-start >/dev/null 2>&1 || exit 0
 						echo "$(date) android: no boot on the GPU, back to SwiftShader" >> /var/log/cheip-android.txt
 						touch /var/lib/cheip/android-soft
 						rc-service waydroid-container stop

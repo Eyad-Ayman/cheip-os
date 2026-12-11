@@ -189,7 +189,13 @@ pub fn open_url(ui: &AppWindow, url: &str) {
         .env("CHEIP_WL_GPU", if GPU_IMPORT.load(Ordering::Relaxed) { "1" } else { "0" })
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
+        // a browser started from a link logs where one started from its
+        // icon does (YouTube failing on the tablet left no trace, 12/12)
+        .stderr(if running {
+            std::process::Stdio::null()
+        } else {
+            std::fs::File::create("/run/cheip-app-browser.log").map(std::process::Stdio::from).unwrap_or_else(|_| std::process::Stdio::null())
+        })
         .spawn();
     if !running {
         WL.with(|w| w.borrow_mut().pending = Some("browser".into()));

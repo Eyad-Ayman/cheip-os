@@ -57,6 +57,8 @@ start_pre() {
 	# The PMIC goes back to its low default limit every time the cable is plugged
 	# in, so the limits are applied again every 10 s, not only at boot
 	( sleep 8
+	  # Lumia charger (pm8226 smbb) only: other devices run their own
+	  ls -d /sys/class/power_supply/smbb-* >/dev/null 2>&1 || exit 0
 	  while :; do
 		for p in smbb-usbin smbb-dcin; do
 			f=/sys/class/power_supply/$p/charge_control_limit
@@ -129,7 +131,8 @@ start_pre() {
 	# shell has had time to start
 	if [ ! -e /run/cheip-gpu-started ]; then
 		touch /run/cheip-gpu-started
-		( sleep 15; /usr/libexec/cheip/cheip-gpu ) >/dev/null 2>&1 &
+		# Adreno (msm) only: on other GPUs it only failed to load msm
+		modinfo msm >/dev/null 2>&1 && ( sleep 15; /usr/libexec/cheip/cheip-gpu ) >/dev/null 2>&1 &
 	fi
 	# Kernel log kept on disk (the previous boot too), synced every 5 s: after a
 	# freeze the last lines say what hung (GPU, Wi-Fi core, memory)
@@ -158,7 +161,7 @@ start_pre() {
 	# its own (see the script). Once per boot, in the background
 	if [ ! -e /run/cheip-charge-started ]; then
 		touch /run/cheip-charge-started
-		( sleep 20; exec /usr/libexec/cheip/cheip-charge ) >/dev/null 2>&1 &
+		( sleep 20; ls -d /sys/class/power_supply/smbb-* >/dev/null 2>&1 && exec /usr/libexec/cheip/cheip-charge ) >/dev/null 2>&1 &
 	fi
 	# Compressed swap in RAM (zram): with 1 GB a big web page or app could
 	# otherwise freeze the whole phone. Once per boot

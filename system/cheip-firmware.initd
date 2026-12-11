@@ -8,6 +8,13 @@ depend() {
 }
 
 start() {
+	# Lumia only (Snapdragon 400): on other devices it searched for Windows
+	# partitions, held the Wi-Fi link and set up a Lumia audio DSP for nothing
+	# (seen on the SM-T585, 12/12)
+	if ! tr '\0' '\n' < /proc/device-tree/compatible 2>/dev/null | grep -qE '^(qcom,msm8(226|926)|microsoft,.*)$'; then
+		einfo "Not a Lumia: no Lumia firmware to load"
+		return 0
+	fi
 	ebegin "Loading Lumia firmware"
 	/usr/libexec/cheip/cheip-firmware &
 	eend 0
