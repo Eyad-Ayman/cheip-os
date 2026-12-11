@@ -12,13 +12,30 @@ counts plain register sections and skips monitor ones, but the v1 parser
 rejected both, so the whole file failed to load. Parse plain register
 sections like the v0 path does and skip monitor sections.
 
+Use SND_SOC_DAPM_OUT_DRV_E (up_seq 12 / down_seq 5) instead of PGA_E
+(up_seq 10 / down_seq 6, tied with WCD937x AUX PGA) with POST_PMU /
+PRE_PMD and settle delays so the amp always powers on strictly after
+the codec AUX path settles and off strictly before the codec drops,
+eliminating power-on/off speaker pops. Put the chip in hardware
+power-down at probe.
+
 How tested: not yet on hardware; the stock file parses with a userspace
 copy of the same rules (7 scenes, all CRCs ok).
 ---
 diff -ruN a/sound/soc/codecs/aw87390.c b/sound/soc/codecs/aw87390.c
 --- a/sound/soc/codecs/aw87390.c	2026-12-10 11:51:49.104555595 +0900
 +++ b/sound/soc/codecs/aw87390.c	2026-12-10 11:51:49.204453486 +0900
-@@ -251,17 +251,19 @@
+@@ -126,6 +126,9 @@
+ 	ret = regmap_write(aw_dev->regmap, AW87390_SYSCTRL_REG, AW87390_POWER_DOWN_VALUE);
+ 	if (ret)
+ 		return ret;
++	ret = regmap_write(aw_dev->regmap, AW87390_SYSCTRL_REG, AW87390_POWER_DOWN_VALUE);
++	if (ret)
++		return ret;
+ 	aw_dev->status = AW87390_DEV_PW_OFF;
+ 
+ 	return 0;
+@@ -251,17 +254,19 @@
  static int aw87390_request_firmware_file(struct aw87390 *aw87390)
  {
  	const struct firmware *cont = NULL;
@@ -50,7 +67,32 @@ diff -ruN a/sound/soc/codecs/aw87390.c b/sound/soc/codecs/aw87390.c
  		return ret;
  	}
  
-@@ -373,7 +375,7 @@
+@@ -300,10 +302,12 @@
+ 	int ret;
+ 
+ 	switch (event) {
+-	case SND_SOC_DAPM_PRE_PMU:
++	case SND_SOC_DAPM_POST_PMU:
++		usleep_range(20000, 21000);
+ 		ret = aw87390_power_on(aw_dev);
+ 		break;
+-	case SND_SOC_DAPM_POST_PMD:
++	case SND_SOC_DAPM_PRE_PMD:
+ 		ret = aw87390_power_off(aw_dev);
++		usleep_range(5000, 6000);
+ 		break;
+ 	default:
+@@ -317,7 +321,7 @@
+ static const struct snd_soc_dapm_widget aw87390_dapm_widgets[] = {
+ 	SND_SOC_DAPM_INPUT("IN"),
+-	SND_SOC_DAPM_PGA_E("SPK PA", SND_SOC_NOPM, 0, 0, NULL, 0, aw87390_drv_event,
+-			       SND_SOC_DAPM_PRE_PMU | SND_SOC_DAPM_POST_PMD),
++	SND_SOC_DAPM_OUT_DRV_E("SPK PA", SND_SOC_NOPM, 0, 0, NULL, 0, aw87390_drv_event,
++			       SND_SOC_DAPM_POST_PMU | SND_SOC_DAPM_PRE_PMD),
+ 	SND_SOC_DAPM_OUTPUT("OUT"),
+ };
+ 
+@@ -373,7 +377,7 @@
  		return ret;
  	}
  
@@ -59,7 +101,7 @@ diff -ruN a/sound/soc/codecs/aw87390.c b/sound/soc/codecs/aw87390.c
  		dev_err(&i2c->dev, "unsupported device\n");
  		return -ENXIO;
  	}
-@@ -388,7 +390,7 @@
+@@ -388,7 +395,7 @@
  	aw_dev->i2c = i2c;
  	aw_dev->regmap = regmap;
  	aw_dev->dev = &i2c->dev;
@@ -68,6 +110,16 @@ diff -ruN a/sound/soc/codecs/aw87390.c b/sound/soc/codecs/aw87390.c
  	aw_dev->acf = NULL;
  	aw_dev->prof_info.prof_desc = NULL;
  	aw_dev->prof_info.count = 0;
+@@ -433,6 +440,9 @@
+ 	ret = regmap_write(aw87390->regmap, AW87390_ID_REG, AW87390_SOFT_RESET_VALUE);
+ 	if (ret)
+ 		return ret;
++	/* Put PA into hardware power-down after soft reset (matches ACF Off: 01=00 twice) */
++	regmap_write(aw87390->regmap, AW87390_SYSCTRL_REG, AW87390_POWER_DOWN_VALUE);
++	regmap_write(aw87390->regmap, AW87390_SYSCTRL_REG, AW87390_POWER_DOWN_VALUE);
+ 
+ 	ret = devm_snd_soc_register_component(&i2c->dev,
+ 				&soc_codec_dev_aw87390, NULL, 0);
 diff -ruN a/sound/soc/codecs/aw87390.h b/sound/soc/codecs/aw87390.h
 --- a/sound/soc/codecs/aw87390.h	2026-12-10 11:51:49.105089473 +0900
 +++ b/sound/soc/codecs/aw87390.h	2026-12-10 11:51:49.202597049 +0900

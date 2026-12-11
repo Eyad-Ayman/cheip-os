@@ -3,7 +3,7 @@
 pkgname=device-xiaomi-sky
 pkgdesc="Xiaomi Redmi 12 5G"
 pkgver=1
-pkgrel=26
+pkgrel=29
 url="https://cheipstudio.org"
 license="MIT"
 arch="aarch64"
@@ -34,6 +34,7 @@ source="deviceinfo
 	xiaomi-sky-audio.conf
 	ucm-xiaomi-sky.conf
 	ucm-xiaomi-sky-hifi.conf
+	93-xiaomi-sky-soundwire.rules
 	"
 
 build() {
@@ -84,6 +85,8 @@ package() {
 		"$pkgdir"/usr/lib/systemd/system-sleep/xiaomi-sky-sleep
 	install -Dm644 "$srcdir"/xiaomi-sky-audio.conf \
 		"$pkgdir"/usr/lib/modules-load.d/xiaomi-sky-audio.conf
+	install -Dm644 "$srcdir"/93-xiaomi-sky-soundwire.rules \
+		"$pkgdir"/usr/lib/udev/rules.d/93-xiaomi-sky-soundwire.rules
 	install -Dm644 "$srcdir"/ucm-xiaomi-sky.conf \
 		"$pkgdir"/usr/share/alsa/ucm2/conf.d/qcm6490/Xiaomi-Sky.conf
 	install -Dm644 "$srcdir"/ucm-xiaomi-sky-hifi.conf \

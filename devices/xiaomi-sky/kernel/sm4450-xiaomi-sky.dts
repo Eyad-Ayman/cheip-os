@@ -724,9 +724,8 @@
 		#size-cells = <0>;
 
 		/*
-		 * Tianma panel m19_36_02_0a: Novatek NT36672C in-cell touch. The
-		 * driver uploads the stock /vendor/firmware/novatek_ts_fw.bin at
-		 * every probe. shortcut: no panel follower (no DSI panel driver yet).
+		 * Tianma panel m19_36_02_0a: Novatek NT36672C in-cell (TDDI) touch.
+		 * Follows the DSI panel so firmware is reloaded after every panel reset.
 		 */
 		touchscreen@0 {
 			compatible = "novatek,nt36xxx-spi";
@@ -737,6 +736,7 @@
 			firmware-name = "novatek/xiaomi-sky/novatek_ts_fw.bin";
 			touchscreen-size-x = <1080>;
 			touchscreen-size-y = <2460>;
+			panel = <&panel>;
 		};
 	};
 
@@ -2125,7 +2125,7 @@
 			};
 
 			/* Tianma m19_36_02_0a (NT36672C), stock dtbo-27 */
-			panel@0 {
+			panel: panel@0 {
 				compatible = "xiaomi,sky-tianma-nt36672c";
 				reg = <0>;
 
@@ -2196,7 +2196,8 @@
 		qcom,din-ports = <0>;
 		qcom,dout-ports = <5>;
 		qcom,ports-word-length =	/bits/ 8 <0x01 0x07 0x04 0xff 0xff>;
-		qcom,ports-sinterval-low =	/bits/ 8 <0x03 0x3f 0x1f 0x03 0x03>;
+		/* port 4 (LO/AUX) is 0x07 on codec v2.5 (as on sm8450), not sc7280's 0x03 */
+		qcom,ports-sinterval-low =	/bits/ 8 <0x03 0x3f 0x1f 0x07 0x03>;
 		qcom,ports-offset1 =		/bits/ 8 <0x00 0x00 0x0b 0x01 0x01>;
 		qcom,ports-offset2 =		/bits/ 8 <0x00 0x00 0x0b 0x00 0x00>;
 		qcom,ports-lane-control =	/bits/ 8 <0x01 0x00 0x00 0x00 0x00>;
@@ -2356,10 +2357,14 @@
 		vdd-rxtx-supply = <&vreg_l21b_1p8>;
 		vdd-px-supply = <&vreg_l21b_1p8>;
 		vdd-mic-bias-supply = <&vph_pwr>;
-		qcom,micbias1-microvolt = <2700000>;
-		qcom,micbias2-microvolt = <2700000>;
-		qcom,micbias3-microvolt = <2700000>;
-		qcom,micbias4-microvolt = <2700000>;
+		/* stock uses 2.7 V, but mainline's MBHC thresholds are tuned for
+		 * 1.8 V: at 2.7 V a re-plugged headset is reported as line out.
+		 * Even 2.7 V on BIAS1/3/4 only (MBHC uses BIAS2) brings that back,
+		 * and gave the main mic no audible gain */
+		qcom,micbias1-microvolt = <1800000>;
+		qcom,micbias2-microvolt = <1800000>;
+		qcom,micbias3-microvolt = <1800000>;
+		qcom,micbias4-microvolt = <1800000>;
 		qcom,rx-device = <&wcd937x_rx>;
 		qcom,tx-device = <&wcd937x_tx>;
 		#sound-dai-cells = <1>;
@@ -2386,6 +2391,10 @@
 				"AMIC1", "MIC BIAS1",
 				"AMIC2", "MIC BIAS2",
 				"AMIC3", "MIC BIAS3",
+				/* WCD ADC2 (main and headset mic) arrives on TX master port 1
+				 * ch 1 (seen in the port registers) = SWR_MIC0; stock maps
+				 * it to SWR_MIC5 */
+				"TX SWR_INPUT0", "ADC2_OUTPUT",
 				"Speaker Amp IN", "AUX",
 				"Speaker", "Speaker Amp OUT";
 
