@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=22
+pkgrel=23
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -23,6 +23,7 @@ depends="
 	mesa-dri-gallium
 	mkbootimg
 	postmarketos-base
+	dnsmasq
 "
 makedepends="devicepkg-dev"
 source="
@@ -40,6 +41,7 @@ source="
 	gtaxl-macs.initd
 	gtaxl-wifi-mac.conf
 	gtaxl-dns.conf
+	gtaxl-dns-cache.conf
 "
 
 build() {
@@ -66,6 +68,7 @@ package() {
 	install -Dm755 "$srcdir"/gtaxl-macs.initd 		"$pkgdir"/etc/init.d/gtaxl-macs
 	install -Dm644 "$srcdir"/gtaxl-wifi-mac.conf 		"$pkgdir"/etc/NetworkManager/conf.d/gtaxl-wifi-mac.conf
 	install -Dm644 "$srcdir"/gtaxl-dns.conf "$pkgdir"/etc/NetworkManager/conf.d/gtaxl-dns.conf
+	install -Dm644 "$srcdir"/gtaxl-dns-cache.conf "$pkgdir"/etc/dnsmasq.d/cheip-cache.conf
 }
 
 sha512sums="
@@ -82,5 +85,6 @@ fa69bd51adde94f57d476a19cd543a793d6310824c9a82b7ffb1bfdcdba78d615729b8628546e2f3
 f8cca578df18573c1c55389b9cb4d46cf635430eaa5e7042c5b438a6c4083d6a95ca1016f69fc6f515502ece2592e2f8b4b371e25e893c19b2677cbbba242944  90-gtaxl-mfc.rules
 df81d6384d8281959fd9243004432501e311e4b93a9542e3930347220dc067195626b028c8e3c6371a08ae824f27a0fa33989cb9a8b23b034d55ea9f69b44fd5  gtaxl-macs.initd
 31cd084061fd9192bf8d004e5d3063b3d9087fdb874cc334d5bccdcd1c57b685a09927cb5c6a958bbc03856ce555cf0f9abdcdd2d122a5e5ca0a662211e29984  gtaxl-wifi-mac.conf
-90dd912f5fbb2bf0838d78383fd6df7df522895b8a5685ecaa15744902fefdf6b87dfd1feccaeea9f1e34382dbfb082b77076a094995d723e506c867209873d2  gtaxl-dns.conf
+f407a4f463f915aec8292f39886191598cf2be99b1905a8a3d486e7739e3409d4ce7c954e8f81f71a00771694812f4b811b40e9f0d9362bae4d34f7e929ce83d  gtaxl-dns.conf
+9a5483f62e4db11fa484b4547a8a61d159f582afb75817990892375461f65856c41e392f9bb1c7f38e625ef8f9ceda9fbe64388463b121892841ac7817e15774  gtaxl-dns-cache.conf
 "
