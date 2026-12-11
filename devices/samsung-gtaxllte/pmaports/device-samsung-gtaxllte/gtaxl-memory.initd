@@ -54,6 +54,9 @@ start() {
 			fi
 			mount --bind "$t" "/$dir"
 		done
+		# Samsung's video codec firmware, kept here (not shipped): the MFC
+		# loads it when a player first opens it
+		echo -n $m/cheip-firmware > /sys/module/firmware_class/parameters/path 2>/dev/null
 		mkdir -p $m/cheip-storage
 		for h in /home/*; do
 			[ -d "$h" ] || continue

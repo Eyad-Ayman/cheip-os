@@ -120,9 +120,24 @@ except (ImportError, ValueError) as e:
 # file (360p H.264 + AAC, one stream) and a plain <video> plays it through
 # GStreamer. "#cheip-full" at the end of the address opens YouTube's own page
 YT_RE = re.compile(r"^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})")
-# the tallest picture asked of YouTube: 720p H.264 decodes in real time on
-# eight Cortex-A53 cores (a phone with fewer cores may want 480)
-YT_MAX_HEIGHT = 720 if (os.cpu_count() or 4) >= 6 else 480
+def yt_hw_decoder():
+    """A hardware H.264 decoder GStreamer can use (V4L2 memory-to-memory,
+    such as the Exynos MFC) that this user may open"""
+    import glob
+    for d in glob.glob("/sys/class/video4linux/video*"):
+        try:
+            name = open(d + "/name").read().strip().lower()
+        except OSError:
+            continue
+        if "dec" in name and os.access("/dev/" + os.path.basename(d), os.R_OK | os.W_OK):
+            return True
+    return False
+
+
+# the tallest picture asked of YouTube: with a hardware decoder (the Galaxy
+# Tab A's MFC: 1080p at 16% CPU, no frame dropped) 1080p; on the CPU, 720p
+# H.264 decodes in real time on eight Cortex-A53 cores (fewer cores: 480p)
+YT_MAX_HEIGHT = 1080 if yt_hw_decoder() else (720 if (os.cpu_count() or 4) >= 6 else 480)
 YT_FORMAT = "18/best[height<=480][vcodec^=avc1][acodec!=none]/best[height<=480][acodec!=none][vcodec!=none]/best"
 YT_WAIT = """<!doctype html><meta name=viewport content="width=device-width">
 <body style="margin:0;background:#000;color:#fff;font:16px sans-serif;display:grid;place-items:center;height:100vh">

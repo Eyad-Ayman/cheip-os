@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=21
+pkgrel=22
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -36,6 +36,7 @@ source="
 	gtaxl-zram-min
 	gtaxl-audio-defaults
 	90-gtaxl-audio.rules
+	90-gtaxl-mfc.rules
 	gtaxl-macs.initd
 	gtaxl-wifi-mac.conf
 	gtaxl-dns.conf
@@ -60,6 +61,7 @@ package() {
 	install -Dm755 "$srcdir"/gtaxl-memory.initd "$pkgdir"/etc/init.d/gtaxl-memory
 	install -Dm644 "$srcdir"/gtaxl-zram-min "$pkgdir"/var/lib/cheip/zram-min
 	install -Dm755 "$srcdir"/gtaxl-audio-defaults 		"$pkgdir"/usr/libexec/gtaxl-audio-defaults
+	install -Dm644 "$srcdir"/90-gtaxl-mfc.rules "$pkgdir"/usr/lib/udev/rules.d/90-gtaxl-mfc.rules
 	install -Dm644 "$srcdir"/90-gtaxl-audio.rules 		"$pkgdir"/usr/lib/udev/rules.d/90-gtaxl-audio.rules
 	install -Dm755 "$srcdir"/gtaxl-macs.initd 		"$pkgdir"/etc/init.d/gtaxl-macs
 	install -Dm644 "$srcdir"/gtaxl-wifi-mac.conf 		"$pkgdir"/etc/NetworkManager/conf.d/gtaxl-wifi-mac.conf
@@ -73,10 +75,11 @@ sha512sums="
 1b1435ce589a53afa18062b619666375979a82b68995fe5b57453f96bebdfe11b8fed4e52079c48868f04b74c3fd176e62885edfa68c0a627b7adf9862e6d2e7  gtaxl-display-modules.conf
 9a39eecce1871960399abf65748b080b41274c21a73f524472b48f0531cb8bdd059a4726989be29178bc3634c690fd6c0521d81e15783ca4315f48e2263634c0  gtaxl-cpufreq.initd
 b6d81aa1be10fef50c3a496f17398c16440b4a8613ffea94d484e5d7bf6bc75127324a2ccdd90be657a339ce190e57a7e406f5b3700022c653040bd79b75d328  gtaxl-speed.initd
-8ed0e6f7ef0c1b4d926ac46893edf09c7792b49bdaa8fea81194cdbe230074194c70d0df08342bdd919e22681073d365460eb2f023307e781d65aa1e0375c332  gtaxl-memory.initd
+fa69bd51adde94f57d476a19cd543a793d6310824c9a82b7ffb1bfdcdba78d615729b8628546e2f316432490e269b6c33e3c3816785d81ef286a43a58c4ae9b2  gtaxl-memory.initd
 9bd8821497c8c5fef664ce541904b2ce54d1223821bdfd821cbef898302cef652201b041f8f5b8f476dd0716295a34702e3a9d626b0536a902d725bd5458d457  gtaxl-zram-min
 2daa8615947480737777361c48c729450fdb928083bf569da8e3e0967b1ed799c81b2066533babfdd2458b9d18fededcf2674a2a45fd4e338bd733aea3f79daa  gtaxl-audio-defaults
 85dc5348020f3703fdb0205109b126a5a688b39e1d1b24d828ecf6270ef7350551179d1db5477b2821615189eab6fdf1d2c82a9daedad201f6639ae07fd93b0f  90-gtaxl-audio.rules
+f8cca578df18573c1c55389b9cb4d46cf635430eaa5e7042c5b438a6c4083d6a95ca1016f69fc6f515502ece2592e2f8b4b371e25e893c19b2677cbbba242944  90-gtaxl-mfc.rules
 df81d6384d8281959fd9243004432501e311e4b93a9542e3930347220dc067195626b028c8e3c6371a08ae824f27a0fa33989cb9a8b23b034d55ea9f69b44fd5  gtaxl-macs.initd
 31cd084061fd9192bf8d004e5d3063b3d9087fdb874cc334d5bccdcd1c57b685a09927cb5c6a958bbc03856ce555cf0f9abdcdd2d122a5e5ca0a662211e29984  gtaxl-wifi-mac.conf
 90dd912f5fbb2bf0838d78383fd6df7df522895b8a5685ecaa15744902fefdf6b87dfd1feccaeea9f1e34382dbfb082b77076a094995d723e506c867209873d2  gtaxl-dns.conf
