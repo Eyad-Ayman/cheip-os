@@ -7,7 +7,7 @@ msgstr ""
 msgid "Version "
 msgstr "Verzió "
 
-#: shell/ui/appopts.slint:90 shell/ui/files.slint:720 shell/ui/screens.slint:2223
+#: shell/ui/appopts.slint:90 shell/ui/files.slint:720 shell/ui/screens.slint:2322
 msgid "Install"
 msgstr "Telepítés"
 
@@ -19,7 +19,7 @@ msgstr "Frissítés"
 msgid "Store page"
 msgstr "Áruház adatlapja"
 
-#: shell/ui/appopts.slint:93 shell/ui/screens.slint:1606
+#: shell/ui/appopts.slint:93 shell/ui/screens.slint:1656
 msgid "Remove"
 msgstr "Eltávolítás"
 
@@ -110,7 +110,7 @@ msgstr "Mégse"
 msgid "Save"
 msgstr "Mentés"
 
-#: shell/ui/apps.slint:319 shell/ui/screens.slint:657 shell/ui/screens.slint:1474
+#: shell/ui/apps.slint:319 shell/ui/screens.slint:707 shell/ui/screens.slint:1524
 msgid "Notes"
 msgstr "Jegyzetek"
 
@@ -178,7 +178,7 @@ msgstr "Csatlakozás…"
 msgid "LIVE"
 msgstr "ÉLŐ"
 
-#: shell/ui/audio.slint:123 shell/ui/screens.slint:655 apps/novagram/src/tg.rs:348
+#: shell/ui/audio.slint:123 shell/ui/screens.slint:705 apps/novagram/src/tg.rs:348
 msgid "Music"
 msgstr "Zene"
 
@@ -290,7 +290,7 @@ msgstr "Nincs ilyen nevű város"
 msgid "Clock"
 msgstr "Óra"
 
-#: shell/ui/clock.slint:491 shell/ui/clock.slint:517 shell/ui/screens.slint:2172
+#: shell/ui/clock.slint:491 shell/ui/clock.slint:517 shell/ui/screens.slint:2271
 msgid "Timer"
 msgstr "Időzítő"
 
@@ -370,7 +370,7 @@ msgstr "Detox indítása"
 msgid "Apps in Detox"
 msgstr "Alkalmazások Detox módban"
 
-#: shell/ui/detox.slint:352 shell/ui/files.slint:714 shell/ui/screens.slint:956
+#: shell/ui/detox.slint:352 shell/ui/files.slint:714 shell/ui/screens.slint:1006
 msgid "Done"
 msgstr "Kész"
 
@@ -410,7 +410,7 @@ msgstr "Vagy nyisd meg a belső tárhelyet a mappák böngészéséhez."
 msgid " selected"
 msgstr " kiválasztva"
 
-#: shell/ui/files.slint:224 shell/ui/keyboard.slint:136 shell/ui/messages.slint:120
+#: shell/ui/files.slint:224 shell/ui/keyboard.slint:214 shell/ui/messages.slint:120
 msgid "Select all"
 msgstr "Összes kijelölése"
 
@@ -422,7 +422,7 @@ msgstr "Üres mappa. Illeszd be ide, vagy nyiss meg egy másikat."
 msgid "Nothing here"
 msgstr "Itt nincs semmi"
 
-#: shell/ui/files.slint:331 shell/ui/keyboard.slint:137 shell/ui/messages.slint:441
+#: shell/ui/files.slint:331 shell/ui/keyboard.slint:215 shell/ui/messages.slint:441
 msgid "Copy"
 msgstr "Másolás"
 
@@ -554,23 +554,23 @@ msgstr "Magasság: "
 msgid "  ·  Best "
 msgstr "  · Rekord: "
 
-#: shell/ui/keyboard.slint:138
+#: shell/ui/keyboard.slint:216
 msgid "Cut"
 msgstr "Kivágás"
 
-#: shell/ui/keyboard.slint:139
+#: shell/ui/keyboard.slint:217
 msgid "Paste"
 msgstr "Beillesztés"
 
-#: shell/ui/keyboard.slint:141
+#: shell/ui/keyboard.slint:219
 msgid "Clipboard"
 msgstr "Vágólap"
 
-#: shell/ui/keyboard.slint:183
+#: shell/ui/keyboard.slint:262
 msgid "ABC"
 msgstr "ABC"
 
-#: shell/ui/keyboard.slint:185
+#: shell/ui/keyboard.slint:264
 msgid "space"
 msgstr "szóköz"
 
@@ -702,7 +702,7 @@ msgstr "  címzett: "
 msgid "Show as web page"
 msgstr "Megjelenítés weboldalként"
 
-#: shell/ui/mail.slint:318 shell/ui/screens.slint:89 apps/novagram/src/ui.rs:207
+#: shell/ui/mail.slint:318 shell/ui/screens.slint:139 apps/novagram/src/ui.rs:207
 msgid "Reply"
 msgstr "Válasz"
 
@@ -742,7 +742,7 @@ msgstr "Válasz írása"
 msgid "Power off"
 msgstr "Kikapcsolás"
 
-#: shell/ui/main.slint:947 shell/ui/screens.slint:2223
+#: shell/ui/main.slint:947 shell/ui/screens.slint:2322
 msgid "Restart"
 msgstr "Újraindítás"
 
@@ -758,7 +758,7 @@ msgstr "Újraindítás"
 msgid "Powering off"
 msgstr "Kikapcsolás"
 
-#: shell/ui/main.slint:994 shell/ui/screens.slint:2213 shell/ui/settings.slint:333
+#: shell/ui/main.slint:994 shell/ui/screens.slint:2312 shell/ui/settings.slint:333
 msgid "Cheip OS "
 msgstr "Cheip OS "
 
@@ -782,11 +782,11 @@ msgstr "Később"
 msgid "Restart now"
 msgstr "Újraindítás most"
 
-#: shell/ui/main.slint:1027 shell/ui/screens.slint:914
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:964
 msgid "Charging · "
 msgstr "Töltés · "
 
-#: shell/ui/main.slint:1027 shell/ui/screens.slint:653 shell/ui/screens.slint:914
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:703 shell/ui/screens.slint:964
 msgid "Charging"
 msgstr "Töltés"
 
@@ -1150,367 +1150,367 @@ msgstr "Csatorna"
 msgid "Choose your TV"
 msgstr ""
 
-#: shell/ui/screens.slint:97
+#: shell/ui/screens.slint:147
 msgid "Play"
 msgstr "Lejátszás"
 
-#: shell/ui/screens.slint:222
+#: shell/ui/screens.slint:272
 msgid "They don't match, try again"
 msgstr "Nem egyeznek. Próbáld újra."
 
-#: shell/ui/screens.slint:222
+#: shell/ui/screens.slint:272
 msgid "Wrong PIN"
 msgstr "Helytelen PIN-kód"
 
-#: shell/ui/screens.slint:222
+#: shell/ui/screens.slint:272
 msgid "Wrong pattern"
 msgstr "Helytelen minta"
 
-#: shell/ui/screens.slint:223
+#: shell/ui/screens.slint:273
 msgid "Choose a PIN (4 to 8 digits)"
 msgstr "Válassz PIN-kódot (4–8 számjegy)"
 
-#: shell/ui/screens.slint:223
+#: shell/ui/screens.slint:273
 msgid "Draw a pattern (4 dots or more)"
 msgstr "Rajzolj mintát (legalább 4 pont)"
 
-#: shell/ui/screens.slint:223
+#: shell/ui/screens.slint:273
 msgid "Type it again"
 msgstr "Add meg újra"
 
-#: shell/ui/screens.slint:223
+#: shell/ui/screens.slint:273
 msgid "Draw it again"
 msgstr "Rajzold meg újra"
 
-#: shell/ui/screens.slint:224
+#: shell/ui/screens.slint:274
 msgid "Enter your PIN"
 msgstr "Add meg a PIN-kódot"
 
-#: shell/ui/screens.slint:224
+#: shell/ui/screens.slint:274
 msgid "Draw your pattern"
 msgstr "Rajzold meg a mintát"
 
-#: shell/ui/screens.slint:403
+#: shell/ui/screens.slint:453
 msgid "Detox on"
 msgstr "Detox bekapcsolva"
 
-#: shell/ui/screens.slint:420
+#: shell/ui/screens.slint:470
 msgid "Unlock to see it"
 msgstr "A megtekintéshez oldd fel"
 
-#: shell/ui/screens.slint:454
+#: shell/ui/screens.slint:504
 msgid "Unlock to open it"
 msgstr "A megnyitáshoz oldd fel"
 
-#: shell/ui/screens.slint:454
+#: shell/ui/screens.slint:504
 msgid "Swipe up to unlock"
 msgstr "A feloldáshoz csúsztass felfelé"
 
-#: shell/ui/screens.slint:517 shell/ui/screens.slint:663
+#: shell/ui/screens.slint:567 shell/ui/screens.slint:713
 msgid "No events"
 msgstr "Nincs esemény"
 
-#: shell/ui/screens.slint:518 shell/ui/screens.slint:662
+#: shell/ui/screens.slint:568 shell/ui/screens.slint:712
 msgid "Nothing playing"
 msgstr "Nincs lejátszás"
 
-#: shell/ui/screens.slint:519
+#: shell/ui/screens.slint:569
 msgid "of "
 msgstr "Összesen: "
 
-#: shell/ui/screens.slint:519
+#: shell/ui/screens.slint:569
 msgid " MB, Android "
 msgstr " MB, Android "
 
-#: shell/ui/screens.slint:653 shell/ui/screens.slint:1476 shell/ui/screens.slint:1537
+#: shell/ui/screens.slint:703 shell/ui/screens.slint:1526 shell/ui/screens.slint:1587
 msgid "Memory"
 msgstr "Memória"
 
-#: shell/ui/screens.slint:653 shell/ui/screens.slint:1475 shell/ui/screens.slint:1538
+#: shell/ui/screens.slint:703 shell/ui/screens.slint:1525 shell/ui/screens.slint:1588
 msgid "Battery"
 msgstr "Akkumulátor"
 
-#: shell/ui/screens.slint:654 shell/ui/screens.slint:1477 shell/ui/settings.slint:321
+#: shell/ui/screens.slint:704 shell/ui/screens.slint:1527 shell/ui/settings.slint:321
 msgid "Storage"
 msgstr "Tárhely"
 
-#: shell/ui/screens.slint:654 shell/ui/screens.slint:1470 shell/ui/screens.slint:1535
+#: shell/ui/screens.slint:704 shell/ui/screens.slint:1520 shell/ui/screens.slint:1585
 msgid "Weather"
 msgstr "Időjárás"
 
-#: shell/ui/screens.slint:655
+#: shell/ui/screens.slint:705
 msgid "Playing"
 msgstr "Lejátszás"
 
-#: shell/ui/screens.slint:655
+#: shell/ui/screens.slint:705
 msgid "Paused"
 msgstr "Szüneteltetve"
 
-#: shell/ui/screens.slint:656 shell/src/controller.rs:143
+#: shell/ui/screens.slint:706 shell/src/controller.rs:143
 msgid "Calendar"
 msgstr "Naptár"
 
-#: shell/ui/screens.slint:664
+#: shell/ui/screens.slint:714
 msgid "None set"
 msgstr "Nincs beállítva"
 
-#: shell/ui/screens.slint:665
+#: shell/ui/screens.slint:715
 msgid "No notes"
 msgstr "Nincs jegyzet"
 
-#: shell/ui/screens.slint:667
+#: shell/ui/screens.slint:717
 msgid "System "
 msgstr "Rendszer "
 
-#: shell/ui/screens.slint:914
+#: shell/ui/screens.slint:964
 msgid "Alarm "
 msgstr "Ébresztés "
 
-#: shell/ui/screens.slint:914
+#: shell/ui/screens.slint:964
 msgid "Battery level not available"
 msgstr "Az akkumulátor töltöttsége nem elérhető"
 
-#: shell/ui/screens.slint:914
+#: shell/ui/screens.slint:964
 msgid "% battery"
 msgstr "% töltöttség"
 
-#: shell/ui/screens.slint:949
+#: shell/ui/screens.slint:999
 msgid "Widget"
 msgstr "Modul"
 
-#: shell/ui/screens.slint:962
+#: shell/ui/screens.slint:1012
 msgid "Hold and drag to rearrange"
 msgstr "Az átrendezéshez tartsd lenyomva és húzd"
 
-#: shell/ui/screens.slint:1471 shell/ui/screens.slint:1540
+#: shell/ui/screens.slint:1521 shell/ui/screens.slint:1590
 msgid "Now playing"
 msgstr "Most játszott"
 
-#: shell/ui/screens.slint:1472 shell/ui/screens.slint:1539
+#: shell/ui/screens.slint:1522 shell/ui/screens.slint:1589
 msgid "Next event"
 msgstr "Következő esemény"
 
-#: shell/ui/screens.slint:1486
+#: shell/ui/screens.slint:1536
 msgid "Widgets"
 msgstr "Modulok"
 
-#: shell/ui/screens.slint:1489
+#: shell/ui/screens.slint:1539
 msgid "Four at most: remove one first"
 msgstr "Legfeljebb négy lehet. Előbb távolíts el egyet."
 
-#: shell/ui/screens.slint:1489
+#: shell/ui/screens.slint:1539
 msgid "Tap + to add, hold to move"
 msgstr "Hozzáadás: +, áthelyezés: hosszú érintés"
 
-#: shell/ui/screens.slint:1501
+#: shell/ui/screens.slint:1551
 msgid "Big clock"
 msgstr "Nagy óra"
 
-#: shell/ui/screens.slint:1502
+#: shell/ui/screens.slint:1552
 msgid "Clock and three readings"
 msgstr "Óra és három adat"
 
-#: shell/ui/screens.slint:1506 shell/ui/screens.slint:1518
+#: shell/ui/screens.slint:1556 shell/ui/screens.slint:1568
 msgid "On home"
 msgstr "A kezdőképernyőn"
 
-#: shell/ui/screens.slint:1506 shell/ui/webchrome.slint:317
+#: shell/ui/screens.slint:1556 shell/ui/webchrome.slint:317
 msgid "Add"
 msgstr "Hozzáadás"
 
-#: shell/ui/screens.slint:1536
+#: shell/ui/screens.slint:1586
 msgid "Next alarm"
 msgstr "Következő ébresztés"
 
-#: shell/ui/screens.slint:1547
+#: shell/ui/screens.slint:1597
 msgid "Customize big clock"
 msgstr "Nagy óra testreszabása"
 
-#: shell/ui/screens.slint:1558 shell/ui/screens.slint:1646
+#: shell/ui/screens.slint:1608 shell/ui/screens.slint:1696
 msgid "Background"
 msgstr "Háttér"
 
-#: shell/ui/screens.slint:1559 shell/ui/screens.slint:1647
+#: shell/ui/screens.slint:1609 shell/ui/screens.slint:1697
 msgid "Glass"
 msgstr "Üveghatás"
 
-#: shell/ui/screens.slint:1560 shell/ui/screens.slint:1648
+#: shell/ui/screens.slint:1610 shell/ui/screens.slint:1698
 msgid "Solid"
 msgstr "Egyszínű"
 
-#: shell/ui/screens.slint:1567 shell/ui/screens.slint:1655
+#: shell/ui/screens.slint:1617 shell/ui/screens.slint:1705
 msgid "Colour"
 msgstr "Szín"
 
-#: shell/ui/screens.slint:1579
+#: shell/ui/screens.slint:1629
 msgid "Clock size"
 msgstr "Óra mérete"
 
-#: shell/ui/screens.slint:1586
+#: shell/ui/screens.slint:1636
 msgid "Shows (up to three)"
 msgstr "Megjelenített adatok (legfeljebb három)"
 
-#: shell/ui/screens.slint:1619
+#: shell/ui/screens.slint:1669
 msgid "Show the description"
 msgstr "Leírás megjelenítése"
 
-#: shell/ui/screens.slint:1620
+#: shell/ui/screens.slint:1670
 msgid "Show the time of the event"
 msgstr "Esemény időpontjának megjelenítése"
 
-#: shell/ui/screens.slint:1621
+#: shell/ui/screens.slint:1671
 msgid "Show the artist"
 msgstr "Előadó megjelenítése"
 
-#: shell/ui/screens.slint:1622
+#: shell/ui/screens.slint:1672
 msgid "Show system, Android and swap"
 msgstr "Rendszer, Android és lapozóterület megjelenítése"
 
-#: shell/ui/screens.slint:1622 shell/ui/screens.slint:1623 shell/ui/screens.slint:1624
+#: shell/ui/screens.slint:1672 shell/ui/screens.slint:1673 shell/ui/screens.slint:1674
 msgid "Show the bar"
 msgstr "Sáv megjelenítése"
 
-#: shell/ui/screens.slint:1635
+#: shell/ui/screens.slint:1685
 msgid "Customize "
 msgstr "Testreszabás: "
 
-#: shell/ui/screens.slint:1666 apps/code/ui/app.slint:560
+#: shell/ui/screens.slint:1716 apps/code/ui/app.slint:560
 msgid "Text size"
 msgstr "Betűméret"
 
-#: shell/ui/screens.slint:1673
+#: shell/ui/screens.slint:1723
 msgid "Shows"
 msgstr "Megjelenített adatok"
 
-#: shell/ui/screens.slint:1724 shell/ui/screens.slint:1740
+#: shell/ui/screens.slint:1774 shell/ui/screens.slint:1790
 msgid "Edit home screen"
 msgstr "Kezdőképernyő szerkesztése"
 
-#: shell/ui/screens.slint:1728
+#: shell/ui/screens.slint:1778
 msgid "Delete folder"
 msgstr "Mappa törlése"
 
-#: shell/ui/screens.slint:1732
+#: shell/ui/screens.slint:1782
 msgid "Dock is full"
 msgstr "A dokk megtelt"
 
-#: shell/ui/screens.slint:1732
+#: shell/ui/screens.slint:1782
 msgid "Add to dock"
 msgstr "Hozzáadás a dokkhoz"
 
-#: shell/ui/screens.slint:1736
+#: shell/ui/screens.slint:1786
 msgid "Remove from dock"
 msgstr "Eltávolítás a dokkból"
 
-#: shell/ui/screens.slint:1744 shell/ui/settings.slint:838
+#: shell/ui/screens.slint:1794 shell/ui/settings.slint:838
 msgid "App info"
 msgstr "Alkalmazásadatok"
 
-#: shell/ui/screens.slint:1748 shell/ui/screens.slint:1786 shell/ui/settings.slint:853
+#: shell/ui/screens.slint:1798 shell/ui/screens.slint:1836 shell/ui/settings.slint:853
 msgid "Uninstall"
 msgstr "Eltávolítás"
 
-#: shell/ui/screens.slint:1775
+#: shell/ui/screens.slint:1825
 msgid "Uninstall "
 msgstr "Eltávolítás: "
 
-#: shell/ui/screens.slint:1776
+#: shell/ui/screens.slint:1826
 msgid "The app and all its data are removed from the "
 msgstr "Az alkalmazás és minden adata törlődik. Eszköz: "
 
-#: shell/ui/screens.slint:1776
+#: shell/ui/screens.slint:1826
 msgid ". You can install it again from the Store."
 msgstr ". Az Áruházból újratelepítheted."
 
-#: shell/ui/screens.slint:1921
+#: shell/ui/screens.slint:1971
 msgid "Let go to put it on the home"
 msgstr "Engedd el a kezdőképernyőre helyezéshez"
 
-#: shell/ui/screens.slint:1921
+#: shell/ui/screens.slint:1971
 msgid "Hold an app and drag it out"
 msgstr "Tartsd lenyomva az alkalmazást, és húzd ki"
 
-#: shell/ui/screens.slint:1946
+#: shell/ui/screens.slint:2004
 msgid "On"
 msgstr "Be"
 
-#: shell/ui/screens.slint:1946 shell/src/ctl_settings.rs:772
+#: shell/ui/screens.slint:2004 shell/src/ctl_settings.rs:772
 msgid "Off"
 msgstr "Ki"
 
-#: shell/ui/screens.slint:1983
+#: shell/ui/screens.slint:2025
 msgid "Edit tiles"
 msgstr "Gyorsbeállítások szerkesztése"
 
-#: shell/ui/screens.slint:1985
+#: shell/ui/screens.slint:2027
 msgid "Reset"
 msgstr "Visszaállítás"
 
-#: shell/ui/screens.slint:1994
+#: shell/ui/screens.slint:2036
 msgid "Hold and drag to move · tap − to remove"
 msgstr "Áthelyezés: hosszú érintés és húzás · eltávolítás: −"
 
-#: shell/ui/screens.slint:2044
+#: shell/ui/screens.slint:2086
 msgid "Add tiles"
 msgstr "Csempék hozzáadása"
 
-#: shell/ui/screens.slint:2047
+#: shell/ui/screens.slint:2089
 msgid "Every tile is in use"
 msgstr "Minden csempe használatban van"
 
-#: shell/ui/screens.slint:2159
+#: shell/ui/screens.slint:2258
 msgid "No notifications"
 msgstr "Nincsenek értesítések"
 
-#: shell/ui/screens.slint:2159 shell/ui/settings.slint:319 shell/src/ctl_settings.rs:749
+#: shell/ui/screens.slint:2258 shell/ui/settings.slint:319 shell/src/ctl_settings.rs:749
 msgid "Notifications"
 msgstr "Értesítések"
 
-#: shell/ui/screens.slint:2162 shell/ui/screens.slint:2598
+#: shell/ui/screens.slint:2261 shell/ui/screens.slint:2697
 msgid "Clear all"
 msgstr "Az összes törlése"
 
-#: shell/ui/screens.slint:2172
+#: shell/ui/screens.slint:2271
 msgid "Timer paused"
 msgstr "Időzítő szünetel"
 
-#: shell/ui/screens.slint:2185
+#: shell/ui/screens.slint:2284
 msgid "Stopwatch  "
 msgstr "Stopper  "
 
-#: shell/ui/screens.slint:2190
+#: shell/ui/screens.slint:2289
 msgid "Next alarm  "
 msgstr "Következő ébresztés  "
 
-#: shell/ui/screens.slint:2223
+#: shell/ui/screens.slint:2322
 msgid "Check"
 msgstr "Ellenőrzés"
 
-#: shell/ui/screens.slint:2332 shell/ui/screens.slint:2592
+#: shell/ui/screens.slint:2431 shell/ui/screens.slint:2691
 msgid " MB"
 msgstr " MB"
 
-#: shell/ui/screens.slint:2332
+#: shell/ui/screens.slint:2431
 msgid "Killed"
 msgstr "Leállítva"
 
-#: shell/ui/screens.slint:2332
+#: shell/ui/screens.slint:2431
 msgid "Built in"
 msgstr "Beépített"
 
-#: shell/ui/screens.slint:2528
+#: shell/ui/screens.slint:2627
 msgid "No recent apps"
 msgstr "Nincsenek legutóbbi alkalmazások"
 
-#: shell/ui/screens.slint:2545
+#: shell/ui/screens.slint:2644
 msgid " MB freed"
 msgstr " MB felszabadítva"
 
-#: shell/ui/screens.slint:2545
+#: shell/ui/screens.slint:2644
 msgid " MB used"
 msgstr " MB használatban"
 
-#: shell/ui/screens.slint:2592
+#: shell/ui/screens.slint:2691
 msgid "Swap "
 msgstr "Lapozóterület "
 
