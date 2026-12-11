@@ -126,7 +126,7 @@ export component FilesApp inherits Rectangle {
     property <length> bottom-pad: (Files.audio-active ? 92px : 24px) + (root.selecting || root.clipping ? 72px : 0px);
     // landscape and tablets: storage and categories in a column on the
     // left, the open category or folder on the right
-    property <bool> wide: root.width >= 540px && root.width > root.height * 1.05;
+    property <bool> wide: (root.width >= 540px && root.width > root.height * 1.05) || root.width >= 720px;
     property <length> lx: root.wide ? floor(min(300px, root.width * 0.34) / 1px) * 1px : 0px;
     property <length> cw: root.width - root.lx;
     property <length> cell3: (root.cw - 32px - 16px) / 3;

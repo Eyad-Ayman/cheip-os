@@ -70,6 +70,18 @@ static GPU: AtomicBool = AtomicBool::new(false);
 /// Logical size of the screen (the shell's 360x640 points at scale 2)
 pub const SCALE: i32 = 2;
 
+/// App points per shell point. Apps always draw at SCALE (2) buffer pixels
+/// per point; a shell at another scale (1.5 on the SM-T585 tablet, 800x1280
+/// points) gives them a size in their own points, so their buffers stay one
+/// pixel per screen pixel: as sharp and as cheap as at 2. 1 at scale 2
+pub fn app_k() -> f64 {
+    static K: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+    *K.get_or_init(|| {
+        let s = std::env::var("SLINT_SCALE_FACTOR").ok().and_then(|v| v.trim().parse::<f64>().ok()).filter(|s| *s >= 1.0 && *s <= 4.0).unwrap_or(SCALE as f64);
+        s / SCALE as f64
+    })
+}
+
 /// One surface of a window on the GPU path, in window points
 pub struct Layer {
     /// the surface, stable while it lives (to keep its texture)
@@ -1092,6 +1104,7 @@ impl State {
         let t = self.start.elapsed().as_millis() as u32;
         match msg {
             ToWl::Touch { id, kind, slot, x, y } => {
+                let (x, y) = (x * app_k(), y * app_k());
                 let Some(touch) = self.seat.get_touch() else { return };
                 let loc: Point<f64, Logical> = (x, y).into();
                 match kind {
@@ -1151,6 +1164,7 @@ impl State {
                 }
             }
             ToWl::Size { w, h } => {
+                let (w, h) = ((w as f64 * app_k()).round() as i32, (h as f64 * app_k()).round() as i32);
                 self.size = (w, h);
                 for win in &self.wins {
                     win.top.with_pending_state(|s| s.size = Some((w, h).into()));

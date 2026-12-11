@@ -252,7 +252,7 @@ export component SettingsApp inherits Rectangle {
     property <string> pw;
     property <bool> main: Settings.page == "";
     // landscape and tablets: the list stays on the left, pages open beside it
-    property <bool> wide: root.width >= 540px && root.width > root.height * 1.05;
+    property <bool> wide: (root.width >= 540px && root.width > root.height * 1.05) || root.width >= 720px;
     property <length> lw: min(400px, root.width * 0.46);
     property <length> pane-x: root.wide ? root.lw : 0px;
     property <length> pane-w: root.wide ? root.width - root.lw : root.width;

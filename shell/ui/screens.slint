@@ -759,14 +759,18 @@ export component HomeScreen inherits Rectangle {
     // at most four rows: a calm home, more apps go on the next page
     // landscape: the rows set for portrait (Settings) don't fit 360 px, as
     // many as the height holds instead
-    property <int> rows: Style.grid-rows > 0 && !root.land ? Style.grid-rows : max(1, min(4, floor((root.dock-y - root.grid-y - 8px) / root.row-h)));
+    // a tablet held upright (720 points wide or more): more rows and columns,
+    // as on an Android tablet, never the phone's four big rows
+    property <bool> tab: !root.land && root.width >= 720px;
+    property <int> rows: Style.grid-rows > 0 && !root.land && !root.tab ? Style.grid-rows : max(1, min(root.tab ? 6 : 4, floor((root.dock-y - root.grid-y - 8px) / root.row-h)));
     // The rows share the whole height down to the dock: no empty band above it
     property <length> row-step: (root.dock-y - root.grid-y - 8px) / root.rows;
     // columns: 4, or 5 (Settings, Wallpaper & home)
     property <int> pcols: Style.grid-cols == 2 ? 2 : Style.grid-cols == 3 ? 3 : 4;
     // landscape: big icons (2 or 3 columns in portrait) stay big with one
     // column more; the normal grid takes what the width holds
-    property <int> cols: root.land ? (root.pcols == 2 ? (root.hero ? 3 : 4) : root.pcols == 3 ? (root.hero ? 4 : 5) : max(4, min(7, floor(root.gw / 96px)))) : root.pcols;
+    property <int> cols: root.land ? (root.pcols == 2 ? (root.hero ? 3 : 4) : root.pcols == 3 ? (root.hero ? 4 : 5) : max(4, min(7, floor(root.gw / 96px))))
+        : root.tab ? (root.pcols == 2 ? 4 : root.pcols == 3 ? 5 : max(5, min(6, floor(root.gw / 124px)))) : root.pcols;
     property <int> per-page: root.rows * root.cols;
     // apps on the first page (below the widgets)
     property <int> first: (root.rows - root.wrows) * root.cols;
@@ -1742,8 +1746,11 @@ export component HomeScreen inherits Rectangle {
             property <length> rest-y: (root.height - self.height) / 2 - 20px;
             // from the icon (its centre, its size) to the card in the middle
             property <float> s0: root.icon / max(1px, self.width);
-            x: 16px + (root.fox - 16px - self.width / 2) * (1 - root.ft);
-            width: root.width - 32px;
+            // a phone-sized card in the middle of a tablet, not a band
+            // across the whole screen
+            property <length> cx: (root.width - self.width) / 2;
+            x: self.cx + (root.fox - self.cx - self.width / 2) * (1 - root.ft);
+            width: min(root.width - 32px, 460px);
             height: 84px + fov.frows * 96px + 12px;
             y: self.rest-y + (root.foy - self.rest-y - self.height / 2) * (1 - root.ft);
             transform-scale: root.fout ? 0.92 : self.s0 + (1 - self.s0) * root.ft;
@@ -1993,7 +2000,9 @@ export component ControlsPanel inherits Rectangle {
     property <bool> short: root.width > root.height && root.height < 500px;
     // landscape (a turned phone, a tablet): controls in a column on the left,
     // notifications beside them on the right
-    property <bool> land: root.width > root.height;
+    // a tablet held upright too (720 points or wider): controls on the left,
+    // notifications on the right, as on an Android tablet
+    property <bool> land: root.width > root.height || root.width >= 720px;
     property <length> cw: root.land ? max(300px, min(440px, root.width * 0.44)) : root.width;
     property <length> big-w: (root.cw - 2 * root.pad - root.gap) / 2;
     property <length> small-w: (root.cw - 2 * root.pad - 3 * root.gap) / 4;

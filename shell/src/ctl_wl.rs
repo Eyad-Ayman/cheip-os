@@ -526,7 +526,9 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
                     if let Some((img, tex)) = entry {
                         let tid = tex.as_ref().map(|t| t.tex.get()).or_else(|| next_shm.get(&l.key).map(|t| t.tex.get())).unwrap_or(0);
                         list.push((l.key, tid, l.x, l.y, l.w, l.h));
-                        out.push(WlLayer { x: l.x, y: l.y, w: l.w, h: l.h, img: img.clone() });
+                        // window points to shell points (see wl::app_k)
+                        let k = crate::wl::app_k() as f32;
+                        out.push(WlLayer { x: l.x / k, y: l.y / k, w: l.w / k, h: l.h / k, img: img.clone() });
                         next.insert(l.key, (img, tex));
                     }
                 }

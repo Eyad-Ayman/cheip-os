@@ -180,7 +180,7 @@ export component StoreApp inherits Rectangle {
     StatusBar { y: 0; width: parent.width; }
     // landscape and tablets: search and sections in a column on the left,
     // the apps on the right (pages open over the right side only)
-    property <bool> wide: root.width >= 540px && root.width > root.height * 1.05;
+    property <bool> wide: (root.width >= 540px && root.width > root.height * 1.05) || root.width >= 720px;
     property <length> lx: root.wide ? floor(min(300px, root.width * 0.34) / 1px) * 1px : 0px;
     property <length> cw: root.width - root.lx;
     Title { x: 24px; y: 40px; text: "Store"; }

@@ -116,7 +116,7 @@ export component MusicApp inherits Rectangle {
     background: Theme.surface;
     StatusBar { y: 0; width: parent.width; }
     // landscape and tablets: title and shuffle on the left, the songs on the right
-    property <bool> wide: root.width >= 540px && root.width > root.height * 1.05;
+    property <bool> wide: (root.width >= 540px && root.width > root.height * 1.05) || root.width >= 720px;
     property <length> lx: root.wide ? floor(min(300px, root.width * 0.34) / 1px) * 1px : 0px;
     property <length> cw: root.width - root.lx;
     if root.wide: Rectangle { x: root.lx - 1px; y: 28px; width: 1px; height: root.height - 28px; background: Theme.outline-variant.with-alpha(0.5); }
@@ -192,7 +192,7 @@ export component RadioApp inherits Rectangle {
     StatusBar { y: 0; width: parent.width; }
     // landscape and tablets: search and the two sections on the left, the
     // stations or podcasts on the right
-    property <bool> wide: root.width >= 540px && root.width > root.height * 1.05;
+    property <bool> wide: (root.width >= 540px && root.width > root.height * 1.05) || root.width >= 720px;
     property <length> lx: root.wide ? floor(min(300px, root.width * 0.34) / 1px) * 1px : 0px;
     property <length> cw: root.width - root.lx;
     if root.wide: Rectangle { x: root.lx - 1px; y: 28px; width: 1px; height: root.height - 28px; background: Theme.outline-variant.with-alpha(0.5); }

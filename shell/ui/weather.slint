@@ -41,7 +41,7 @@ export component WeatherApp inherits Rectangle {
     property <float> span: max(1, Weather.hi-all - Weather.lo-all);
     init => { Weather.opened(); }
     // landscape and tablets: the big now on the left, hours and days on the right
-    property <bool> wide: root.width >= 540px && root.width > root.height * 1.05;
+    property <bool> wide: (root.width >= 540px && root.width > root.height * 1.05) || root.width >= 720px;
     property <length> lx: root.wide ? floor(root.width * 0.44 / 1px) * 1px : 0px;
     if root.wide: WxHero { x: 0; y: 0; width: root.lx; height: root.height; bar-w: root.width; }
     Flickable {
