@@ -44,6 +44,8 @@ pub struct SkiaItemRenderer<'a> {
     path_cache: &'a ItemCache<Option<(Vector2D<f32, PhysicalPx>, skia_safe::Path)>>,
     text_layout_cache: &'a sharedparley::TextLayoutCache,
     box_shadow_cache: &'a SkiaBoxShadowCache,
+    /// Cheip OS (Glide): the area a layer drawn by this renderer just took
+    glide_held: Option<LogicalRect>,
 }
 
 impl<'a> SkiaItemRenderer<'a> {
@@ -78,6 +80,7 @@ impl<'a> SkiaItemRenderer<'a> {
             path_cache,
             text_layout_cache,
             box_shadow_cache,
+            glide_held: None,
         }
     }
 
@@ -571,6 +574,61 @@ impl<'a> SkiaItemRenderer<'a> {
 
             self.canvas.restore();
         }
+    }
+
+    /// Cheip OS: Glide (see [`glide`]): the group's texture, drawn again
+    /// only when something in it changed, blended with `alpha`
+    fn glide(&mut self, item_rc: &ItemRc, alpha: f32) -> RenderingResult {
+        if alpha <= 0.002 {
+            // nothing shows: nothing drawn (its texture goes at the frame's end)
+            return RenderingResult::ContinueRenderingWithoutChildren;
+        }
+        let window_adapter = WindowInner::from_pub(self.window).window_adapter();
+        let shown = self.get_current_clip().union(&LogicalRect::from_size(item_rc.geometry().size));
+        let mut layer = None;
+        for _ in 0..2 {
+            self.glide_held = None;
+            layer = i_slint_core::item_rendering::render_layer(self, item_rc);
+            if let Some(held) = self.glide_held.take() {
+                // drawn now: what the texture holds, where the content reaches
+                let reach =
+                    i_slint_core::item_rendering::item_children_bounding_rect(item_rc, &window_adapter);
+                glide::note(self.layer_cache, item_rc, Some((held, reach)));
+                break;
+            }
+            // from the cache: it must hold all of the content that shows now
+            // (a group that moved can bring content past its edge into view)
+            match glide::note(self.layer_cache, item_rc, None) {
+                Some((held, reach))
+                    if !held.contains_rect(&reach.intersection(&shown).unwrap_or_default()) =>
+                {
+                    self.layer_cache.release(item_rc);
+                }
+                _ => break,
+            }
+        }
+        if let Some((layer_offset, layer_image)) = layer {
+            self.canvas.translate(skia_safe::Vector::from((layer_offset.x, layer_offset.y)));
+            let _saved_canvas = self.pixel_align_origin_auto_restore();
+            let mut paint = skia_safe::Paint::default();
+            paint.set_alpha_f(alpha);
+            self.canvas.draw_image_with_sampling_options(
+                layer_image,
+                skia_safe::Point::default(),
+                skia_safe::sampling_options::FilterMode::Linear,
+                Some(&paint),
+            );
+        }
+        RenderingResult::ContinueRenderingWithoutChildren
+    }
+
+    /// Cheip OS: Glide keeps groups up to twice the window's area as a
+    /// texture; a bigger one (a row of pages wider than the screen) is drawn
+    /// the usual way
+    fn glide_fits(&self, item_rc: &ItemRc) -> bool {
+        let window = logical_size_from_api(self.window.size().to_logical(self.window.scale_factor()));
+        let size = item_rc.geometry().size;
+        size.width * size.height <= 2.0 * window.width * window.height
     }
 
     fn render_and_blend_layer(&mut self, item_rc: &ItemRc) -> RenderingResult {
@@ -1095,6 +1153,9 @@ impl ItemRenderer for SkiaItemRenderer<'_> {
     ) -> RenderingResult {
         let opacity = opacity_item.opacity();
         if Opacity::need_layer(item_rc, opacity) {
+            if glide::enabled() && !opacity_item.wraps_backdrop_blur() && self.glide_fits(item_rc) {
+                return self.glide(item_rc, opacity * self.current_state.alpha);
+            }
             let mut layer = skia_safe::canvas::SaveLayerRec::default();
             let paint = if opacity_item.wraps_backdrop_blur() {
                 // Skia's backdrop filter only reads the layer it's drawn into.
@@ -1170,6 +1231,7 @@ impl<'a> LayerRenderer<'a> for SkiaItemRenderer<'a> {
         item_rc: &ItemRc,
         bounding_rect: LogicalRect,
     ) -> Self::Image {
+        self.glide_held = Some(bounding_rect);
         let canvas = surface.canvas();
         canvas.clear(skia_safe::Color::TRANSPARENT);
 
@@ -1387,4 +1449,112 @@ pub fn to_skia_color(col: &Color) -> skia_safe::Color {
 /// Gamma encoded sRGB as well, see [`to_skia_color`].
 pub fn to_skia_color4f(col: &Color) -> skia_safe::Color4f {
     to_skia_color(col).into()
+}
+
+/// Cheip OS: Glide.
+///
+/// A group drawn with an opacity under 1 (a page or a panel fading, a card
+/// sliding away, a sheet coming up) went through Skia's save_layer: an
+/// offscreen pass as big as the clip that drew the whole group again on every
+/// frame, then blended it. Glide keeps the group as one GPU texture instead,
+/// the size of its content (Slint's layer cache, the one cache-rendering-hint
+/// uses): while only the group's opacity or place changes, a frame draws that
+/// texture once; anything inside that changes draws it again, because the
+/// cache tracks every property the group's drawing read. Textures of groups
+/// not drawn in a frame are let go when it ends. CHEIP_GLIDE=1 turns it on.
+pub(crate) mod glide {
+    use super::{ItemCache, ItemRc, LogicalRect, PhysicalPoint};
+    use i_slint_core::item_tree::ItemWeak;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+
+    type Cache = ItemCache<Option<(PhysicalPoint, skia_safe::Image)>>;
+
+    pub(crate) fn enabled() -> bool {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *ON.get_or_init(|| std::env::var("CHEIP_GLIDE").is_ok_and(|v| v == "1"))
+    }
+
+    /// Per layer cache (one per window): the frame count and the groups kept
+    /// as textures, with the frame each was last drawn in, the area its
+    /// texture holds and where its content reaches
+    #[derive(Default)]
+    struct Book {
+        frame: u64,
+        groups: HashMap<(usize, u32), (ItemWeak, u64, LogicalRect, LogicalRect)>,
+    }
+
+    thread_local! {
+        static BOOKS: RefCell<HashMap<usize, Book>> = RefCell::new(HashMap::new());
+    }
+
+    fn cache_key(cache: &Cache) -> usize {
+        cache as *const Cache as usize
+    }
+
+    fn group_key(item_rc: &ItemRc) -> (usize, u32) {
+        (&(**item_rc.item_tree()) as *const _ as *const u8 as usize, item_rc.index())
+    }
+
+    /// The group is drawn in this frame. `drawn`: its texture was just drawn
+    /// again (the area it holds, where the content reaches). Returns those two
+    /// as last recorded
+    pub(super) fn note(
+        cache: &Cache,
+        item_rc: &ItemRc,
+        drawn: Option<(LogicalRect, LogicalRect)>,
+    ) -> Option<(LogicalRect, LogicalRect)> {
+        BOOKS.with(|b| {
+            let mut b = b.borrow_mut();
+            let book = b.entry(cache_key(cache)).or_default();
+            let frame = book.frame;
+            let key = group_key(item_rc);
+            match drawn {
+                Some((held, reach)) => {
+                    book.groups.insert(key, (item_rc.downgrade(), frame, held, reach));
+                    Some((held, reach))
+                }
+                None => book.groups.get_mut(&key).map(|e| {
+                    e.1 = frame;
+                    (e.2, e.3)
+                }),
+            }
+        })
+    }
+
+    /// A frame begins
+    pub(crate) fn frame_start(cache: &Cache) {
+        if !enabled() {
+            return;
+        }
+        BOOKS.with(|b| b.borrow_mut().entry(cache_key(cache)).or_default().frame += 1);
+    }
+
+    /// A frame ended: the textures of groups it did not draw are let go
+    pub(crate) fn sweep(cache: &Cache) {
+        if !enabled() {
+            return;
+        }
+        let gone: Vec<ItemWeak> = BOOKS.with(|b| {
+            let mut b = b.borrow_mut();
+            let Some(book) = b.get_mut(&cache_key(cache)) else {
+                return Vec::new();
+            };
+            let frame = book.frame;
+            let mut gone = Vec::new();
+            book.groups.retain(|_, e| {
+                let keep = e.1 == frame;
+                if !keep {
+                    gone.push(e.0.clone());
+                }
+                keep
+            });
+            gone
+        });
+        for group in gone {
+            if let Some(item) = group.upgrade() {
+                cache.release(&item);
+            }
+        }
+    }
 }

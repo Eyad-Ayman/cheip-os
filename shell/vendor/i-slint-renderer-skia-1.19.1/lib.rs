@@ -961,6 +961,8 @@ impl SkiaRenderer {
                 }
             }
 
+            // Cheip OS: Glide's frame (see itemrenderer::glide)
+            itemrenderer::glide::frame_start(&self.layer_cache);
             for (component, origin) in components {
                 if let Some(component) = ItemTreeWeak::upgrade(component) {
                     i_slint_core::item_rendering::render_component_items(
@@ -973,6 +975,7 @@ impl SkiaRenderer {
             }
 
             post_render(item_renderer);
+            itemrenderer::glide::sweep(&self.layer_cache);
 
             if let Some(path) = dirty_region_to_visualize {
                 let mut paint = skia_safe::Paint::new(
