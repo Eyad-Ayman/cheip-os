@@ -137,10 +137,12 @@ component Half inherits Rectangle {
     in property <string> label;
     in property <string> key;
     in property <bool> top;
-    border-top-left-radius: root.top ? root.width / 2 : 10px;
-    border-top-right-radius: root.top ? root.width / 2 : 10px;
-    border-bottom-left-radius: root.top ? 10px : root.width / 2;
-    border-bottom-right-radius: root.top ? 10px : root.width / 2;
+    // round end, never more than the key is tall (sideways the keys are short)
+    property <length> r: min(root.width / 2, root.height * 0.6);
+    border-top-left-radius: root.top ? root.r : 10px;
+    border-top-right-radius: root.top ? root.r : 10px;
+    border-bottom-left-radius: root.top ? 10px : root.r;
+    border-bottom-right-radius: root.top ? 10px : root.r;
     background: ta.pressed ? Theme.primary-container : Theme.container-highest;
     animate background { duration: Theme.fast; }
     Text {
