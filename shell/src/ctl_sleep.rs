@@ -16,6 +16,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 const HELPER: &str = "/usr/libexec/cheip/cheip-sleep";
+
+/// This phone can sleep with the screen off (its device ships the helper)
+pub fn available() -> bool {
+    Path::new(HELPER).exists()
+}
 /// Screen off and nothing happening for this long before sleeping
 const QUIET_SECS: u64 = 30;
 /// Awake again this long before something is due
@@ -33,6 +38,10 @@ static CAME_BACK: AtomicBool = AtomicBool::new(false);
 /// Something of the shell's that sleep would stop
 fn busy(ui: &AppWindow, st: &Shared) -> bool {
     let Ok(s) = st.try_borrow() else { return true };
+    // switched off in Settings > System (on by default where available)
+    if s.store.data.prefs.get("autosleep").is_some_and(|v| v == "0") {
+        return true;
+    }
     let in_use = !s.screen_off || s.call.is_some() || s.ring_timer.is_some();
     drop(s);
     in_use

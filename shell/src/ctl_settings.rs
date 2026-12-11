@@ -813,6 +813,11 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
             } else {
                 val("", "Deep sleep", &format!("On: the processor rests between tasks ({})", deep.join(", ")))
             });
+            // sleep with the screen off: only phones whose device ships it
+            #[cfg(feature = "native")]
+            if crate::ctl_sleep::available() {
+                v.push(sw("x:autosleep", "Sleep with the screen off", "Much longer battery. Messages and notifications arrive when the phone wakes up", pb(st, "autosleep", true)));
+            }
             v.extend([
                 h("More"),
                 nav("nav:reset", "Reset options", "", i.get_restart()),
@@ -1632,6 +1637,12 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
                     busy_while("x:deepsleep", move || { crate::system::helper(&["deepsleep", if on { "on" } else { "off" }]); });
                 }
                 toast(&ui, if on { "Deep sleep on from the next restart" } else { "Deep sleep off from the next restart" });
+            }
+        } else if key == "x:autosleep" {
+            if let Some(st) = shared() {
+                let mut s = st.borrow_mut();
+                s.store.data.prefs.insert("autosleep".into(), if on { "1" } else { "0" }.into());
+                s.store.save();
             }
         } else if key == "x:gpuoc" {
             // Graphics overclock: in the device tree, used from the next
