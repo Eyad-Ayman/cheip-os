@@ -125,11 +125,16 @@ start_pre() {
 	fi
 	# Fastest CPU clock available: the UI renders on the CPU. cpufreq-dt may load
 	# late, so try again in the background for a minute
+	# A device may want another governor (/var/lib/cheip/governor, from its
+	# package): the SM-T585 keeps performance, which its own speed service
+	# set and this loop turned back to schedutil every 10 s (12/12)
+	GOV=$(cat /var/lib/cheip/governor 2>/dev/null | tr -cd a-z)
+	case "$GOV" in performance|schedutil|ondemand|interactive|powersave) ;; *) GOV=schedutil ;; esac
 	( for i in 1 2 3 4 5 6; do
 		for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
 			# schedutil: full speed while drawing or loading, low clock when idle,
 			# so the charger is not eaten by four cores pinned at maximum
-			[ -w "$f" ] && { echo schedutil > "$f" 2>/dev/null || echo ondemand > "$f"; }
+			[ -w "$f" ] && { echo "$GOV" > "$f" 2>/dev/null || echo ondemand > "$f"; }
 		done
 		# lights and backlights of drivers that load late
 		for f in /sys/class/backlight/*/brightness /sys/class/backlight/*/bl_power /sys/class/leds/*/brightness; do

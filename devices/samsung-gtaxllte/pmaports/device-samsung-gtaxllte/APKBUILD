@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=24
+pkgrel=25
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -54,6 +54,8 @@ package() {
 	# Cheip OS: keep its renderer choice away from the Lumia display code
 	install -Dm644 "$srcdir"/cheip-shell.env "$pkgdir"/var/lib/cheip/shell.env
 	touch "$pkgdir"/var/lib/cheip/gpu-ui-off
+	# the CPU governor Cheip OS's shell service sets (see gtaxl-speed)
+	echo performance > "$pkgdir"/var/lib/cheip/governor
 
 	install -Dm644 "$srcdir"/gtaxl-display-modules.conf \
 		"$pkgdir"/etc/modprobe.d/gtaxl-display-modules.conf
