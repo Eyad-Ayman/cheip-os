@@ -164,7 +164,8 @@ pub const SYSTEM_APPS: [(&str, &str, bool); 22] = [
 pub fn supported(id: &str) -> bool {
     match id {
         #[cfg(not(target_arch = "wasm32"))]
-        "remote" => crate::ctl_remote::available(),
+        // the screenshots show it on any machine (no infrared there)
+        "remote" => crate::ctl_remote::available() || std::env::var("CHEIP_ONLY").is_ok_and(|v| v == "remote"),
         #[cfg(target_arch = "wasm32")]
         "remote" => false,
         _ => true,
