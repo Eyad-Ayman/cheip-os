@@ -317,6 +317,12 @@ impl OpenGLSurface {
         if resolves_multisampled_r8_on_cpu(&gl) {
             options.internal_multisample_count = 0;
         }
+        // Cheip OS: Skia's own multisampled passes for paths (4 samples by
+        // default) can be set per device: CHEIP_SKIA_MSAA=0 draws paths with
+        // coverage anti-aliasing instead (measured on the Mali-T830)
+        if let Some(n) = std::env::var("CHEIP_SKIA_MSAA").ok().and_then(|v| v.trim().parse::<i32>().ok()) {
+            options.internal_multisample_count = n.clamp(0, 16);
+        }
         let mut gr_context =
             skia_safe::gpu::direct_contexts::make_gl(gl_interface, Some(&options)).ok_or_else(|| {
                 "Skia Renderer: Internal Error: Could not create Skia Direct Context from GL interface".to_string()
