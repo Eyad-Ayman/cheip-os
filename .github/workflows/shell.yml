@@ -49,6 +49,8 @@ jobs:
           for d in ../screens-maps ../screens-maps-wide ../screens-novagram ../screens-novagram-wide ../screens-code ../screens-code-wide ../screens-remote ../screens-remote-wide; do
             for f in $d/*.png; do [ -f "$f" ] && cp "$f" "../screens-apps/$(basename $d | sed 's/screens-//')-$(basename $f)"; done
           done
+          # the shade, the keyboard and the app pages of the shell too, to check them anywhere
+          for f in ../screens/*contro*.png ../screens/*keyboard*.png; do [ -f "$f" ] && cp "$f" "../screens-apps/shell-$(basename $f)"; done
           ls ../screens-apps
       - name: App pictures on shell-dev (to look at them on the phone or anywhere)
         if: github.event_name == 'push'
