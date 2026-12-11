@@ -2,6 +2,14 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.41
+- Security: system scripts that run as root no longer write through fixed names in /tmp (a local app could plant a link there); /dev/mem only reaches hardware registers, never memory; USB repair access for the developer is off unless switched on in Settings > Developer options. Thanks to the independent researcher who reported it
+- Lumias: every part starts on its own: sound no longer waits for Wi-Fi, Wi-Fi, sound and modem can be switched off on purpose for testing, and the phone log starts with one line per part
+- Lumia 830: the motion sensor the shared device tree declares (not on this phone) is off
+- Hungarian (Magyar), complete, thanks to vigkrisztian
+- Redmi 12 5G: all the audio (speaker without hiss, earpiece, mics, headphone jack), display and touch after sleep
+- Settings > System: "Sleep with the screen off" switch on phones that support it (Mi MAX 3)
+
 ## 0.6.40
 - Xiaomi Mi MAX 3: the interface starts (the 64-bit build now runs on every 64-bit processor, the Snapdragon 636/660 included), Wi-Fi, both speakers, the headphone jack and the infrared remote work
 - Remote, a new app on phones with an infrared blaster: power, volume, mute and channels for about 100 TV brands, your own TVs, a test screen to find the right codes
