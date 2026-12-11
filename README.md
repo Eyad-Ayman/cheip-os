@@ -9,12 +9,13 @@
   <a href="https://cheipstudio-cmyk.github.io/cheip-os/demo/"><b>Live demo</b></a> ·
   <a href="https://t.me/cheipos"><b>Telegram group</b></a> ·
   <a href="https://github.com/cheipstudio-cmyk/cheip-os/releases/latest">Latest release</a> ·
-  <a href="https://buymeacoffee.com/M12oPyJwty">Buy me a coffee</a>
+  <a href="https://buymeacoffee.com/M12oPyJwty"><b>Donate</b></a>
 </p>
 
 <p align="center">
-  <a href="https://buymeacoffee.com/M12oPyJwty"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support%20Cheip%20OS-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+  <a href="https://buymeacoffee.com/M12oPyJwty"><img src="https://img.shields.io/badge/%E2%9D%A4%20Donate-support%20Cheip%20OS-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Donate: support Cheip OS" height="44"></a>
 </p>
+<p align="center"><b>Cheip OS is made by one developer in his spare time. A donation pays for test phones and keeps old devices out of the bin.</b></p>
 
 **Recycle your old phone.** Cheip OS is an operating system written in Rust on mainline Linux and postmarketOS, tuned to bring end-of-life devices back to life. A healthy detox, a beautiful system, no more e-waste.
 

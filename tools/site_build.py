@@ -359,16 +359,21 @@ def head(p, title, desc, extra_css=""):
 """
 
 
+DONATE = "https://buymeacoffee.com/M12oPyJwty"
+HEART = '<svg class="heart" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.5h2c.7-1.4 2.2-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>'
+
+
 def header(p, light=False, here="index.html"):
     lang_label = "English" if p.lang == "it" else "Italiano"
     return f"""<header class="top{' light' if light else ''}"><div class="wrap">
   <a class="brand" href="{p.up}{'it/' if p.lang == 'it' else ''}index.html">{STAR}Cheip OS</a>
   <nav>
     <a class="opt" href="{'index.html' if here != 'index.html' else ''}#devices">{p.t('Devices', 'Dispositivi')}</a>
-    <a href="install.html">{p.t('Install', 'Installa')}</a>
+    <a class="nar" href="install.html">{p.t('Install', 'Installa')}</a>
     <a class="opt" href="{'index.html' if here != 'index.html' else ''}#build">{p.t('Build with us', 'Partecipa')}</a>
     <a class="opt" href="{GH}">GitHub</a>
     <a class="opt" href="{TG}">Telegram</a>
+    <a class="donate" href="{DONATE}">{HEART}{p.t('Donate', 'Dona')}</a>
     <a class="lang" href="{p.other(here)}" hreflang="{'en' if p.lang == 'it' else 'it'}" onclick="try{{localStorage.setItem('cheip-lang','{'en' if p.lang == 'it' else 'it'}')}}catch(e){{}}">{lang_label}</a>
   </nav>
 </div></header>
@@ -377,7 +382,7 @@ def header(p, light=False, here="index.html"):
 
 def footer(p):
     return f"""<footer><div class="wrap">
-  <p>{p.t('Made by', 'Fatto da')} <a href="https://cheipstudio.org">Cheip Studio</a>. <a href="{GH}">{p.t('Source on GitHub', 'Codice su GitHub')}</a>, GPL-3.0-or-later. <a href="{TG}">{p.t('Telegram group', 'Gruppo Telegram')}</a>. <a href="mailto:cheipstudio@gmail.com">cheipstudio@gmail.com</a></p>
+  <p>{p.t('Made by', 'Fatto da')} <a href="https://cheipstudio.org">Cheip Studio</a>. <a href="{GH}">{p.t('Source on GitHub', 'Codice su GitHub')}</a>, GPL-3.0-or-later. <a href="{TG}">{p.t('Telegram group', 'Gruppo Telegram')}</a>. <a href="mailto:cheipstudio@gmail.com">cheipstudio@gmail.com</a>. <a class="fdonate" href="{DONATE}">{p.t('Donate', 'Dona')}</a></p>
   <p>{p.t('Not affiliated with any phone maker; device names are trademarks of their owners. Experimental software, use it at your own risk.', 'Non affiliato a nessun produttore; i nomi dei dispositivi sono marchi dei rispettivi proprietari. Software sperimentale, usalo a tuo rischio.')}</p>
 </div></footer>
 """
@@ -463,6 +468,7 @@ def index(p):
       <div class="btns">
         <a class="btn solid" href="install.html">{t('Install it', 'Installalo')}</a>
         <a class="btn ghost" href="{p.up}demo/">{t('Try it in your browser', 'Provalo nel browser')}</a>
+        <a class="btn donate" href="{DONATE}">{HEART}{t('Support Cheip OS', 'Sostieni Cheip OS')}</a>
       </div>
       <p class="meta">{t('Free and open source. Version', 'Libero e open source. Versione')} <span id="ver">{STABLE_VER}</span>.</p>
     </div>
@@ -567,7 +573,7 @@ def index(p):
       <li><a href="{GH}/blob/main/CONTRIBUTING.md"><b>{t('Write a driver', 'Scrivi un driver')}</b><span>{t('The modem (calls, SMS, data), the display, deep sleep, camera, NFC, wireless charging. Where each one starts and how to test it.', 'Il modem (chiamate, SMS, dati), il display, la sospensione profonda, la fotocamera, NFC, ricarica wireless. Da dove parte ognuno e come provarlo.')}</span></a></li>
       <li><a href="{GH}/blob/main/docs/OTA.md"><b>{t('Updates and forks', 'Aggiornamenti e fork')}</b><span>{t('How every device gets its own updates, and how a port becomes official.', 'Come ogni dispositivo riceve i suoi aggiornamenti, e come un port diventa ufficiale.')}</span></a></li>
     </ul>
-    <div class="coffee"><a class="btn" href="https://buymeacoffee.com/M12oPyJwty">{t('Buy me a coffee', 'Offrimi un caffè')}</a><span class="m">{t('One developer, spare time. A coffee pays for test devices.', 'Un solo sviluppatore, nel tempo libero. Un caffè paga i dispositivi di prova.')}</span></div>
+    <div class="coffee"><a class="btn" href="{DONATE}">{t('Buy me a coffee', 'Offrimi un caffè')}</a><span class="m">{t('One developer, spare time. A coffee pays for test devices.', 'Un solo sviluppatore, nel tempo libero. Un caffè paga i dispositivi di prova.')}</span></div>
   </div>
 </section>
 </main>
