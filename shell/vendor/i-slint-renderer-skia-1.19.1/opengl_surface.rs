@@ -81,6 +81,13 @@ impl super::Surface for OpenGLSurface {
         "opengl"
     }
 
+    // Cheip OS: redraw only what changed (the previous frames' dirty areas
+    // come from EGL's buffer age; an unknown age redraws everything). Off
+    // unless SLINT_SKIA_PARTIAL_RENDERING is set, as on the software surface
+    fn use_partial_rendering(&self) -> bool {
+        std::env::var_os("SLINT_SKIA_PARTIAL_RENDERING").is_some()
+    }
+
     fn with_graphics_api(&self, callback: &mut dyn FnMut(GraphicsAPI<'_>)) {
         let api = GraphicsAPI::NativeOpenGL {
             get_proc_address: &|name| {
