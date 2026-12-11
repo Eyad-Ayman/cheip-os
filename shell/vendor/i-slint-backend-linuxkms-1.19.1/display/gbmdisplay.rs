@@ -13,6 +13,17 @@ pub struct GbmDisplay {
     gbm_device: gbm::Device<SharedFd>,
     surface_format: drm::buffer::DrmFourcc,
     display_takes_modifiers: bool,
+    /// Cheip OS: a frame rendered while the previous one still waited for
+    /// its flip. The GPU starts on it at once instead of after that flip
+    /// (triple buffering); it goes on the screen at the next flip
+    queued: std::cell::RefCell<Option<(gbm::BufferObject<OwnedFramebufferHandle>, drm::control::framebuffer::Handle)>>,
+    queue: bool,
+}
+
+/// Frames queued behind a flip in flight (CHEIP_KMS_QUEUE=0: wait for
+/// the flip before each swap, as Slint does)
+pub fn queue_frames() -> bool {
+    std::env::var("CHEIP_KMS_QUEUE").map(|v| v != "0").unwrap_or(true)
 }
 
 impl GbmDisplay {
@@ -41,6 +52,8 @@ impl GbmDisplay {
             gbm_device,
             surface_format,
             display_takes_modifiers,
+            queued: Default::default(),
+            queue: queue_frames(),
         })
     }
 
@@ -88,6 +101,22 @@ impl super::Presenter for GbmDisplay {
             device: self.drm_output.drm_device.clone(),
         });
 
+        if self.queue {
+            // one frame queued at most: an older one goes first
+            self.flush_queued()?;
+            if !self.drm_output.page_flip_done() {
+                *self.queued.borrow_mut() = Some((front_buffer, fb));
+                return Ok(());
+            }
+        }
+        self.drm_output.present(front_buffer, fb)
+    }
+
+    fn flush_queued(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let Some((front_buffer, fb)) = self.queued.borrow_mut().take() else {
+            return Ok(());
+        };
+        self.drm_output.wait_for_page_flip();
         self.drm_output.present(front_buffer, fb)
     }
 }

@@ -411,6 +411,29 @@ impl DrmOutput {
         Ok(())
     }
 
+    /// Cheip OS: whether the last flip has landed (or none is in flight),
+    /// without blocking
+    pub fn page_flip_done(&self) -> bool {
+        use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
+        if !matches!(*self.page_flip_state.borrow(), PageFlipState::WaitingForPageFlip { .. }) {
+            return true;
+        }
+        loop {
+            let mut fds = [PollFd::new(self.drm_device.as_fd(), PollFlags::POLLIN)];
+            match poll(&mut fds, PollTimeout::ZERO) {
+                Ok(n) if n > 0 => {}
+                _ => return false,
+            }
+            let Ok(mut event_it) = self.drm_device.receive_events() else {
+                return false;
+            };
+            if event_it.any(|event| matches!(event, drm::control::Event::PageFlip(..))) {
+                self.page_flip_state.replace(PageFlipState::ReadyForNextBuffer);
+                return true;
+            }
+        }
+    }
+
     pub fn wait_for_page_flip(&self) {
         if matches!(
             *self.page_flip_state.borrow(),

@@ -176,13 +176,27 @@ impl SkiaRendererAdapter {
             _drm_output: None,
         });
 
+        let queue = crate::display::gbmdisplay::queue_frames();
         renderer.renderer.set_pre_present_callback(Some(Box::new({
             move || {
+                if queue {
+                    // Cheip OS: the frame queued last time goes on the screen
+                    // once its flip is free; the one just drawn queues behind
+                    // it, so at most one GPU frame waits for the display
+                    use crate::display::Presenter;
+                    if let Err(e) = display.flush_queued() {
+                        eprintln!("Error posting a queued frame: {e}");
+                    }
+                    return;
+                }
                 // Make sure the in-flight font-buffer from the previous swap_buffers call has been
                 // posted to the screen.
                 display.drm_output.wait_for_page_flip();
             }
         })));
+        if queue {
+            eprintln!("Frames queued behind the flip in flight (triple buffering)");
+        }
 
         eprintln!("Using Skia OpenGL renderer");
 
@@ -275,6 +289,9 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for SkiaRendererAdapter 
             self.presenter.present()?;
         }
         Ok(outcome)
+    }
+    fn flush_pending_frame(&self) -> Result<(), PlatformError> {
+        self.presenter.flush_queued().map_err(|e| format!("Error posting a queued frame: {e}").into())
     }
     fn size(&self) -> i_slint_core::api::PhysicalSize {
         self.size
