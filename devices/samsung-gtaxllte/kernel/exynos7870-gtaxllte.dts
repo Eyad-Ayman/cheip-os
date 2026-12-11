@@ -151,17 +151,3 @@
 		opp-microvolt = <687500 687500 1300000>;
 	};
 };
-
-/*
- * eMMC in HS200, not HS400 enhanced strobe: on 11/12 the card (Samsung
- * BJTD4R, healthy) hung after 75 min in HS400ES + ULP mode ("cache flush
- * error -110", "Card stuck being busy", recovery failed) and the root
- * filesystem went read-only. HS200 is the mode this tree falls back to on
- * cards that fail HS400, and well above what the card writes.
- */
-&mmc0 {
-	/delete-property/ mmc-hs400-1_8v;
-	/delete-property/ mmc-hs400-enhanced-strobe;
-	/delete-property/ samsung,hs400-enhanced-strobe-only;
-	/delete-property/ samsung,hs400-ulp-mode;
-};

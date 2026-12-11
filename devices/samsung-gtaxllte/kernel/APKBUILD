@@ -13,7 +13,7 @@
 maintainer="methanal <kauschluss+methanal@disroot.org>"
 pkgname=linux-postmarketos-exynos7870
 pkgver=7.3.8
-pkgrel=1
+pkgrel=0
 pkgdesc="Exynos 7870 Linux 7.3 (LineageOS gtaxl tree) for the Galaxy Tab A 10.1 LTE (Cheip OS)"
 arch="aarch64"
 _carch="arm64"
@@ -93,6 +93,6 @@ package() {
 sha512sums="
 9b00ceb406671731b29a04e12c81ec6e931d5764b972b592bb4df39429369d1e02a515e7349ff6c35d9a36a849f5939b66f3f63aaf81440180adc09ec3f5d0ff  linux-exynos7870-405038d55f42f9389d614bd2060851ac3561141e.tar.gz
 c122c5f01180802df55c8fcfe0dc9dbceaa150351d6a7bd69cfae1ad3fcfe538ac6818606a4f0b5b960cb99265015e5f436f899fae7867bd34706af514174dfa  config-postmarketos-exynos7870.aarch64
-5f863ce999483b16af84dd2ef44cd4801636bf0f3d45f5be4280be5245012dd9796553199f21976d4ebb9068e1f9f643bc3d600ef1f9d5328956cf5481d4423b  exynos7870-gtaxllte.dts
+8fa59a3dddb2827006d5fcd5ac04ff9d2d9b186d25a0122abb11fe3fbf62457140ccf19c0b49cc119ef9a48de240e6a045fddd2e349cac3109f92da39992acca  exynos7870-gtaxllte.dts
 fa0ddbecadf4d3cb0b72f6f03d0b08367dacd180caca7e3ffb57092937bce99703de606be404e98b38c5afc6b1181c968ab026d84c448afa8be61abe0b42cec5  0001-clk-samsung-exynos7870-let-a-board-offer-1690-MHz-on.patch
 "
