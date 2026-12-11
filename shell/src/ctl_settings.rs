@@ -860,6 +860,7 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
         "developer" => ("Developer options".into(), vec![
             sw("p:fps", "Show frame rate", "Frames per second and renderer, in a corner", pb(st, "fps", false)),
             sw("ch:test", "Test updates", "New builds first, may have bugs", if st.live { crate::update::channel() == "test" } else { pb(st, "ch_test", false) }),
+            sw("x:remote", "USB repair access", "Lets the Cheip OS developer connect over the USB cable with his key, to fix this phone. From the next start", std::path::Path::new("/var/lib/cheip/remote-on").exists()),
         ]),
         "about" => {
             let sysg = ui.global::<Sys>();
@@ -1659,6 +1660,8 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
                 }
                 toast(&ui, if on { "Graphics overclock on from the next restart" } else { "Graphics overclock off from the next restart" });
             }
+        } else if key == "x:remote" {
+            crate::system::flag("remote-on", on);
         } else if key == "x:overclock" {
             if let Some(st) = shared() {
                 let mut s = st.borrow_mut();

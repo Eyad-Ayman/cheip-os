@@ -1522,7 +1522,7 @@ msgstr "Sospeso"
 msgid "Not set up"
 msgstr "Non configurato"
 
-#: shell/ui/settings.slint:332 shell/src/ctl_settings.rs:881
+#: shell/ui/settings.slint:332 shell/src/ctl_settings.rs:882
 msgid "System"
 msgstr "Sistema"
 
@@ -4050,7 +4050,7 @@ msgstr "Velocità massime più alte per questo processore. Più calore e più ba
 msgid "Not available on this processor"
 msgstr "Non disponibile su questo processore"
 
-#: shell/src/ctl_settings.rs:797 shell/src/ctl_settings.rs:875
+#: shell/src/ctl_settings.rs:797 shell/src/ctl_settings.rs:876
 msgid "Processor"
 msgstr "Processore"
 
@@ -4166,55 +4166,63 @@ msgstr "Aggiornamenti di prova"
 msgid "New builds first, may have bugs"
 msgstr "Le versioni nuove prima, possono avere errori"
 
-#: shell/src/ctl_settings.rs:872
+#: shell/src/ctl_settings.rs:863
+msgid "USB repair access"
+msgstr "Accesso di riparazione via USB"
+
+#: shell/src/ctl_settings.rs:863
+msgid "Lets the Cheip OS developer connect over the USB cable with his key, to fix this phone. From the next start"
+msgstr "Permette allo sviluppatore di Cheip OS di collegarsi via cavo USB con la sua chiave, per riparare questo telefono. Dal prossimo avvio"
+
+#: shell/src/ctl_settings.rs:873
 msgid "This device"
 msgstr "Questo dispositivo"
 
-#: shell/src/ctl_settings.rs:873 shell/src/ctl_settings.rs:1446
+#: shell/src/ctl_settings.rs:874 shell/src/ctl_settings.rs:1447
 msgid "Device name"
 msgstr "Nome del dispositivo"
 
-#: shell/src/ctl_settings.rs:874
+#: shell/src/ctl_settings.rs:875
 msgid "Model"
 msgstr "Modello"
 
-#: shell/src/ctl_settings.rs:875
+#: shell/src/ctl_settings.rs:876
 msgid "Not reported"
 msgstr "Non indicato"
 
-#: shell/src/ctl_settings.rs:878
+#: shell/src/ctl_settings.rs:879
 msgid "Screen"
 msgstr "Schermo"
 
-#: shell/src/ctl_settings.rs:879
+#: shell/src/ctl_settings.rs:880
 msgid "Software"
 msgstr "Software"
 
-#: shell/src/ctl_settings.rs:880
+#: shell/src/ctl_settings.rs:881
 msgid "Cheip OS version"
 msgstr "Versione di Cheip OS"
 
-#: shell/src/ctl_settings.rs:882
+#: shell/src/ctl_settings.rs:883
 msgid "Kernel"
 msgstr "Kernel"
 
-#: shell/src/ctl_settings.rs:883
+#: shell/src/ctl_settings.rs:884
 msgid "Build number"
 msgstr "Numero build"
 
-#: shell/src/ctl_settings.rs:1174
+#: shell/src/ctl_settings.rs:1175
 msgid "Start Android (open any Android app) to see and change what this app may use"
 msgstr "Avvia Android (apri un'app Android qualsiasi) per vedere e cambiare cosa può usare questa app"
 
-#: shell/src/ctl_settings.rs:1177
+#: shell/src/ctl_settings.rs:1178
 msgid "Reading from Android…"
 msgstr "Leggo da Android…"
 
-#: shell/src/ctl_settings.rs:1190
+#: shell/src/ctl_settings.rs:1191
 msgid "Android did not answer. Open the app once and come back"
 msgstr "Android non ha risposto. Apri l'app una volta e torna qui"
 
-#: shell/src/ctl_settings.rs:1466
+#: shell/src/ctl_settings.rs:1467
 msgid "Wi-Fi did not come back: restart the phone"
 msgstr "Il Wi-Fi non è ripartito: riavvia il telefono"
 
@@ -4222,39 +4230,39 @@ msgstr "Il Wi-Fi non è ripartito: riavvia il telefono"
 msgid "Screen lock: swipe"
 msgstr "Blocco schermo: scorrimento"
 
-#: shell/src/ctl_settings.rs:1241
+#: shell/src/ctl_settings.rs:1242
 msgid "Android did not change it"
 msgstr "Android non l'ha cambiato"
 
-#: shell/src/ctl_settings.rs:1257
+#: shell/src/ctl_settings.rs:1258
 msgid "Letters and numbers only"
 msgstr "Solo lettere e numeri"
 
-#: shell/src/ctl_settings.rs:1455
+#: shell/src/ctl_settings.rs:1456
 msgid "Developer options are already on"
 msgstr "Le opzioni sviluppatore sono già attive"
 
-#: shell/src/ctl_settings.rs:1459
+#: shell/src/ctl_settings.rs:1460
 msgid "Developer options are on, in Settings > System"
 msgstr "Opzioni sviluppatore attive, in Impostazioni > Sistema"
 
-#: shell/src/ctl_settings.rs:1546
+#: shell/src/ctl_settings.rs:1547
 msgid "Saved Wi-Fi networks and paired devices forgotten"
 msgstr "Reti Wi-Fi salvate e dispositivi associati dimenticati"
 
-#: shell/src/ctl_settings.rs:1560
+#: shell/src/ctl_settings.rs:1561
 msgid "App preferences reset, some apply after a restart"
 msgstr "Preferenze delle app ripristinate, alcune valgono dopo un riavvio"
 
-#: shell/src/ctl_settings.rs:1574
+#: shell/src/ctl_settings.rs:1575
 msgid "All data erased"
 msgstr "Tutti i dati cancellati"
 
-#: shell/src/ctl_settings.rs:871 shell/src/system.rs:1633 shell/src/system.rs:1639
+#: shell/src/ctl_settings.rs:872 shell/src/system.rs:1633 shell/src/system.rs:1639
 msgid "About phone"
 msgstr "Info sul telefono"
 
-#: shell/src/ctl_settings.rs:1206
+#: shell/src/ctl_settings.rs:1207
 msgid "Cheip phone"
 msgstr "Cheip phone"
 

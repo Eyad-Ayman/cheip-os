@@ -1522,7 +1522,7 @@ msgstr ""
 msgid "Not set up"
 msgstr ""
 
-#: shell/ui/settings.slint:332 shell/src/ctl_settings.rs:881
+#: shell/ui/settings.slint:332 shell/src/ctl_settings.rs:882
 msgid "System"
 msgstr ""
 
@@ -4050,7 +4050,7 @@ msgstr ""
 msgid "Not available on this processor"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:797 shell/src/ctl_settings.rs:875
+#: shell/src/ctl_settings.rs:797 shell/src/ctl_settings.rs:876
 msgid "Processor"
 msgstr ""
 
@@ -4166,55 +4166,63 @@ msgstr ""
 msgid "New builds first, may have bugs"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:872
+#: shell/src/ctl_settings.rs:863
+msgid "USB repair access"
+msgstr ""
+
+#: shell/src/ctl_settings.rs:863
+msgid "Lets the Cheip OS developer connect over the USB cable with his key, to fix this phone. From the next start"
+msgstr ""
+
+#: shell/src/ctl_settings.rs:873
 msgid "This device"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:873 shell/src/ctl_settings.rs:1446
+#: shell/src/ctl_settings.rs:874 shell/src/ctl_settings.rs:1447
 msgid "Device name"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:874
+#: shell/src/ctl_settings.rs:875
 msgid "Model"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:875
+#: shell/src/ctl_settings.rs:876
 msgid "Not reported"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:878
+#: shell/src/ctl_settings.rs:879
 msgid "Screen"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:879
+#: shell/src/ctl_settings.rs:880
 msgid "Software"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:880
+#: shell/src/ctl_settings.rs:881
 msgid "Cheip OS version"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:882
+#: shell/src/ctl_settings.rs:883
 msgid "Kernel"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:883
+#: shell/src/ctl_settings.rs:884
 msgid "Build number"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1174
+#: shell/src/ctl_settings.rs:1175
 msgid "Start Android (open any Android app) to see and change what this app may use"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1177
+#: shell/src/ctl_settings.rs:1178
 msgid "Reading from Android…"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1190
+#: shell/src/ctl_settings.rs:1191
 msgid "Android did not answer. Open the app once and come back"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1466
+#: shell/src/ctl_settings.rs:1467
 msgid "Wi-Fi did not come back: restart the phone"
 msgstr ""
 
@@ -4222,39 +4230,39 @@ msgstr ""
 msgid "Screen lock: swipe"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1241
+#: shell/src/ctl_settings.rs:1242
 msgid "Android did not change it"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1257
+#: shell/src/ctl_settings.rs:1258
 msgid "Letters and numbers only"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1455
+#: shell/src/ctl_settings.rs:1456
 msgid "Developer options are already on"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1459
+#: shell/src/ctl_settings.rs:1460
 msgid "Developer options are on, in Settings > System"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1546
+#: shell/src/ctl_settings.rs:1547
 msgid "Saved Wi-Fi networks and paired devices forgotten"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1560
+#: shell/src/ctl_settings.rs:1561
 msgid "App preferences reset, some apply after a restart"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1574
+#: shell/src/ctl_settings.rs:1575
 msgid "All data erased"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:871 shell/src/system.rs:1633 shell/src/system.rs:1639
+#: shell/src/ctl_settings.rs:872 shell/src/system.rs:1633 shell/src/system.rs:1639
 msgid "About phone"
 msgstr ""
 
-#: shell/src/ctl_settings.rs:1206
+#: shell/src/ctl_settings.rs:1207
 msgid "Cheip phone"
 msgstr ""
 

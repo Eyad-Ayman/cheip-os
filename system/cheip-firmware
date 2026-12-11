@@ -8,6 +8,11 @@ FW=/lib/firmware/qcom/msm8926/microsoft/superman
 NV=/lib/firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin
 LOG=/var/log/cheip-firmware.txt
 exec >"$LOG" 2>&1
+# Temporary files in a private directory: fixed names in /tmp could be
+# planted as symlinks by any user and root would write through them
+# (security report, 11/12)
+TMPD=$(mktemp -d /tmp/cheip.XXXXXXXX) || exit 1
+trap 'rm -rf "$TMPD"' EXIT
 
 # Parts switched off on purpose, to test the others on a phone where
 # something fails (#144): words in cheip-off.txt on the boot partition, in
@@ -39,13 +44,13 @@ partdev() {
 SHIPPED_NV=/usr/share/cheip/wlan/WCNSS_qcom_wlan_nv.bin
 if [ -s "$SHIPPED_NV" ] && ! cmp -s "$SHIPPED_NV" "$NV" 2>/dev/null; then
 	mkdir -p "$(dirname "$NV")"
-	cp "$SHIPPED_NV" "$NV" && echo "WLAN NV: shipped WCN3620 file" && touch /tmp/cheip-nv-new
+	cp "$SHIPPED_NV" "$NV" && echo "WLAN NV: shipped WCN3620 file" && touch "$TMPD"/cheip-nv-new
 fi
 if [ ! -s "$FW/wcnss.mbn" ] || [ ! -s "$NV" ]; then
 	modprobe ntfs3 2>/dev/null
 	modprobe vfat 2>/dev/null
 	mkdir -p /mnt/wp "$FW" "$(dirname "$NV")" /var/lib/cheip
-	: > /tmp/cheip-fw.txt
+	: > "$TMPD"/cheip-fw.txt
 	# The Windows Phone partitions that can hold subsystem firmware
 	for part in MainOS PLAT EFIESP DPP; do
 		DEV=$(partdev "$part")
@@ -54,11 +59,11 @@ if [ ! -s "$FW/wcnss.mbn" ] || [ ! -s "$NV" ]; then
 		mount -o ro "$DEV" /mnt/wp 2>/dev/null || mount -t ntfs3 -o ro "$DEV" /mnt/wp || { echo "$part: mount failed"; continue; }
 		echo "$part top: $(ls /mnt/wp | head -n 12 | tr '\n' ' ')"
 		# Folder names differ in case between Windows builds: whole partition, any case
-		find /mnt/wp \( -iname '*wcnss*' -o -iname '*pronto*' -o -iname '*wlan*nv*' -o -iname '*qcwlan*' \) 2>/dev/null | tee -a /tmp/cheip-fw.txt | head -n 12
+		find /mnt/wp \( -iname '*wcnss*' -o -iname '*pronto*' -o -iname '*wlan*nv*' -o -iname '*qcwlan*' \) 2>/dev/null | tee -a "$TMPD"/cheip-fw.txt | head -n 12
 		# Every firmware image on the partition, to find the Wi-Fi one if the name differs
 		echo "$part firmware images: $(find /mnt/wp \( -iname '*.mbn' -o -iname '*.mdt' -o -iname '*.b00' \) 2>/dev/null | sed 's#.*/##' | sort -u | head -n 40 | tr '\n' ' ')"
-		mbn=$(grep -iE '(wcnss|pronto)[^/]*\.(mbn|mdt)$' /tmp/cheip-fw.txt | head -n 1)
-		nv=$(grep -iE 'wlan[^/]*nv[^/]*\.bin$' /tmp/cheip-fw.txt | head -n 1)
+		mbn=$(grep -iE '(wcnss|pronto)[^/]*\.(mbn|mdt)$' "$TMPD"/cheip-fw.txt | head -n 1)
+		nv=$(grep -iE 'wlan[^/]*nv[^/]*\.bin$' "$TMPD"/cheip-fw.txt | head -n 1)
 		# Windows keeps the same WLAN NV data (calibration and settings) as
 		# qcwlan8626cfg.dat next to the firmware
 		# Nokia keeps the WLAN NV (calibration, 29816 bytes like the Android
@@ -71,10 +76,10 @@ if [ ! -s "$FW/wcnss.mbn" ] || [ ! -s "$NV" ]; then
 			case "$p" in *WLAN.PROVISION|*wlan.provision) cp "$p" /var/lib/cheip/wlan-mac.provision 2>/dev/null ;; esac
 		done
 		[ -n "$mbn" ] && [ ! -s "$FW/wcnss.mbn" ] && cp "$mbn" "$FW/wcnss.mbn" && echo "copied $mbn"
-		[ -n "$nv" ] && [ ! -s "$NV" ] && cp "$nv" "$NV" && echo "copied $nv" && touch /tmp/cheip-nv-new
+		[ -n "$nv" ] && [ ! -s "$NV" ] && cp "$nv" "$NV" && echo "copied $nv" && touch "$TMPD"/cheip-nv-new
 		umount /mnt/wp
 	done
-	echo "candidates found: $(wc -l < /tmp/cheip-fw.txt)"
+	echo "candidates found: $(wc -l < "$TMPD"/cheip-fw.txt)"
 fi
 
 # Audio DSP firmware (qcadsp8626.mbn) and Windows' audio calibration files
@@ -121,7 +126,7 @@ for r in /sys/class/remoteproc/remoteproc*; do
 	echo "remoteproc $(cat "$r/name"): $(cat "$r/state")"
 	if grep -q pronto "$r/name" 2>/dev/null || grep -qi wcnss "$r/firmware" 2>/dev/null; then
 		# Started before the new NV file was there: restart so it loads it
-		if [ -e /tmp/cheip-nv-new ] && [ "$(cat "$r/state")" = running ]; then
+		if [ -e "$TMPD"/cheip-nv-new ] && [ "$(cat "$r/state")" = running ]; then
 			echo stop > "$r/state"; sleep 1; echo "restarting the Wi-Fi core with the new NV"
 		fi
 		[ "$(cat "$r/state")" = offline ] && echo start > "$r/state"

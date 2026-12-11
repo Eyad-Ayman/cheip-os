@@ -1,6 +1,11 @@
 #!/bin/sh
 # Azioni privilegiate richieste dalla shell, via doas.
 # Accetta solo i comandi elencati qui sotto, con argomenti fissi.
+# Temporary files in a private directory: fixed names in /tmp could be
+# planted as symlinks by any user and root would write through them
+# (security report, 11/12)
+TMPD=$(mktemp -d /tmp/cheip.XXXXXXXX) || exit 1
+trap 'rm -rf "$TMPD"' EXIT
 
 set -eu
 
@@ -23,8 +28,8 @@ oc_dtb() {
 	esac
 	D=/boot/$N
 	[ -s "$D" ] || return 0
-	python3 /usr/libexec/cheip/dtb-lumia.py "$D" /tmp/cheip-oc.dtb >/dev/null 2>&1 && grep -q mppark /tmp/cheip-oc.dtb && cp /tmp/cheip-oc.dtb "$D" && cp /tmp/cheip-oc.dtb "$S"
-	rm -f /tmp/cheip-oc.dtb
+	python3 /usr/libexec/cheip/dtb-lumia.py "$D" "$TMPD"/cheip-oc.dtb >/dev/null 2>&1 && grep -q mppark "$TMPD"/cheip-oc.dtb && cp "$TMPD"/cheip-oc.dtb "$D" && cp "$TMPD"/cheip-oc.dtb "$S"
+	rm -f "$TMPD"/cheip-oc.dtb
 }
 
 case "${1:-}" in
@@ -736,7 +741,7 @@ case "${1:-}" in
 		# Marker files the shell keeps in /var/lib/cheip (it is a normal user,
 		# the folder is root's). Only these names
 		case "${3:-}" in
-			android-warm|oc-crashed|oc-gpu-crashed) ;;
+			android-warm|oc-crashed|oc-gpu-crashed|remote-on) ;;
 			pkg-tried-*) case "${3#pkg-tried-}" in ''|*[!a-z0-9_-]*) echo "flag: name not allowed" >&2; exit 2 ;; esac ;;
 			*) echo "flag: name not allowed" >&2; exit 2 ;;
 		esac
