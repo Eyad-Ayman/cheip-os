@@ -1118,9 +1118,24 @@ fn main() {
             open("messages");
             ctx.advance(800);
             ctx.shot("apps-messages");
+            // multi-select: a long press on one conversation, a tap on another
+            press(150.0, 136.0);
+            ctx.advance(700);
+            release(150.0, 136.0);
+            ctx.advance(300);
+            press(150.0, 214.0); release(150.0, 214.0);
+            ctx.advance(400);
+            ctx.shot("apps-messages-select");
+            ui.global::<cheip_shell::Msg>().invoke_clear_selection();
+            ctx.advance(400);
             press(150.0, 136.0); release(150.0, 136.0);
             ctx.advance(800);
             ctx.shot("apps-messages-thread");
+            ui.global::<cheip_shell::Msg>().invoke_select_msg(0);
+            ui.global::<cheip_shell::Msg>().invoke_select_msg(2);
+            ctx.advance(400);
+            ctx.shot("apps-messages-thread-select");
+            ui.global::<cheip_shell::Msg>().invoke_clear_selection();
             shell.invoke_close_app();
             ctx.advance(600);
         }

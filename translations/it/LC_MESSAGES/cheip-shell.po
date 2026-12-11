@@ -206,7 +206,7 @@ msgstr "Cerca di nuovo"
 msgid "Radio"
 msgstr "Radio"
 
-#: shell/ui/audio.slint:199 shell/src/controller.rs:150
+#: shell/ui/audio.slint:199 shell/src/controller.rs:154
 msgid "Radio & Podcasts"
 msgstr "Radio e podcast"
 
@@ -306,15 +306,15 @@ msgstr "Ferma"
 msgid "Snooze"
 msgstr "Posponi"
 
-#: shell/ui/data.slint:866 shell/ui/files.slint:142 apps/code/ui/app.slint:282
+#: shell/ui/data.slint:882 shell/ui/files.slint:142 apps/code/ui/app.slint:282
 msgid "Files"
 msgstr "File"
 
-#: shell/ui/data.slint:997 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
+#: shell/ui/data.slint:1013 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:314
+#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:318
 msgid "Detox"
 msgstr "Detox"
 
@@ -406,11 +406,11 @@ msgstr "Scegli una categoria"
 msgid "Or open Internal storage to browse the folders"
 msgstr "Oppure apri Memoria interna per sfogliare le cartelle"
 
-#: shell/ui/files.slint:219
+#: shell/ui/files.slint:219 shell/ui/messages.slint:115 shell/ui/messages.slint:226
 msgid " selected"
 msgstr " selezionati"
 
-#: shell/ui/files.slint:224 shell/ui/keyboard.slint:136
+#: shell/ui/files.slint:224 shell/ui/keyboard.slint:136 shell/ui/messages.slint:120
 msgid "Select all"
 msgstr "Seleziona tutto"
 
@@ -422,7 +422,7 @@ msgstr "Cartella vuota. Incolla qui o aprine un'altra"
 msgid "Nothing here"
 msgstr "Qui non c'è niente"
 
-#: shell/ui/files.slint:331 shell/ui/keyboard.slint:137
+#: shell/ui/files.slint:331 shell/ui/keyboard.slint:137 shell/ui/messages.slint:441
 msgid "Copy"
 msgstr "Copia"
 
@@ -434,7 +434,7 @@ msgstr "Sposta"
 msgid "Rename"
 msgstr "Rinomina"
 
-#: shell/ui/files.slint:334 shell/ui/files.slint:413 shell/ui/messages.slint:355
+#: shell/ui/files.slint:334 shell/ui/files.slint:413 shell/ui/messages.slint:176
 msgid "Delete"
 msgstr "Elimina"
 
@@ -466,7 +466,7 @@ msgstr "Prima apri una cartella"
 msgid "Paste here"
 msgstr "Incolla qui"
 
-#: shell/ui/files.slint:402 shell/ui/files.slint:402 shell/ui/phone.slint:392
+#: shell/ui/files.slint:402 shell/ui/files.slint:402 shell/ui/messages.slint:502
 msgid "Delete "
 msgstr "Eliminare "
 
@@ -474,7 +474,7 @@ msgstr "Eliminare "
 msgid " items?"
 msgstr " elementi?"
 
-#: shell/ui/files.slint:408
+#: shell/ui/files.slint:408 shell/ui/messages.slint:508
 msgid "This can't be undone"
 msgstr "Non si può annullare"
 
@@ -526,7 +526,7 @@ msgstr ", il tuo record!"
 msgid "Perfect x"
 msgstr "Perfetto x"
 
-#: shell/ui/games.slint:191 shell/src/controller.rs:147
+#: shell/ui/games.slint:191 shell/src/controller.rs:151
 msgid "Tower"
 msgstr "Torre"
 
@@ -578,7 +578,7 @@ msgstr "spazio"
 msgid "(no subject)"
 msgstr "(senza oggetto)"
 
-#: shell/ui/mail.slint:76 shell/src/controller.rs:151
+#: shell/ui/mail.slint:76 shell/src/controller.rs:155
 msgid "Mail"
 msgstr "Mail"
 
@@ -734,135 +734,159 @@ msgstr ", aggiornato ogni pochi secondi"
 msgid "Cheip OS"
 msgstr "Cheip OS"
 
-#: shell/ui/main.slint:737
+#: shell/ui/main.slint:738
 msgid "Write an answer"
 msgstr "Scrivi una risposta"
 
-#: shell/ui/main.slint:945
+#: shell/ui/main.slint:946
 msgid "Power off"
 msgstr "Spegni"
 
-#: shell/ui/main.slint:946 shell/ui/screens.slint:2223
+#: shell/ui/main.slint:947 shell/ui/screens.slint:2223
 msgid "Restart"
 msgstr "Riavvia"
 
-#: shell/ui/main.slint:947
+#: shell/ui/main.slint:948
 msgid "Lock"
 msgstr "Blocca"
 
-#: shell/ui/main.slint:974
+#: shell/ui/main.slint:975
 msgid "Restarting"
 msgstr "Riavvio"
 
-#: shell/ui/main.slint:974
+#: shell/ui/main.slint:975
 msgid "Powering off"
 msgstr "Spegnimento"
 
-#: shell/ui/main.slint:993 shell/ui/screens.slint:2213 shell/ui/settings.slint:333
+#: shell/ui/main.slint:994 shell/ui/screens.slint:2213 shell/ui/settings.slint:333
 msgid "Cheip OS "
 msgstr "Cheip OS "
 
-#: shell/ui/main.slint:993
+#: shell/ui/main.slint:994
 msgid " is ready"
 msgstr " è pronto"
 
-#: shell/ui/main.slint:998
+#: shell/ui/main.slint:999
 msgid "Restart the "
 msgstr "Riavvia il "
 
-#: shell/ui/main.slint:998
+#: shell/ui/main.slint:999
 msgid " to finish the update. Your apps and data stay as they are."
 msgstr " per finire l'aggiornamento. App e dati restano come sono."
 
-#: shell/ui/main.slint:1003
+#: shell/ui/main.slint:1004
 msgid "Later"
 msgstr "Più tardi"
 
-#: shell/ui/main.slint:1004 shell/ui/settings.slint:814
+#: shell/ui/main.slint:1005 shell/ui/settings.slint:814
 msgid "Restart now"
 msgstr "Riavvia ora"
 
-#: shell/ui/main.slint:1026 shell/ui/screens.slint:914
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:914
 msgid "Charging · "
 msgstr "In carica · "
 
-#: shell/ui/main.slint:1026 shell/ui/screens.slint:653 shell/ui/screens.slint:914
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:653 shell/ui/screens.slint:914
 msgid "Charging"
 msgstr "In carica"
 
-#: shell/ui/messages.slint:79
+#: shell/ui/messages.slint:88
 msgid "Pick a conversation"
 msgstr "Scegli una conversazione"
 
-#: shell/ui/messages.slint:92 shell/src/controller.rs:135
+#: shell/ui/messages.slint:101 shell/src/controller.rs:139
 msgid "Messages"
 msgstr "Messaggi"
 
-#: shell/ui/messages.slint:107
+#: shell/ui/messages.slint:131
 msgid "Search conversations"
 msgstr "Cerca conversazioni"
 
-#: shell/ui/messages.slint:131 shell/ui/messages.slint:147
+#: shell/ui/messages.slint:158 shell/ui/messages.slint:204
 msgid "Start chat"
 msgstr "Nuova chat"
 
-#: shell/ui/messages.slint:136
+#: shell/ui/messages.slint:163
 msgid "No conversations yet"
 msgstr "Ancora nessuna conversazione"
 
-#: shell/ui/messages.slint:136
+#: shell/ui/messages.slint:163
 msgid "Tap Start chat to write a message"
 msgstr "Tocca Nuova chat per scrivere un messaggio"
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:174
+msgid "Read"
+msgstr "Letti"
+
+#: shell/ui/messages.slint:175
+msgid "Unread"
+msgstr "Non letti"
+
+#: shell/ui/messages.slint:197
 msgid "Search your messages"
 msgstr "Cerca nei messaggi"
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:197
 msgid "No results"
 msgstr "Nessun risultato"
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:197
 msgid "Names, numbers and words in texts"
 msgstr "Nomi, numeri e parole nei messaggi"
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:197
 msgid "Nothing matches "
 msgstr "Niente corrisponde a "
 
-#: shell/ui/messages.slint:184
+#: shell/ui/messages.slint:255
 msgid "To: name or number"
 msgstr "A: nome o numero"
 
-#: shell/ui/messages.slint:240
+#: shell/ui/messages.slint:338
 msgid "No messages yet. Say hello"
 msgstr "Ancora nessun messaggio. Saluta"
 
-#: shell/ui/messages.slint:257
+#: shell/ui/messages.slint:355
 msgid "Send to "
 msgstr "Invia a "
 
-#: shell/ui/messages.slint:277 shell/ui/phone.slint:321
+#: shell/ui/messages.slint:375 shell/ui/phone.slint:321
 msgid "No contacts yet"
 msgstr "Ancora nessun contatto"
 
-#: shell/ui/messages.slint:277
+#: shell/ui/messages.slint:375
 msgid "Type a number in To"
 msgstr "Scrivi un numero in A"
 
-#: shell/ui/messages.slint:302 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:861
+#: shell/ui/messages.slint:402 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:861
 msgid "Message"
 msgstr "Messaggio"
 
-#: shell/ui/messages.slint:344
+#: shell/ui/messages.slint:473 shell/ui/messages.slint:503
 msgid "Delete the conversation with "
 msgstr "Eliminare la conversazione con "
 
-#: shell/ui/messages.slint:349
+#: shell/ui/messages.slint:478
 msgid "All its messages go. This can't be undone"
 msgstr "Spariscono tutti i messaggi. Non si può annullare"
 
-#: shell/ui/phone.slint:141 shell/src/controller.rs:134
+#: shell/ui/messages.slint:502 apps/novagram/ui/app.slint:1012
+msgid "Delete this message?"
+msgstr "Eliminare questo messaggio?"
+
+#: shell/ui/messages.slint:502 apps/novagram/ui/app.slint:1012
+msgid " messages?"
+msgstr " messaggi?"
+
+#: shell/ui/messages.slint:503
+msgid " conversations?"
+msgstr " conversazioni?"
+
+#: shell/ui/messages.slint:508
+msgid "All their messages go. This can't be undone"
+msgstr "Tutti i loro messaggi verranno eliminati. Non si può annullare"
+
+#: shell/ui/phone.slint:141 shell/src/controller.rs:138
 msgid "Phone"
 msgstr "Telefono"
 
@@ -1110,7 +1134,7 @@ msgstr "In riproduzione"
 msgid "Paused"
 msgstr "In pausa"
 
-#: shell/ui/screens.slint:656 shell/src/controller.rs:139
+#: shell/ui/screens.slint:656 shell/src/controller.rs:143
 msgid "Calendar"
 msgstr "Calendario"
 
@@ -1418,7 +1442,7 @@ msgstr "Bluetooth, trasferimento file USB"
 msgid "Recent apps, all apps, Android"
 msgstr "App recenti, tutte le app, Android"
 
-#: shell/ui/settings.slint:319 shell/src/controller.rs:306 shell/src/ctl_settings.rs:686
+#: shell/ui/settings.slint:319 shell/src/controller.rs:310 shell/src/ctl_settings.rs:686
 msgid "Do Not Disturb"
 msgstr "Non disturbare"
 
@@ -1486,7 +1510,7 @@ msgstr "Sicurezza e blocco schermo"
 msgid "PIN, pattern, lock screen shortcuts"
 msgstr "PIN, sequenza, scorciatoie della schermata di blocco"
 
-#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:318
+#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:322
 msgid "Location"
 msgstr "Posizione"
 
@@ -1570,7 +1594,7 @@ msgstr "Mostra il pannello del volume"
 msgid "Like pressing a volume key"
 msgstr "Come premere un tasto del volume"
 
-#: shell/ui/settings.slint:387 shell/src/controller.rs:304 shell/src/ctl_settings.rs:607
+#: shell/ui/settings.slint:387 shell/src/controller.rs:308 shell/src/ctl_settings.rs:607
 msgid "Internet"
 msgstr "Internet"
 
@@ -1694,7 +1718,7 @@ msgstr "Mostra la lettera sopra il dito"
 msgid "   Brightness"
 msgstr "   Luminosità"
 
-#: shell/ui/settings.slint:539 shell/src/controller.rs:313 shell/src/ctl_settings.rs:704
+#: shell/ui/settings.slint:539 shell/src/controller.rs:317 shell/src/ctl_settings.rs:704
 msgid "Adaptive brightness"
 msgstr "Luminosità adattiva"
 
@@ -1730,7 +1754,7 @@ msgstr "Serve un driver del sensore"
 msgid "   Night Light"
 msgstr "   Luce notturna"
 
-#: shell/ui/settings.slint:548 shell/src/controller.rs:311 shell/src/ctl_settings.rs:706
+#: shell/ui/settings.slint:548 shell/src/controller.rs:315 shell/src/ctl_settings.rs:706
 msgid "Night Light"
 msgstr "Luce notturna"
 
@@ -1802,7 +1826,7 @@ msgstr " a batteria per un po' per vedere qui le app"
 msgid "   Battery Saver"
 msgstr "   Risparmio energetico"
 
-#: shell/ui/settings.slint:637 shell/src/controller.rs:310
+#: shell/ui/settings.slint:637 shell/src/controller.rs:314
 msgid "Battery Saver"
 msgstr "Risparmio energetico"
 
@@ -2098,7 +2122,7 @@ msgstr "Salta"
 msgid "Permissions"
 msgstr "Permessi"
 
-#: shell/ui/store.slint:142 shell/src/controller.rs:137
+#: shell/ui/store.slint:142 shell/src/controller.rs:141
 msgid "Camera"
 msgstr "Fotocamera"
 
@@ -2142,7 +2166,7 @@ msgstr "Aggiornata"
 msgid "Cheip OS checks for app updates every few hours"
 msgstr "Cheip OS cerca aggiornamenti delle app ogni poche ore"
 
-#: shell/ui/store.slint:198 shell/src/controller.rs:144
+#: shell/ui/store.slint:198 shell/src/controller.rs:148
 msgid "Store"
 msgstr "Store"
 
@@ -2290,7 +2314,7 @@ msgstr "Icona"
 msgid "Site"
 msgstr "Sito"
 
-#: apps/novagram/ui/app.slint:345 apps/novagram/ui/app.slint:1281 shell/src/controller.rs:152
+#: apps/novagram/ui/app.slint:345 apps/novagram/ui/app.slint:1281 shell/src/controller.rs:156
 msgid "Novagram"
 msgstr "Novagram"
 
@@ -2485,14 +2509,6 @@ msgstr "Sereno"
 #: apps/novagram/ui/app.slint:1001
 msgid "Leave"
 msgstr "Esci"
-
-#: apps/novagram/ui/app.slint:1012
-msgid "Delete this message?"
-msgstr "Eliminare questo messaggio?"
-
-#: apps/novagram/ui/app.slint:1012
-msgid " messages?"
-msgstr " messaggi?"
 
 #: apps/novagram/ui/app.slint:1013
 msgid "They go away for everyone in the chat."
@@ -2782,7 +2798,7 @@ msgstr "Sostituisci con"
 msgid "Replace"
 msgstr "Sostituisci"
 
-#: apps/code/ui/app.slint:548 shell/src/controller.rs:154
+#: apps/code/ui/app.slint:548 shell/src/controller.rs:158
 msgid "Code"
 msgstr "Code"
 
@@ -3482,103 +3498,103 @@ msgstr "Il microfono non ha registrato niente"
 msgid "Hold the microphone to record, let go to send"
 msgstr "Tieni premuto il microfono per registrare, lascia per inviare"
 
-#: shell/src/controller.rs:709
+#: shell/src/controller.rs:715
 msgid "Couldn't take a screenshot"
 msgstr "Non sono riuscito a fare lo screenshot"
 
-#: shell/src/controller.rs:737
+#: shell/src/controller.rs:743
 msgid "Couldn't save the screenshot"
 msgstr "Non sono riuscito a salvare lo screenshot"
 
-#: shell/src/controller.rs:1723
+#: shell/src/controller.rs:1729
 msgid "Charging: Battery Saver off"
 msgstr "In carica: risparmio energetico spento"
 
-#: shell/src/controller.rs:2684
+#: shell/src/controller.rs:2690
 msgid "Apps updated. The screen comes back in a moment"
 msgstr "App aggiornate. Lo schermo torna tra un attimo"
 
-#: shell/src/controller.rs:2813
+#: shell/src/controller.rs:2819
 msgid "The screen comes back in a moment with the new size"
 msgstr "Lo schermo torna tra un attimo con la nuova dimensione"
 
-#: shell/src/controller.rs:3293
+#: shell/src/controller.rs:3299
 msgid "Could not change it"
 msgstr "Non sono riuscito a cambiarlo"
 
-#: shell/src/controller.rs:3301
+#: shell/src/controller.rs:3307
 msgid "Android is not part of this system image"
 msgstr "Android non fa parte di questo sistema"
 
-#: shell/src/controller.rs:3306
+#: shell/src/controller.rs:3312
 msgid "Android is busy, wait a moment"
 msgstr "Android è occupato, aspetta un attimo"
 
-#: shell/src/controller.rs:3311
+#: shell/src/controller.rs:3317
 msgid "Downloading Android, about 600 MB. Follow it in the notifications"
 msgstr "Scarico Android, circa 600 MB. Lo segui nelle notifiche"
 
-#: shell/src/controller.rs:3321
+#: shell/src/controller.rs:3327
 msgid "Starting Android"
 msgstr "Avvio Android"
 
-#: shell/src/controller.rs:3590
+#: shell/src/controller.rs:3596
 msgid "Three at most: take one off first"
 msgstr "Al massimo tre: prima togline una"
 
-#: shell/src/controller.rs:3642
+#: shell/src/controller.rs:3648
 msgid "Add the app from the Store first"
 msgstr "Prima aggiungi l'app dallo Store"
 
-#: shell/src/controller.rs:3960
+#: shell/src/controller.rs:3966
 msgid "Give the event a title"
 msgstr "Dai un titolo all'evento"
 
-#: shell/src/controller.rs:3980
+#: shell/src/controller.rs:3986
 msgid "Event deleted"
 msgstr "Evento eliminato"
 
-#: shell/src/controller.rs:305 shell/src/ctl_settings.rs:625
+#: shell/src/controller.rs:309 shell/src/ctl_settings.rs:625
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: shell/src/controller.rs:307
+#: shell/src/controller.rs:311
 msgid "Dark theme"
 msgstr "Tema scuro"
 
-#: shell/src/controller.rs:308
+#: shell/src/controller.rs:312
 msgid "Flashlight"
 msgstr "Torcia"
 
-#: shell/src/controller.rs:309 shell/src/ctl_settings.rs:615 shell/src/ctl_settings.rs:615
+#: shell/src/controller.rs:313 shell/src/ctl_settings.rs:615 shell/src/ctl_settings.rs:615
 msgid "Mobile data"
 msgstr "Dati mobili"
 
-#: shell/src/controller.rs:312
+#: shell/src/controller.rs:316
 msgid "Auto-rotate"
 msgstr "Rotazione automatica"
 
-#: shell/src/controller.rs:315 shell/src/ctl_settings.rs:616
+#: shell/src/controller.rs:319 shell/src/ctl_settings.rs:616
 msgid "Airplane mode"
 msgstr "Modalità aereo"
 
-#: shell/src/controller.rs:317
+#: shell/src/controller.rs:321
 msgid "Android"
 msgstr "Android"
 
-#: shell/src/controller.rs:136
+#: shell/src/controller.rs:140
 msgid "Browser"
 msgstr "Browser"
 
-#: shell/src/controller.rs:142
+#: shell/src/controller.rs:146
 msgid "Calculator"
 msgstr "Calcolatrice"
 
-#: shell/src/controller.rs:153
+#: shell/src/controller.rs:157
 msgid "Maps"
 msgstr "Mappe"
 
-#: shell/src/controller.rs:155
+#: shell/src/controller.rs:159
 msgid "Remote"
 msgstr ""
 
@@ -3662,15 +3678,23 @@ msgstr "Fotocamera fermata"
 msgid "Open a folder"
 msgstr "Apri una cartella"
 
-#: shell/src/ctl_comm.rs:569
+#: shell/src/ctl_comm.rs:588
 msgid "Modem not available, message not sent"
 msgstr "Modem non disponibile, messaggio non inviato"
 
-#: shell/src/ctl_comm.rs:591
+#: shell/src/ctl_comm.rs:610
 msgid "Sending failed"
 msgstr "Invio non riuscito"
 
-#: shell/src/ctl_comm.rs:644
+#: shell/src/ctl_comm.rs:710
+msgid "Message copied"
+msgstr "Messaggio copiato"
+
+#: shell/src/ctl_comm.rs:710
+msgid "Messages copied"
+msgstr "Messaggi copiati"
+
+#: shell/src/ctl_comm.rs:730
 msgid "SIM unlocked"
 msgstr "SIM sbloccata"
 

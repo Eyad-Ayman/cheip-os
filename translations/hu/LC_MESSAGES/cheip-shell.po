@@ -206,7 +206,7 @@ msgstr "Keresés újra"
 msgid "Radio"
 msgstr "Rádió"
 
-#: shell/ui/audio.slint:199 shell/src/controller.rs:150
+#: shell/ui/audio.slint:199 shell/src/controller.rs:154
 msgid "Radio & Podcasts"
 msgstr "Rádió és podcastok"
 
@@ -306,15 +306,15 @@ msgstr "Leállítás"
 msgid "Snooze"
 msgstr "Szundi"
 
-#: shell/ui/data.slint:866 shell/ui/files.slint:142 apps/code/ui/app.slint:282
+#: shell/ui/data.slint:882 shell/ui/files.slint:142 apps/code/ui/app.slint:282
 msgid "Files"
 msgstr "Fájlok"
 
-#: shell/ui/data.slint:997 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
+#: shell/ui/data.slint:1013 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
 msgid "Settings"
 msgstr "Beállítások"
 
-#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:314
+#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:318
 msgid "Detox"
 msgstr "Detox"
 
@@ -406,11 +406,11 @@ msgstr "Kategória kiválasztása"
 msgid "Or open Internal storage to browse the folders"
 msgstr "Vagy nyisd meg a belső tárhelyet a mappák böngészéséhez."
 
-#: shell/ui/files.slint:219
+#: shell/ui/files.slint:219 shell/ui/messages.slint:115 shell/ui/messages.slint:226
 msgid " selected"
 msgstr " kiválasztva"
 
-#: shell/ui/files.slint:224 shell/ui/keyboard.slint:136
+#: shell/ui/files.slint:224 shell/ui/keyboard.slint:136 shell/ui/messages.slint:120
 msgid "Select all"
 msgstr "Összes kijelölése"
 
@@ -422,7 +422,7 @@ msgstr "Üres mappa. Illeszd be ide, vagy nyiss meg egy másikat."
 msgid "Nothing here"
 msgstr "Itt nincs semmi"
 
-#: shell/ui/files.slint:331 shell/ui/keyboard.slint:137
+#: shell/ui/files.slint:331 shell/ui/keyboard.slint:137 shell/ui/messages.slint:441
 msgid "Copy"
 msgstr "Másolás"
 
@@ -434,7 +434,7 @@ msgstr "Áthelyezés"
 msgid "Rename"
 msgstr "Átnevezés"
 
-#: shell/ui/files.slint:334 shell/ui/files.slint:413 shell/ui/messages.slint:355
+#: shell/ui/files.slint:334 shell/ui/files.slint:413 shell/ui/messages.slint:176
 msgid "Delete"
 msgstr "Törlés"
 
@@ -466,7 +466,7 @@ msgstr "Először nyiss meg egy mappát"
 msgid "Paste here"
 msgstr "Beillesztés ide"
 
-#: shell/ui/files.slint:402 shell/ui/files.slint:402 shell/ui/phone.slint:392
+#: shell/ui/files.slint:402 shell/ui/files.slint:402 shell/ui/messages.slint:502
 msgid "Delete "
 msgstr "Törlöd a(z) "
 
@@ -474,7 +474,7 @@ msgstr "Törlöd a(z) "
 msgid " items?"
 msgstr " elemet?"
 
-#: shell/ui/files.slint:408
+#: shell/ui/files.slint:408 shell/ui/messages.slint:508
 msgid "This can't be undone"
 msgstr "Ez nem vonható vissza"
 
@@ -526,7 +526,7 @@ msgstr ", új rekord!"
 msgid "Perfect x"
 msgstr "Tökéletes ×"
 
-#: shell/ui/games.slint:191 shell/src/controller.rs:147
+#: shell/ui/games.slint:191 shell/src/controller.rs:151
 msgid "Tower"
 msgstr "Torony"
 
@@ -578,7 +578,7 @@ msgstr "szóköz"
 msgid "(no subject)"
 msgstr "(nincs tárgy)"
 
-#: shell/ui/mail.slint:76 shell/src/controller.rs:151
+#: shell/ui/mail.slint:76 shell/src/controller.rs:155
 msgid "Mail"
 msgstr "E-mail"
 
@@ -734,135 +734,159 @@ msgstr " · folyamatban, néhány másodpercenként frissül"
 msgid "Cheip OS"
 msgstr "Cheip OS"
 
-#: shell/ui/main.slint:737
+#: shell/ui/main.slint:738
 msgid "Write an answer"
 msgstr "Válasz írása"
 
-#: shell/ui/main.slint:945
+#: shell/ui/main.slint:946
 msgid "Power off"
 msgstr "Kikapcsolás"
 
-#: shell/ui/main.slint:946 shell/ui/screens.slint:2223
+#: shell/ui/main.slint:947 shell/ui/screens.slint:2223
 msgid "Restart"
 msgstr "Újraindítás"
 
-#: shell/ui/main.slint:947
+#: shell/ui/main.slint:948
 msgid "Lock"
 msgstr "Zárolás"
 
-#: shell/ui/main.slint:974
+#: shell/ui/main.slint:975
 msgid "Restarting"
 msgstr "Újraindítás"
 
-#: shell/ui/main.slint:974
+#: shell/ui/main.slint:975
 msgid "Powering off"
 msgstr "Kikapcsolás"
 
-#: shell/ui/main.slint:993 shell/ui/screens.slint:2213 shell/ui/settings.slint:333
+#: shell/ui/main.slint:994 shell/ui/screens.slint:2213 shell/ui/settings.slint:333
 msgid "Cheip OS "
 msgstr "Cheip OS "
 
-#: shell/ui/main.slint:993
+#: shell/ui/main.slint:994
 msgid " is ready"
 msgstr " elkészült"
 
-#: shell/ui/main.slint:998
+#: shell/ui/main.slint:999
 msgid "Restart the "
 msgstr "Indítsd újra az eszközt: "
 
-#: shell/ui/main.slint:998
+#: shell/ui/main.slint:999
 msgid " to finish the update. Your apps and data stay as they are."
 msgstr " a frissítés befejezéséhez. Az alkalmazások és az adatok megmaradnak."
 
-#: shell/ui/main.slint:1003
+#: shell/ui/main.slint:1004
 msgid "Later"
 msgstr "Később"
 
-#: shell/ui/main.slint:1004 shell/ui/settings.slint:814
+#: shell/ui/main.slint:1005 shell/ui/settings.slint:814
 msgid "Restart now"
 msgstr "Újraindítás most"
 
-#: shell/ui/main.slint:1026 shell/ui/screens.slint:914
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:914
 msgid "Charging · "
 msgstr "Töltés · "
 
-#: shell/ui/main.slint:1026 shell/ui/screens.slint:653 shell/ui/screens.slint:914
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:653 shell/ui/screens.slint:914
 msgid "Charging"
 msgstr "Töltés"
 
-#: shell/ui/messages.slint:79
+#: shell/ui/messages.slint:88
 msgid "Pick a conversation"
 msgstr "Beszélgetés kiválasztása"
 
-#: shell/ui/messages.slint:92 shell/src/controller.rs:135
+#: shell/ui/messages.slint:101 shell/src/controller.rs:139
 msgid "Messages"
 msgstr "Üzenetek"
 
-#: shell/ui/messages.slint:107
+#: shell/ui/messages.slint:131
 msgid "Search conversations"
 msgstr "Beszélgetések keresése"
 
-#: shell/ui/messages.slint:131 shell/ui/messages.slint:147
+#: shell/ui/messages.slint:158 shell/ui/messages.slint:204
 msgid "Start chat"
 msgstr "Csevegés indítása"
 
-#: shell/ui/messages.slint:136
+#: shell/ui/messages.slint:163
 msgid "No conversations yet"
 msgstr "Még nincs beszélgetés"
 
-#: shell/ui/messages.slint:136
+#: shell/ui/messages.slint:163
 msgid "Tap Start chat to write a message"
 msgstr "Üzenet írásához koppints a Csevegés indítása gombra."
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:174
+msgid "Read"
+msgstr ""
+
+#: shell/ui/messages.slint:175
+msgid "Unread"
+msgstr ""
+
+#: shell/ui/messages.slint:197
 msgid "Search your messages"
 msgstr "Keresés az üzenetekben"
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:197
 msgid "No results"
 msgstr "Nincs találat"
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:197
 msgid "Names, numbers and words in texts"
 msgstr "Nevek, számok és szavak az üzenetekben"
 
-#: shell/ui/messages.slint:140
+#: shell/ui/messages.slint:197
 msgid "Nothing matches "
 msgstr "Nincs találat erre: "
 
-#: shell/ui/messages.slint:184
+#: shell/ui/messages.slint:255
 msgid "To: name or number"
 msgstr "Címzett: név vagy telefonszám"
 
-#: shell/ui/messages.slint:240
+#: shell/ui/messages.slint:338
 msgid "No messages yet. Say hello"
 msgstr "Még nincsenek üzenetek. Köszönj!"
 
-#: shell/ui/messages.slint:257
+#: shell/ui/messages.slint:355
 msgid "Send to "
 msgstr "Küldés ide: "
 
-#: shell/ui/messages.slint:277 shell/ui/phone.slint:321
+#: shell/ui/messages.slint:375 shell/ui/phone.slint:321
 msgid "No contacts yet"
 msgstr "Még nincs névjegy"
 
-#: shell/ui/messages.slint:277
+#: shell/ui/messages.slint:375
 msgid "Type a number in To"
 msgstr "Adj meg egy számot a Címzett mezőben"
 
-#: shell/ui/messages.slint:302 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:861
+#: shell/ui/messages.slint:402 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:861
 msgid "Message"
 msgstr "Üzenet"
 
-#: shell/ui/messages.slint:344
+#: shell/ui/messages.slint:473 shell/ui/messages.slint:503
 msgid "Delete the conversation with "
 msgstr "Törlöd ezt a beszélgetést: "
 
-#: shell/ui/messages.slint:349
+#: shell/ui/messages.slint:478
 msgid "All its messages go. This can't be undone"
 msgstr "Minden üzenet törlődik. Ez nem vonható vissza."
 
-#: shell/ui/phone.slint:141 shell/src/controller.rs:134
+#: shell/ui/messages.slint:502 apps/novagram/ui/app.slint:1012
+msgid "Delete this message?"
+msgstr "Törlöd ezt az üzenetet?"
+
+#: shell/ui/messages.slint:502 apps/novagram/ui/app.slint:1012
+msgid " messages?"
+msgstr " üzenetet?"
+
+#: shell/ui/messages.slint:503
+msgid " conversations?"
+msgstr ""
+
+#: shell/ui/messages.slint:508
+msgid "All their messages go. This can't be undone"
+msgstr ""
+
+#: shell/ui/phone.slint:141 shell/src/controller.rs:138
 msgid "Phone"
 msgstr "Telefon"
 
@@ -1110,7 +1134,7 @@ msgstr "Lejátszás"
 msgid "Paused"
 msgstr "Szüneteltetve"
 
-#: shell/ui/screens.slint:656 shell/src/controller.rs:139
+#: shell/ui/screens.slint:656 shell/src/controller.rs:143
 msgid "Calendar"
 msgstr "Naptár"
 
@@ -1418,7 +1442,7 @@ msgstr "Bluetooth, USB-fájlátvitel"
 msgid "Recent apps, all apps, Android"
 msgstr "Legutóbbi és összes alkalmazás, Android"
 
-#: shell/ui/settings.slint:319 shell/src/controller.rs:306 shell/src/ctl_settings.rs:686
+#: shell/ui/settings.slint:319 shell/src/controller.rs:310 shell/src/ctl_settings.rs:686
 msgid "Do Not Disturb"
 msgstr "Ne zavarjanak"
 
@@ -1486,7 +1510,7 @@ msgstr "Biztonság és lezárási képernyő"
 msgid "PIN, pattern, lock screen shortcuts"
 msgstr "PIN-kód, minta, lezárási képernyő parancsikonjai"
 
-#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:318
+#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:322
 msgid "Location"
 msgstr "Tartózkodási hely"
 
@@ -1570,7 +1594,7 @@ msgstr "Hangerőpanel megjelenítése"
 msgid "Like pressing a volume key"
 msgstr "Mint a hangerőgomb megnyomásakor"
 
-#: shell/ui/settings.slint:387 shell/src/controller.rs:304 shell/src/ctl_settings.rs:607
+#: shell/ui/settings.slint:387 shell/src/controller.rs:308 shell/src/ctl_settings.rs:607
 msgid "Internet"
 msgstr "Internet"
 
@@ -1694,7 +1718,7 @@ msgstr "Betű megjelenítése az ujjad felett"
 msgid "   Brightness"
 msgstr "   Fényerő"
 
-#: shell/ui/settings.slint:539 shell/src/controller.rs:313 shell/src/ctl_settings.rs:704
+#: shell/ui/settings.slint:539 shell/src/controller.rs:317 shell/src/ctl_settings.rs:704
 msgid "Adaptive brightness"
 msgstr "Alkalmazkodó fényerő"
 
@@ -1730,7 +1754,7 @@ msgstr "Érzékelő-illesztőprogram szükséges"
 msgid "   Night Light"
 msgstr "   Éjszakai fény"
 
-#: shell/ui/settings.slint:548 shell/src/controller.rs:311 shell/src/ctl_settings.rs:706
+#: shell/ui/settings.slint:548 shell/src/controller.rs:315 shell/src/ctl_settings.rs:706
 msgid "Night Light"
 msgstr "Éjszakai fény"
 
@@ -1802,7 +1826,7 @@ msgstr " egy ideig akkumulátorról, hogy itt megjelenjenek az alkalmazások"
 msgid "   Battery Saver"
 msgstr "   Akkumulátorkímélő mód"
 
-#: shell/ui/settings.slint:637 shell/src/controller.rs:310
+#: shell/ui/settings.slint:637 shell/src/controller.rs:314
 msgid "Battery Saver"
 msgstr "Akkumulátorkímélő mód"
 
@@ -2098,7 +2122,7 @@ msgstr "Kihagyás"
 msgid "Permissions"
 msgstr "Engedélyek"
 
-#: shell/ui/store.slint:142 shell/src/controller.rs:137
+#: shell/ui/store.slint:142 shell/src/controller.rs:141
 msgid "Camera"
 msgstr "Kamera"
 
@@ -2142,7 +2166,7 @@ msgstr "Naprakész"
 msgid "Cheip OS checks for app updates every few hours"
 msgstr "A Cheip OS néhány óránként ellenőrzi az alkalmazásfrissítéseket."
 
-#: shell/ui/store.slint:198 shell/src/controller.rs:144
+#: shell/ui/store.slint:198 shell/src/controller.rs:148
 msgid "Store"
 msgstr "Áruház"
 
@@ -2290,7 +2314,7 @@ msgstr "Ikon"
 msgid "Site"
 msgstr "Webhely"
 
-#: apps/novagram/ui/app.slint:345 apps/novagram/ui/app.slint:1281 shell/src/controller.rs:152
+#: apps/novagram/ui/app.slint:345 apps/novagram/ui/app.slint:1281 shell/src/controller.rs:156
 msgid "Novagram"
 msgstr "Novagram"
 
@@ -2485,14 +2509,6 @@ msgstr "Törlés"
 #: apps/novagram/ui/app.slint:1001
 msgid "Leave"
 msgstr "Kilépés"
-
-#: apps/novagram/ui/app.slint:1012
-msgid "Delete this message?"
-msgstr "Törlöd ezt az üzenetet?"
-
-#: apps/novagram/ui/app.slint:1012
-msgid " messages?"
-msgstr " üzenetet?"
 
 #: apps/novagram/ui/app.slint:1013
 msgid "They go away for everyone in the chat."
@@ -2782,7 +2798,7 @@ msgstr "Csere erre"
 msgid "Replace"
 msgstr "Csere"
 
-#: apps/code/ui/app.slint:548 shell/src/controller.rs:154
+#: apps/code/ui/app.slint:548 shell/src/controller.rs:158
 msgid "Code"
 msgstr "Kód"
 
@@ -3482,103 +3498,103 @@ msgstr "A mikrofon nem rögzített hangot"
 msgid "Hold the microphone to record, let go to send"
 msgstr "A felvételhez tartsd lenyomva a mikrofont, a küldéshez engedd el"
 
-#: shell/src/controller.rs:709
+#: shell/src/controller.rs:715
 msgid "Couldn't take a screenshot"
 msgstr "Nem sikerült képernyőképet készíteni"
 
-#: shell/src/controller.rs:737
+#: shell/src/controller.rs:743
 msgid "Couldn't save the screenshot"
 msgstr "Nem sikerült menteni a képernyőképet"
 
-#: shell/src/controller.rs:1723
+#: shell/src/controller.rs:1729
 msgid "Charging: Battery Saver off"
 msgstr "Töltés: akkumulátorkímélő mód kikapcsolva"
 
-#: shell/src/controller.rs:2684
+#: shell/src/controller.rs:2690
 msgid "Apps updated. The screen comes back in a moment"
 msgstr "Alkalmazások frissítve. A képernyő hamarosan visszatér."
 
-#: shell/src/controller.rs:2813
+#: shell/src/controller.rs:2819
 msgid "The screen comes back in a moment with the new size"
 msgstr "A képernyő hamarosan visszatér az új mérettel"
 
-#: shell/src/controller.rs:3293
+#: shell/src/controller.rs:3299
 msgid "Could not change it"
 msgstr "Nem sikerült módosítani"
 
-#: shell/src/controller.rs:3301
+#: shell/src/controller.rs:3307
 msgid "Android is not part of this system image"
 msgstr "Az Android nem része ennek a rendszerképnek"
 
-#: shell/src/controller.rs:3306
+#: shell/src/controller.rs:3312
 msgid "Android is busy, wait a moment"
 msgstr "Az Android foglalt, várj egy kicsit"
 
-#: shell/src/controller.rs:3311
+#: shell/src/controller.rs:3317
 msgid "Downloading Android, about 600 MB. Follow it in the notifications"
 msgstr "Android letöltése, kb. 600 MB. Az értesítések között követheted."
 
-#: shell/src/controller.rs:3321
+#: shell/src/controller.rs:3327
 msgid "Starting Android"
 msgstr "Android indítása"
 
-#: shell/src/controller.rs:3590
+#: shell/src/controller.rs:3596
 msgid "Three at most: take one off first"
 msgstr "Legfeljebb három lehet. Előbb távolíts el egyet."
 
-#: shell/src/controller.rs:3642
+#: shell/src/controller.rs:3648
 msgid "Add the app from the Store first"
 msgstr "Először telepítsd az alkalmazást az Áruházból"
 
-#: shell/src/controller.rs:3960
+#: shell/src/controller.rs:3966
 msgid "Give the event a title"
 msgstr "Adj címet az eseménynek"
 
-#: shell/src/controller.rs:3980
+#: shell/src/controller.rs:3986
 msgid "Event deleted"
 msgstr "Esemény törölve"
 
-#: shell/src/controller.rs:305 shell/src/ctl_settings.rs:625
+#: shell/src/controller.rs:309 shell/src/ctl_settings.rs:625
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: shell/src/controller.rs:307
+#: shell/src/controller.rs:311
 msgid "Dark theme"
 msgstr "Sötét téma"
 
-#: shell/src/controller.rs:308
+#: shell/src/controller.rs:312
 msgid "Flashlight"
 msgstr "Zseblámpa"
 
-#: shell/src/controller.rs:309 shell/src/ctl_settings.rs:615 shell/src/ctl_settings.rs:615
+#: shell/src/controller.rs:313 shell/src/ctl_settings.rs:615 shell/src/ctl_settings.rs:615
 msgid "Mobile data"
 msgstr "Mobiladat-kapcsolat"
 
-#: shell/src/controller.rs:312
+#: shell/src/controller.rs:316
 msgid "Auto-rotate"
 msgstr "Automatikus elforgatás"
 
-#: shell/src/controller.rs:315 shell/src/ctl_settings.rs:616
+#: shell/src/controller.rs:319 shell/src/ctl_settings.rs:616
 msgid "Airplane mode"
 msgstr "Repülős üzemmód"
 
-#: shell/src/controller.rs:317
+#: shell/src/controller.rs:321
 msgid "Android"
 msgstr "Android"
 
-#: shell/src/controller.rs:136
+#: shell/src/controller.rs:140
 msgid "Browser"
 msgstr "Böngésző"
 
-#: shell/src/controller.rs:142
+#: shell/src/controller.rs:146
 msgid "Calculator"
 msgstr "Számológép"
 
-#: shell/src/controller.rs:153
+#: shell/src/controller.rs:157
 msgid "Maps"
 msgstr "Térkép"
 
-#: shell/src/controller.rs:155
+#: shell/src/controller.rs:159
 msgid "Remote"
 msgstr ""
 
@@ -3662,15 +3678,23 @@ msgstr "Kamera leállítva"
 msgid "Open a folder"
 msgstr "Mappa megnyitása"
 
-#: shell/src/ctl_comm.rs:569
+#: shell/src/ctl_comm.rs:588
 msgid "Modem not available, message not sent"
 msgstr "A modem nem érhető el. Az üzenet nem lett elküldve."
 
-#: shell/src/ctl_comm.rs:591
+#: shell/src/ctl_comm.rs:610
 msgid "Sending failed"
 msgstr "Sikertelen küldés"
 
-#: shell/src/ctl_comm.rs:644
+#: shell/src/ctl_comm.rs:710
+msgid "Message copied"
+msgstr ""
+
+#: shell/src/ctl_comm.rs:710
+msgid "Messages copied"
+msgstr ""
+
+#: shell/src/ctl_comm.rs:730
 msgid "SIM unlocked"
 msgstr "SIM-kártya feloldva"
 

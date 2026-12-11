@@ -433,6 +433,7 @@ export component AppWindow inherits Window {
                 if (Files.view != "home") { Files.open-home(); return; }
             }
             if (Shell.app-id == "browser" && WebG.can-back && !(WebG.editing || WebG.tabs-open || WebG.menu-open)) { WebG.back(); return; }
+            if (Shell.app-id == "messages" && (Msg.sel-threads > 0 || Msg.sel-msgs > 0)) { Msg.clear-selection(); return; }
             if (Shell.app-id == "messages" && Msg.open-number != "") { Msg.close-thread(); return; }
             if (Shell.app-id == "store" && StoreG.detail-open) { StoreG.detail-open = false; return; }
             if (Shell.app-id == "browser" && (WebG.editing || WebG.tabs-open || WebG.menu-open)) { WebG.editing = false; WebG.tabs-open = false; WebG.menu-open = false; return; }
