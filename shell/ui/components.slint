@@ -457,17 +457,19 @@ export component ListRow inherits Rectangle {
     background: ta.pressed ? Theme.state-pressed : transparent;
     animate background { duration: Theme.fast; }
     if root.icon != "": Rectangle {
-        x: 4px; width: 40px; height: 40px; border-radius: 20px;
+        x: Sys.rtl ? parent.width - 44px : 4px; width: 40px; height: 40px; border-radius: 20px;
         background: root.danger ? Theme.error-container : Theme.secondary-container;
         Icon { d: root.icon; size: 22px; tint: root.danger ? Theme.on-error-container : Theme.on-secondary-container; }
     }
     VerticalLayout {
-        x: root.icon != "" ? 60px : 4px; width: parent.width - self.x - (root.chevron ? 36px : 8px);
+        property <length> start: root.icon != "" ? 60px : 4px;
+        property <length> end: root.chevron ? 36px : 8px;
+        x: Sys.rtl ? self.end : self.start; width: parent.width - self.start - self.end;
         alignment: center; spacing: 2px;
-        Text { text: root.label; color: root.danger ? Theme.error : Theme.on-surface; font-family: Theme.body; font-size: 16px; overflow: elide; }
-        if root.detail != "": Text { text: root.detail; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; overflow: elide; }
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.label; color: root.danger ? Theme.error : Theme.on-surface; font-family: Theme.body; font-size: 16px; overflow: elide; }
+        if root.detail != "": Text { horizontal-alignment: Sys.rtl ? right : left; text: root.detail; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; overflow: elide; }
     }
-    if root.chevron: Icon { x: parent.width - 30px; d: Icons.chevron; size: 22px; tint: Theme.on-surface-variant; }
+    if root.chevron: Icon { x: Sys.rtl ? 8px : parent.width - 30px; d: Icons.chevron; size: 22px; tint: Theme.on-surface-variant; }
     ta := TouchArea {
         pointer-event(ev) => { if (ev.kind == PointerEventKind.down) { Shell.haptic(); } }
         clicked => { root.clicked(); }

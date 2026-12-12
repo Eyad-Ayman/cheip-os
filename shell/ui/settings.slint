@@ -28,14 +28,14 @@ component MainRow inherits GroupItem {
     height: 76px;
     pressed: ta.pressed;
     Rectangle {
-        x: 16px; width: 40px; height: 40px; border-radius: 20px;
+        x: Sys.rtl ? parent.width - 56px : 16px; width: 40px; height: 40px; border-radius: 20px;
         background: mod(root.hue, 3) == 0 ? Theme.primary-container : mod(root.hue, 3) == 1 ? Theme.tertiary-container : Theme.secondary-container;
         Icon { d: root.icon; size: 22px; tint: mod(root.hue, 3) == 0 ? Theme.on-primary-container : mod(root.hue, 3) == 1 ? Theme.on-tertiary-container : Theme.on-secondary-container; }
     }
     VerticalLayout {
-        x: 72px; width: parent.width - 88px; alignment: center; spacing: 2px;
-        Text { text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; font-weight: 500; overflow: elide; }
-        if root.detail != "": Text { text: root.detail; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; overflow: elide; }
+        x: Sys.rtl ? 16px : 72px; width: parent.width - 88px; alignment: center; spacing: 2px;
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; font-weight: 500; overflow: elide; }
+        if root.detail != "": Text { horizontal-alignment: Sys.rtl ? right : left; text: root.detail; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; overflow: elide; }
     }
     ta := TouchArea { clicked => { root.clicked(); } }
 }
@@ -44,6 +44,7 @@ component Header inherits Text {
     height: 44px;
     color: Theme.primary; font-family: Theme.body; font-size: 14px; font-weight: 600;
     vertical-alignment: bottom;
+    horizontal-alignment: Sys.rtl ? right : left;
 }
 
 // Riga generica guidata dai dati
@@ -60,32 +61,33 @@ component GenRow inherits GroupItem {
         x: 20px; y: 12px; width: parent.width - 40px;
         visible: root.item.kind == 8;
         text: root.item.kind == 8 ? root.item.title : "";
-        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap;
+        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; horizontal-alignment: Sys.rtl ? right : left; 
     }
-    if root.item.glyph != "": Icon { x: 18px; d: root.item.glyph; size: 24px; tint: root.item.kind == 7 ? Theme.error : Theme.on-surface-variant; y: root.item.kind == 4 ? 16px : (parent.height - 24px) / 2; }
+    if root.item.glyph != "": Icon { x: Sys.rtl ? parent.width - 42px : 18px; d: root.item.glyph; size: 24px; tint: root.item.kind == 7 ? Theme.error : Theme.on-surface-variant; y: root.item.kind == 4 ? 16px : (parent.height - 24px) / 2; }
     property <length> tx: root.item.glyph != "" ? 58px : 20px;
     gl := VerticalLayout {
         visible: root.item.kind != 8;
-        x: root.tx; y: root.item.kind == 4 ? 12px : 0px; height: root.item.kind == 4 ? 32px : parent.height;
-        width: parent.width - root.tx - (root.item.kind == 2 || root.item.kind == 5 || root.item.kind == 9 ? 76px : 16px);
+        property <length> end: root.item.kind == 2 || root.item.kind == 5 || root.item.kind == 9 ? 76px : 16px;
+        x: Sys.rtl ? self.end : root.tx; y: root.item.kind == 4 ? 12px : 0px; height: root.item.kind == 4 ? 32px : parent.height;
+        width: parent.width - root.tx - self.end;
         alignment: center; spacing: 2px;
-        Text { text: root.item.title; color: root.item.kind == 7 ? Theme.error : root.item.kind == 9 ? Theme.on-surface.with-alpha(0.45) : Theme.on-surface; font-family: Theme.body; font-size: 17px; wrap: root.item.kind == 4 ? no-wrap : word-wrap; overflow: elide; }
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.item.title; color: root.item.kind == 7 ? Theme.error : root.item.kind == 9 ? Theme.on-surface.with-alpha(0.45) : Theme.on-surface; font-family: Theme.body; font-size: 17px; wrap: root.item.kind == 4 ? no-wrap : word-wrap; overflow: elide; }
         // kind 9: a feature this device can't do yet, the reason under it
-        if root.has-sub && root.item.kind != 4: Text { text: root.item.subtitle; color: root.item.kind == 9 ? Theme.on-surface-variant.with-alpha(0.7) : Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; }
+        if root.has-sub && root.item.kind != 4: Text { horizontal-alignment: Sys.rtl ? right : left; text: root.item.subtitle; color: root.item.kind == 9 ? Theme.on-surface-variant.with-alpha(0.7) : Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; }
     }
     // applying: a turning wheel at the end of the row
     if root.item.key != "" && root.item.key == Settings.busy-key: Rectangle {
-        x: parent.width - (root.item.kind == 2 ? 104px : 44px); y: root.item.kind == 4 ? 14px : (parent.height - 26px) / 2;
+        x: Sys.rtl ? (root.item.kind == 2 ? 78px : 18px) : parent.width - (root.item.kind == 2 ? 104px : 44px); y: root.item.kind == 4 ? 14px : (parent.height - 26px) / 2;
         width: 26px; height: 26px;
         CheipLoader { size: 22px; }
     }
     if root.item.kind == 2: Switch {
-        x: parent.width - 68px; on: root.item.on;
+        x: Sys.rtl ? 16px : parent.width - 68px; on: root.item.on;
         toggled(v) => { Settings.row-toggled(root.item.key, v); }
     }
-    if root.item.kind == 9: Switch { x: parent.width - 68px; on: false; enabled: false; opacity: 0.38; }
+    if root.item.kind == 9: Switch { x: Sys.rtl ? 16px : parent.width - 68px; on: false; enabled: false; opacity: 0.38; }
     if root.item.kind == 5: Rectangle {
-        x: parent.width - 48px; width: 24px; height: 24px; border-radius: 12px;
+        x: Sys.rtl ? 24px : parent.width - 48px; width: 24px; height: 24px; border-radius: 12px;
         border-width: 2px; border-color: root.item.on ? Theme.primary : Theme.on-surface-variant;
         Rectangle { width: root.item.on ? 12px : 0px; height: self.width; border-radius: self.width / 2; background: Theme.primary; animate width { duration: 260ms; easing: spring(0.35); } }
     }
@@ -120,11 +122,11 @@ component Page inherits Rectangle {
     // fall through to the list below (tapping "Memory" opened another entry)
     TouchArea { }
     StatusBar { y: 0; width: parent.width; }
-    if !root.pane: RoundButton { x: 8px; y: 30px; icon: Icons.back; tint: Theme.on-surface; clicked => { Settings.back(); } }
+    if !root.pane: RoundButton { x: Sys.rtl ? parent.width - 52px : 8px; y: 30px; icon: Sys.rtl ? Icons.forward : Icons.back; tint: Theme.on-surface; clicked => { Settings.back(); } }
     Text {
         x: 20px; y: root.pane ? 40px : 80px;
         // long titles get smaller instead of losing their end at 480 px
-        text: root.title; color: Theme.on-surface; font-family: Theme.display; font-weight: 500;
+        text: root.title; color: Theme.on-surface; font-family: Theme.display; font-weight: 500; horizontal-alignment: Sys.rtl ? right : left; 
         font-size: max(22px, min(34px, (parent.width - 40px) / max(1, root.title.character-count) / 0.62));
         width: parent.width - 40px; overflow: elide;
     }
@@ -146,9 +148,9 @@ component RadioRow inherits GroupItem {
     callback clicked();
     height: 60px;
     pressed: ta.pressed;
-    Text { x: 20px; width: parent.width - 80px; height: parent.height; text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; vertical-alignment: center; overflow: elide; }
+    Text { x: Sys.rtl ? 60px : 20px; width: parent.width - 80px; height: parent.height; horizontal-alignment: Sys.rtl ? right : left; text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; vertical-alignment: center; overflow: elide; }
     Rectangle {
-        x: parent.width - 48px; width: 24px; height: 24px; border-radius: 12px;
+        x: Sys.rtl ? 24px : parent.width - 48px; width: 24px; height: 24px; border-radius: 12px;
         border-width: 2px; border-color: root.on ? Theme.primary : Theme.on-surface-variant;
         Rectangle { width: root.on ? 12px : 0px; height: self.width; border-radius: self.width / 2; background: Theme.primary; animate width { duration: 260ms; easing: spring(0.35); } }
     }
@@ -165,11 +167,11 @@ component SwitchItem inherits GroupItem {
     // long details wrap and the row grows (no text cut at 480 px)
     height: max(root.detail != "" ? 76px : 60px, sl.preferred-height + 22px);
     sl := VerticalLayout {
-        x: 20px; width: parent.width - 100px; alignment: center; spacing: 2px;
-        Text { text: root.label; color: root.enabled ? Theme.on-surface : Theme.on-surface.with-alpha(0.45); font-family: Theme.body; font-size: 17px; wrap: word-wrap; }
-        if root.detail != "": Text { text: root.detail; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; }
+        x: Sys.rtl ? 80px : 20px; width: parent.width - 100px; alignment: center; spacing: 2px;
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.label; color: root.enabled ? Theme.on-surface : Theme.on-surface.with-alpha(0.45); font-family: Theme.body; font-size: 17px; wrap: word-wrap; }
+        if root.detail != "": Text { horizontal-alignment: Sys.rtl ? right : left; text: root.detail; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; }
     }
-    Switch { x: parent.width - 68px; on: root.enabled && root.on; enabled: root.enabled; opacity: root.enabled ? 1 : 0.38; toggled(v) => { root.toggled(v); } }
+    Switch { x: Sys.rtl ? 16px : parent.width - 68px; on: root.enabled && root.on; enabled: root.enabled; opacity: root.enabled ? 1 : 0.38; toggled(v) => { root.toggled(v); } }
 }
 
 // A setting with a value: tap to choose another (opens the choice sheet)
@@ -181,8 +183,8 @@ component ChoiceItem inherits GroupItem {
     pressed: cta.pressed;
     VerticalLayout {
         x: 20px; width: parent.width - 40px; alignment: center; spacing: 2px;
-        Text { text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; overflow: elide; }
-        Text { text: root.value; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; overflow: elide; }
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; overflow: elide; }
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.value; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; overflow: elide; }
     }
     cta := TouchArea { clicked => { root.clicked(); } }
 }
@@ -193,8 +195,8 @@ component InfoItem inherits GroupItem {
     height: max(76px, il.preferred-height + 22px);
     il := VerticalLayout {
         x: 20px; width: parent.width - 40px; alignment: center; spacing: 2px;
-        Text { text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; wrap: word-wrap; }
-        Text { text: root.value; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; }
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.label; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; wrap: word-wrap; }
+        Text { horizontal-alignment: Sys.rtl ? right : left; text: root.value; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; }
     }
 }
 
