@@ -187,7 +187,7 @@ export component AppWindow inherits Window {
         // window's surface colour (the same blend): the held texture drawn
         // once with alpha instead of a full-screen translucent rectangle on
         // top of it (5 ms a frame on the Mali-T830, 12/12)
-        opacity: self.held && Math.mod(Math.floor(Shell.anim-exp / 32), 2) == 0 ? 1 - root.dim-a : 1;
+        opacity: self.held && Math.mod(Math.floor(Shell.anim-exp / 32), 2) == 0 ? 1 - dim-a : 1;
         // Never paint the home behind a full-screen app: the app is opaque and
         // covers it, and a translucent home is a full-screen layer to blend.
         // Lite hides it at once; on the GPU only once the window has fully grown
@@ -208,8 +208,8 @@ export component AppWindow inherits Window {
     // blend it back, every frame of every app animation
     Rectangle {
         width: root.width; height: root.height;
-        background: Theme.surface.with-alpha(root.dim-a);
-        visible: root.dim-a > 0.01 && home.visible && !(home.held && Math.mod(Math.floor(Shell.anim-exp / 32), 2) == 0) && Math.mod(Math.floor(Shell.anim-exp / 4), 2) == 0;
+        background: Theme.surface.with-alpha(dim-a);
+        visible: dim-a > 0.01 && home.visible && !(home.held && Math.mod(Math.floor(Shell.anim-exp / 32), 2) == 0) && Math.mod(Math.floor(Shell.anim-exp / 4), 2) == 0;
     }
 
     // Below the app window: the window shrinks over it into its card
