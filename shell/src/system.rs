@@ -760,6 +760,19 @@ pub fn dev_word() -> &'static str {
     if TABLET.load(std::sync::atomic::Ordering::Relaxed) { "tablet" } else { "phone" }
 }
 
+/// dev_word in the current language, for the interface's sentences built
+/// around it ("Restart the " + word). "Phone" and "Tablet" are the words the
+/// translations hold (the lower-case ones are not collected); a language
+/// that has no word for it keeps the English one
+pub fn dev_word_tr() -> String {
+    let (w, t) = if TABLET.load(std::sync::atomic::Ordering::Relaxed) { ("Tablet", crate::i18n::tr("Tablet")) } else { ("Phone", crate::i18n::tr("Phone")) };
+    if t == w {
+        return dev_word().to_string();
+    }
+    let mut c = t.chars();
+    c.next().map(|f| f.to_lowercase().chain(c).collect()).unwrap_or_default()
+}
+
 /// A text written for a phone, as it reads on this device. Only the word
 /// for the device itself changes: Windows Phone, the Phone app, headphones
 /// and phone numbers stay

@@ -2727,7 +2727,11 @@ fn set_pref_ui(ui: &AppWindow, k: &str, v: i32) {
         "saver_auto" => s.set_saver_auto(v),
         "standby_clean" => s.set_standby_clean(v != 0),
         "low_warn" => s.set_low_warn(v),
-        "nav_buttons" => s.set_nav_buttons(v != 0),
+        // 1: on-screen buttons, 0: gestures, 2: the device's own keys only
+        "nav_buttons" => {
+            s.set_nav_buttons(v == 1);
+            s.set_nav_none(v == 2);
+        }
         "w_show" => s.set_w_show(v != 0),
         // the widgets' look, saved as whole percents
         "hero_alpha" => s.set_hero_alpha(v.clamp(0, 100) as f32 / 100.0),
@@ -2776,10 +2780,15 @@ pub fn apply_display_size(ui: &AppWindow, i: i32) {
     // large stops at 1.08: every screen was checked down to that width
     // a tablet: 600 px or more on the shorter side at the default size
     let px = ui.window().size();
-    let tablet = px.width.min(px.height) as f32 / base >= 600.0;
+    let short = px.width.min(px.height) as f32;
+    let device = std::env::var("CHEIP_SCALE_DEVICE").ok().and_then(|v| v.parse::<f32>().ok()).filter(|v| *v >= 0.5).unwrap_or(base);
+    let off = tablet_ui_off();
+    let tablet = short / base >= 600.0 && !off;
+    ui.global::<Sys>().set_tablet_able(short / device >= 600.0);
+    ui.global::<Sys>().set_tablet_off(off);
     crate::system::TABLET.store(tablet, std::sync::atomic::Ordering::Relaxed);
     ui.global::<Sys>().set_tablet(tablet);
-    ui.global::<Sys>().set_dev(crate::system::dev_word().into());
+    ui.global::<Sys>().set_dev(crate::system::dev_word_tr().into());
     let scale = base * [0.875f32, 1.0, 1.08][i.clamp(0, 2) as usize];
     ui.global::<Sys>().set_display_size(i.clamp(0, 2));
     // On the phone's own screen the size is set when the interface starts
@@ -2797,13 +2806,53 @@ pub fn display_size_file() -> std::path::PathBuf {
     std::path::PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".into())).join(".config/cheip/display-size")
 }
 
+/// Where "Tablet layout" off is kept ("0"), read when the interface starts
+pub fn tablet_ui_file() -> std::path::PathBuf {
+    std::path::PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".into())).join(".config/cheip/tablet-ui")
+}
+
+fn tablet_ui_off() -> bool {
+    std::fs::read_to_string(tablet_ui_file()).map(|t| t.trim() == "0").unwrap_or(false)
+}
+
 /// Before the window exists: the scale of the screen times the chosen size
 pub fn display_size_env() {
-    let Some(base) = std::env::var("SLINT_SCALE_FACTOR").ok().and_then(|v| v.parse::<f32>().ok()).filter(|v| *v >= 0.5 && *v <= 8.0) else { return };
+    let Some(mut base) = std::env::var("SLINT_SCALE_FACTOR").ok().and_then(|v| v.parse::<f32>().ok()).filter(|v| *v >= 0.5 && *v <= 8.0) else { return };
+    // the device's own scale, for "is this screen big enough for the tablet
+    // layout" whatever the switch says
+    std::env::set_var("CHEIP_SCALE_DEVICE", base.to_string());
+    // Tablet layout off: the phone layout, at least 2x (a 1200 px tablet at
+    // 1.5x becomes 600 points across, everything larger)
+    if tablet_ui_off() && base < 2.0 {
+        base = 2.0;
+        std::env::set_var("SLINT_SCALE_FACTOR", "2");
+    }
     let i = std::fs::read_to_string(display_size_file()).ok().and_then(|t| t.trim().parse::<usize>().ok()).unwrap_or(1).min(2);
     std::env::set_var("CHEIP_SCALE_BASE", base.to_string());
     if i != 1 {
         std::env::set_var("SLINT_SCALE_FACTOR", format!("{:.3}", base * [0.875f32, 1.0, 1.08][i]));
+    }
+}
+
+/// "Tablet layout" switched in Settings: kept, and the interface starts
+/// again with it, as for the display size
+pub fn tablet_ui_picked(ui: &AppWindow, on: bool) {
+    let f = tablet_ui_file();
+    if let Some(d) = f.parent() {
+        let _ = std::fs::create_dir_all(d);
+    }
+    let _ = if on { std::fs::remove_file(&f) } else { std::fs::write(&f, "0") };
+    let live = shared().and_then(|s| s.try_borrow().ok().map(|s| s.live)).unwrap_or(false);
+    if live {
+        toast(ui, "The screen comes back in a moment with the new layout");
+        slint::Timer::single_shot(std::time::Duration::from_millis(1800), || {
+            if let Some(st) = shared() {
+                if let Ok(st) = st.try_borrow() {
+                    st.store.save();
+                }
+            }
+            planned_restart();
+        });
     }
 }
 

@@ -458,6 +458,7 @@ fn opt_picked(ui: &AppWindow, s: &mut State, k: &str, val: &str) {
         slint::Timer::single_shot(std::time::Duration::from_millis(80), move || {
             crate::i18n::set(&code);
             let Some(ui) = w.upgrade() else { return };
+            ui.global::<Sys>().set_dev(crate::system::dev_word_tr().into());
             if let Some(st) = shared() {
                 if let Ok(s) = st.try_borrow() {
                     crate::controller::push_all(&ui, &s);
@@ -717,7 +718,8 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
             sw("x:autobright", "Adaptive brightness", if hw().light { "Follows the light around you" } else { "Bright by day, dim at night" }, pb(st, "autobright", false)),
             if hw().accel || !st.live { sw("x:autorotate", "Auto-rotate screen", crate::system::dev_str("Apps turn with the phone, the home stays upright"), pb(st, "autorotate", false)) } else { off("Auto-rotate screen", "Needs a sensor driver") },
             nav("nav:nightlight", "Night Light", &night_label(st), i.get_nightlight_f()),
-            val("", "System navigation", "3-button or gesture navigation"),
+            sw("x:tabletui", "Tablet layout", "Two panes and a fuller home. Off: the phone layout, larger", !ui.global::<Sys>().get_tablet_off()),
+            val("", "System navigation", "3-button, gesture navigation or the device's own buttons"),
             nav("nav:gestures", "Gestures", "What pressing power twice opens", i.get_gesture_f()),
             {
                 let d = ui.global::<Sys>().get_display_size().clamp(0, 2);
@@ -848,7 +850,8 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
         "gestures" => ("Gestures".into(), vec![
             h("System navigation"),
             radio("navbtn:1", "3-button navigation", ui.global::<Sys>().get_nav_buttons()),
-            radio("navbtn:0", "Gesture navigation", !ui.global::<Sys>().get_nav_buttons()),
+            radio("navbtn:0", "Gesture navigation", !ui.global::<Sys>().get_nav_buttons() && !ui.global::<Sys>().get_nav_none()),
+            radio("navbtn:2", "Device buttons only", ui.global::<Sys>().get_nav_none()),
             h("Quick actions"),
             val("opt:powerapp", "Press power twice", &format!("Opens: {}", opt(st, "powerapp"))),
         ]),
@@ -1232,6 +1235,7 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
     if let Ok(s) = st.try_borrow() {
         if let Some(l) = s.store.data.prefs.get("lang") {
             crate::i18n::set(l);
+            ui.global::<Sys>().set_dev(crate::system::dev_word_tr().into());
         }
     }
     ui.global::<Settings>().on_info_perm(|key, on| {
@@ -1708,6 +1712,8 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
             crate::ctl_bright::set(&ui, on);
         } else if key == "x:autorotate" {
             crate::ctl_rotate::set(&ui, on);
+        } else if key == "x:tabletui" {
+            crate::controller::tablet_ui_picked(&ui, on);
         } else if key == "usb:files" {
             crate::controller::set_usb_files(&ui, on);
         } else if key == "style:dark" {
