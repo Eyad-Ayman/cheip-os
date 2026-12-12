@@ -103,32 +103,6 @@ impl super::Surface for OpenGLSurface {
         Ok(())
     }
 
-    // Cheip OS: snapshots (the app picture for the opening and closing
-    // animations, Recents) drawn by the GPU and read back. Without this the
-    // whole window was drawn again by Skia on the CPU: 85 ms at 1200 x 1920
-    // on the SM-T585, a stall at the start of every app closing (12/12).
-    // While a frame holds the context (a notifier asking during render), the
-    // CPU path as before
-    fn render_snapshot(
-        &self,
-        size: PhysicalWindowSize,
-        render_callback: &mut dyn FnMut(
-            &skia_safe::Canvas,
-            &mut skia_safe::gpu::DirectContext,
-        ) -> Result<(), PlatformError>,
-    ) -> Option<
-        Result<
-            i_slint_core::graphics::SharedPixelBuffer<i_slint_core::graphics::Rgba8Pixel>,
-            PlatformError,
-        >,
-    > {
-        let mut gr_context = self.gr_context.try_borrow_mut().ok()?;
-        if let Err(e) = self.ensure_context_current() {
-            return Some(Err(e));
-        }
-        Some(super::render_snapshot_on_gpu(&mut gr_context, size, render_callback))
-    }
-
     fn render(
         &self,
         _window: &Window,

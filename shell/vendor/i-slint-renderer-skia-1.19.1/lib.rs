@@ -162,8 +162,7 @@ pub(crate) fn gradient_colors<'a>(
 
 /// Draws with `render` into a render target that `gr_context` allocates and reads it back,
 /// for [`Surface::render_snapshot`].
-// Cheip OS: also for the OpenGL surface
-#[cfg(any(skia_backend_wgpu, skia_backend_opengl))]
+#[cfg(skia_backend_wgpu)]
 pub(crate) fn render_snapshot_on_gpu(
     gr_context: &mut skia_safe::gpu::DirectContext,
     size: PhysicalWindowSize,
