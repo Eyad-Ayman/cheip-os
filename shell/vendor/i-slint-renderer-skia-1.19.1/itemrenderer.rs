@@ -46,6 +46,9 @@ pub struct SkiaItemRenderer<'a> {
     box_shadow_cache: &'a SkiaBoxShadowCache,
     /// Cheip OS (Glide): the area a layer drawn by this renderer just took
     glide_held: Option<LogicalRect>,
+    /// Cheip OS (Glide): while set, the clip a layer is drawn with (all of a
+    /// group's content, also the part outside the screen now)
+    glide_clip: Option<LogicalRect>,
 }
 
 impl<'a> SkiaItemRenderer<'a> {
@@ -81,6 +84,7 @@ impl<'a> SkiaItemRenderer<'a> {
             text_layout_cache,
             box_shadow_cache,
             glide_held: None,
+            glide_clip: None,
         }
     }
 
@@ -584,24 +588,26 @@ impl<'a> SkiaItemRenderer<'a> {
             return RenderingResult::ContinueRenderingWithoutChildren;
         }
         let window_adapter = WindowInner::from_pub(self.window).window_adapter();
-        let shown = self.get_current_clip().union(&LogicalRect::from_size(item_rc.geometry().size));
+        // The texture holds ALL of the group's content, also what is outside
+        // the screen now: when the group moves (a drag, a slide) that part
+        // comes into view and is already there, nothing is drawn again. Bound
+        // only to the clip, a moving group was drawn again every frame
+        let reach = i_slint_core::item_rendering::item_children_bounding_rect(item_rc, &window_adapter);
+        let whole = reach.union(&LogicalRect::from_size(item_rc.geometry().size));
         let mut layer = None;
         for _ in 0..2 {
             self.glide_held = None;
+            self.glide_clip = Some(whole);
             layer = i_slint_core::item_rendering::render_layer(self, item_rc);
+            self.glide_clip = None;
             if let Some(held) = self.glide_held.take() {
-                // drawn now: what the texture holds, where the content reaches
-                let reach =
-                    i_slint_core::item_rendering::item_children_bounding_rect(item_rc, &window_adapter);
-                glide::note(self.layer_cache, item_rc, Some((held, reach)));
+                glide::note(self.layer_cache, item_rc, Some((held, reach)), true);
                 break;
             }
-            // from the cache: it must hold all of the content that shows now
-            // (a group that moved can bring content past its edge into view)
-            match glide::note(self.layer_cache, item_rc, None) {
-                Some((held, reach))
-                    if !held.contains_rect(&reach.intersection(&shown).unwrap_or_default()) =>
-                {
+            // from the cache: it must still hold all of the content (its
+            // children may have moved without anything else changing)
+            match glide::note(self.layer_cache, item_rc, None, false) {
+                Some((held, _)) if !reach.is_empty() && !held.contains_rect(&reach) => {
                     self.layer_cache.release(item_rc);
                 }
                 _ => break,
@@ -638,8 +644,16 @@ impl<'a> SkiaItemRenderer<'a> {
             return false;
         }
         let window = logical_size_from_api(self.window.size().to_logical(self.window.scale_factor()));
+        let limit = 2.0 * window.width * window.height;
         let size = item_rc.geometry().size;
-        size.width * size.height <= 2.0 * window.width * window.height
+        if size.width * size.height > limit {
+            return false;
+        }
+        // the texture holds all of the content: bounded too
+        let window_adapter = WindowInner::from_pub(self.window).window_adapter();
+        let reach = i_slint_core::item_rendering::item_children_bounding_rect(item_rc, &window_adapter)
+            .union(&LogicalRect::from_size(size));
+        reach.size.width * reach.size.height <= limit
     }
 
     fn render_and_blend_layer(&mut self, item_rc: &ItemRc) -> RenderingResult {
@@ -1044,6 +1058,9 @@ impl ItemRenderer for SkiaItemRenderer<'_> {
     }
 
     fn get_current_clip(&self) -> LogicalRect {
+        if let Some(clip) = self.glide_clip {
+            return clip;
+        }
         from_skia_rect(&self.canvas.local_clip_bounds().unwrap_or_default()) / self.scale_factor
     }
 
@@ -1497,6 +1514,28 @@ pub(crate) mod glide {
 
     thread_local! {
         static BOOKS: RefCell<HashMap<usize, Book>> = RefCell::new(HashMap::new());
+        /// groups drawn from their texture, drawn again, and when counting began
+        static STATS: RefCell<(u64, u64, Option<std::time::Instant>)> = const { RefCell::new((0, 0, None)) };
+    }
+
+    /// CHEIP_FRAME_STATS=1: once a second, how often groups came from their
+    /// texture and how often they had to be drawn again
+    fn report() {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if !*ON.get_or_init(|| std::env::var_os("CHEIP_FRAME_STATS").is_some()) {
+            return;
+        }
+        STATS.with(|s| {
+            let mut s = s.borrow_mut();
+            let now = std::time::Instant::now();
+            let start = *s.2.get_or_insert(now);
+            if now.duration_since(start).as_secs_f32() >= 1.0 {
+                if s.0 + s.1 > 0 {
+                    eprintln!("glide: {} from texture, {} drawn again", s.0, s.1);
+                }
+                *s = (0, 0, Some(now));
+            }
+        });
     }
 
     fn cache_key(cache: &Cache) -> usize {
@@ -1514,7 +1553,16 @@ pub(crate) mod glide {
         cache: &Cache,
         item_rc: &ItemRc,
         drawn: Option<(LogicalRect, LogicalRect)>,
+        count: bool,
     ) -> Option<(LogicalRect, LogicalRect)> {
+        STATS.with(|s| {
+            let mut s = s.borrow_mut();
+            if drawn.is_some() {
+                s.1 += 1;
+            } else if !count {
+                s.0 += 1;
+            }
+        });
         BOOKS.with(|b| {
             let mut b = b.borrow_mut();
             let book = b.entry(cache_key(cache)).or_default();
@@ -1562,6 +1610,7 @@ pub(crate) mod glide {
             });
             gone
         });
+        report();
         for group in gone {
             if let Some(item) = group.upgrade() {
                 cache.release(&item);
