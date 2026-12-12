@@ -488,12 +488,14 @@ def yt_proxy_start():
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
-            self.send_response(206 if m else 200)
+            # always a part with its Content-Range, even for the first
+            # request: told only "200", WebKit's player never asked for another
+            # part, and a seek past what was downloaded waited for minutes (12/12)
+            self.send_response(206)
             self.send_header("Content-Type", ent["type"])
             self.send_header("Accept-Ranges", "bytes")
             self.send_header("Content-Length", str(end - start + 1))
-            if m:
-                self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
             self.end_headers()
             if not body:
                 return
@@ -512,13 +514,14 @@ def yt_proxy_start():
                             pos += len(b)
                             # until yt-dlp's address is ready the first MBs
                             # are all there is: hand them out at ~100 kB/s
-                            # (twice a 360p video's rate) so the player never
+                            # (twice a 360p video's rate; 100 kB/s was barely above it
+                            # and the video stalled at each network hiccup, 12/12) so the player never
                             # sits waiting long enough to give up
                             # The first 1.2 MB go out at full speed: the
                             # player needs them to start (at 100 kB/s from
                             # byte 0 a video took 30 s to begin, 09/12)
                             if pos > 1200000 and ent.get("alt_pending") and not ent.get("alt_done"):
-                                time.sleep(len(b) / 100000)
+                                time.sleep(len(b) / 160000)
                 except (BrokenPipeError, ConnectionResetError):
                     return  # the player seeked or closed
                 except urllib.error.HTTPError as e:
