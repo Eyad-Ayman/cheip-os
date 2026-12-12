@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=30
+pkgrel=31
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -44,6 +44,8 @@ source="
 	gtaxl-dns.conf
 	gtaxl-dns-cache.conf
 	60-gtaxl-audio.conf
+	gtaxl-offcharge
+	gtaxl-offcharge.initd
 "
 
 build() {
@@ -75,6 +77,9 @@ package() {
 	install -Dm644 "$srcdir"/gtaxl-dns-cache.conf "$pkgdir"/etc/dnsmasq.d/cheip-cache.conf
 	# 16-bit sound: the I2S does not start in 24-bit (videos froze on their first frame)
 	install -Dm644 "$srcdir"/60-gtaxl-audio.conf "$pkgdir"/etc/alsa/conf.d/60-gtaxl-audio.conf
+	# plugged in while off: the battery on screen, nothing else starts
+	install -Dm755 "$srcdir"/gtaxl-offcharge "$pkgdir"/usr/libexec/gtaxl-offcharge
+	install -Dm755 "$srcdir"/gtaxl-offcharge.initd "$pkgdir"/etc/init.d/gtaxl-offcharge
 }
 
 sha512sums="
@@ -94,4 +99,6 @@ ff75ee538bcad60fba4ae0ff52df7f0e2b81d8d65d9642f65ac269501ee97d0b1cc6009cafd04e77
 59c027078a79e1f6e10f9bcb95a707136b4f73fdd2641f29243f48db9a5c47e468d3c10174e0f9075bf19d09ed14b1a4790fa282ed2613f138b0b9525df84d74  gtaxl-dns.conf
 0ef2251d4d0be1eeaa5beb10c470ceb1dcfda027717eed1722d020244080a3c8c6301b10503a14fcbf3fed6f87c7b55086bba069bfbc5e3d4e8b0fd58fffdf13  gtaxl-dns-cache.conf
 0220ec673fcffd74559a10232d53e3be83666c81614145b131a9ef752e9df44a626418e854b578f4b8b5e8c484ddc4207d4790b6221a69f8cff1c5ceabd9a392  60-gtaxl-audio.conf
+79fb6ee42e8d9df1091ee78061be006472cd52f57d9a02e59422d673d4873ce36ac5b5c2f753cab1beda1dae03e9d08d8eab1b75ac9f97f31eb73c15db95d942  gtaxl-offcharge
+885010cb3874f3106a83401e02dff2518ebe1d2af16a96938910ec2f01f491adb051a5b10b8064533eacc3d6d9f68989ee62b77aa07c12c5f48f1a3b5ccfeb09  gtaxl-offcharge.initd
 "
