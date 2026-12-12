@@ -124,11 +124,17 @@ pub(crate) fn wait_begin() {
         return;
     }
     let d = lap();
+    LAST_DRAW.with(|l| l.set(d));
     ACC.with(|a| {
         let mut a = a.borrow_mut();
         a.draw += d;
         a.draw_max = a.draw_max.max(d);
     });
+}
+
+thread_local! {
+    /// this frame's drawing time, for the slow-frame line
+    static LAST_DRAW: std::cell::Cell<Duration> = const { std::cell::Cell::new(Duration::ZERO) };
 }
 
 /// The screen took the frame before; the swap begins
@@ -161,6 +167,10 @@ pub(crate) fn presented() {
     let d = lap();
     let now = Instant::now();
     let total = T0.with(|t| t.take()).map(|t| now - t).unwrap_or_default();
+    // Cheip OS: each frame over 20 ms on its own line, to find what stalls
+    if total > Duration::from_millis(20) {
+        eprintln!("slow-frame: {:.1} ms, draw {:.1} ms", ms(total), ms(LAST_DRAW.with(|l| l.get())));
+    }
     ACC.with(|a| {
         let mut a = a.borrow_mut();
         if let Some(last) = a.last_frame

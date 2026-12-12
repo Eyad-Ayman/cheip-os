@@ -2174,9 +2174,11 @@ fn capture_app(ui: &AppWindow) {
         return;
     }
     let id = g.get_app_id().to_string();
+    let t0 = std::time::Instant::now();
     ui.global::<Shell>().set_capturing(true);
     let buf = ui.window().take_snapshot();
     ui.global::<Shell>().set_capturing(false);
+    let t_snap = t0.elapsed();
     let buf = match buf {
         Ok(b) => b,
         Err(e) => {
@@ -2192,14 +2194,17 @@ fn capture_app(ui: &AppWindow) {
     if w < 3 || h < 3 {
         return;
     }
-    let (tw, th) = (w / 3, h / 3);
+    // a third of the size on a phone; half on a tablet-sized screen, where
+    // a third (400 x 640 on the SM-T585) opened every app blurred (12/12)
+    let f = if w.max(h) >= 1600 { 2 } else { 3 };
+    let (tw, th) = (w / f, h / f);
     let src = buf.as_slice();
     let mut out = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(tw as u32, th as u32);
     let dst = out.make_mut_slice();
     for y in 0..th {
         for x in 0..tw {
-            // average of a 2x2 block inside each 3x3 cell: smooth enough, cheap
-            let (sx, sy) = (x * 3, y * 3);
+            // average of a 2x2 block inside each cell: smooth enough, cheap
+            let (sx, sy) = (x * f, y * f);
             let p = |dx: usize, dy: usize| src[(sy + dy) * w + sx + dx];
             let (a, b, c, d) = (p(0, 0), p(1, 0), p(0, 1), p(1, 1));
             let avg = |f: fn(&slint::Rgba8Pixel) -> u8| ((f(&a) as u16 + f(&b) as u16 + f(&c) as u16 + f(&d) as u16) / 4) as u8;
@@ -2221,7 +2226,12 @@ fn capture_app(ui: &AppWindow) {
         });
         thread_local! { static SHOT_LOGS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) }; }
         if SHOT_LOGS.with(|c| { let n = c.get(); c.set(n + 1); n < 5 }) {
-            eprintln!("recents: picture of {id} {w}x{h}, lit {}%", lit * 7 * 100 / (tw * th).max(1));
+            eprintln!(
+                "recents: picture of {id} {w}x{h} -> {tw}x{th}, lit {}%, snapshot {} ms, all {} ms",
+                lit * 7 * 100 / (tw * th).max(1),
+                t_snap.as_millis(),
+                t0.elapsed().as_millis()
+            );
         }
     }
     if lit * 7 < tw * th / 50 {
