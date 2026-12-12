@@ -1198,7 +1198,23 @@ impl ItemRenderer for SkiaItemRenderer<'_> {
             if glide::enabled() && !opacity_item.wraps_backdrop_blur() && self.glide_fits(item_rc) {
                 return self.glide(item_rc, opacity * self.current_state.alpha);
             }
+            // Cheip OS: the layer only as big as the group's content. Without
+            // bounds Skia sized every layer to the whole clip (the screen): a
+            // faded 44 px icon cost a full-screen texture cleared, drawn and
+            // blended each frame
+            let window_adapter_b = WindowInner::from_pub(self.window).window_adapter();
+            let reach = i_slint_core::item_rendering::item_children_bounding_rect(item_rc, &window_adapter_b)
+                .union(&LogicalRect::from_size(_size));
+            let bounds = skia_safe::Rect::from_xywh(
+                (reach.origin.x * self.scale_factor.get()).floor(),
+                (reach.origin.y * self.scale_factor.get()).floor(),
+                (reach.size.width * self.scale_factor.get()).ceil() + 1.0,
+                (reach.size.height * self.scale_factor.get()).ceil() + 1.0,
+            );
             let mut layer = skia_safe::canvas::SaveLayerRec::default();
+            if !opacity_item.wraps_backdrop_blur() {
+                layer = layer.bounds(&bounds);
+            }
             let paint = if opacity_item.wraps_backdrop_blur() {
                 // Skia's backdrop filter only reads the layer it's drawn into.
                 layer = layer.flags(skia_safe::canvas::SaveLayerFlags::INIT_WITH_PREVIOUS);
