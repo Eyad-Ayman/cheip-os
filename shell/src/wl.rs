@@ -511,7 +511,9 @@ impl XdgShellHandler for State {
             s.data_map.get::<XdgToplevelSurfaceData>().and_then(|d| d.lock().ok().and_then(|d| d.app_id.clone()))
         })
         .unwrap_or_default();
-        if app_id == "org.cheipos.web" && web_lowres() {
+        // any case: GTK names Cheip Web "org.cheipos.Web" (its application id),
+        // so "Faster pages" never applied (12/12)
+        if app_id.eq_ignore_ascii_case("org.cheipos.web") && web_lowres() {
             with_states(surface.wl_surface(), |s| {
                 smithay::wayland::compositor::send_surface_state(surface.wl_surface(), s, 1, Transform::Normal);
             });
@@ -1436,7 +1438,10 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
             let mut state = State {
                 dmabuf,
                 _dmabuf_global: dmabuf_global,
-                compositor: CompositorState::new::<State>(&dh),
+                // version 6: preferred_buffer_scale reaches the apps, so Cheip
+                // Web's "Faster pages" (scale 1, see app_id_changed) can work;
+                // with version 5 send_surface_state sent nothing (12/12)
+                compositor: CompositorState::new_v6::<State>(&dh),
                 xdg: XdgShellState::new::<State>(&dh),
                 // ARGB8888 and XRGB8888 are always there; the RGBA-ordered
                 // ones too, so an app that draws RGBA (Android, some GL
