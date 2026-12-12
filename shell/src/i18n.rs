@@ -51,6 +51,11 @@ pub fn set(lang: &str) {
     let _ = slint::select_bundled_translation(if found.is_some() { lang } else { "" });
 }
 
+/// The current language is written right to left
+pub fn rtl() -> bool {
+    matches!(current().as_str(), "ar" | "he" | "fa" | "ur")
+}
+
 /// The current language code ("en" when none is set)
 pub fn current() -> String {
     CUR.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(c, _)| c.clone()).unwrap_or_else(|| "en".into())
