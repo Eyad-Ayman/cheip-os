@@ -231,3 +231,14 @@
 		rotation = <90>;
 	};
 };
+
+/*
+ * Core power-down, under test (deep sleep): present but off at boot
+ * (patch 0003), so this boots exactly as without it. Turned on from
+ * userspace, after the PMU CPU options are set as the vendor kernel does
+ * (S5E7870-syspwr.c, init_pmu_cpu_option), one core at a time
+ */
+&cpu_sleep {
+	status = "okay";
+	cheip,off-at-boot;
+};
