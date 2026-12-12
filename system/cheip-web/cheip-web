@@ -1194,9 +1194,14 @@ class Engine(Gtk.ApplicationWindow):
         return self.ensure_view(self.cur)
 
     def on_create(self, view, action):
+        # A link that opens a new tab: made once this signal is over. Made
+        # inside it, the new page could unload the page that asked for it
+        # (only one or two pages stay live) while WebKit was still in that
+        # page's call, and the browser hung on new links (12/12)
         req = action.get_request()
-        if req is not None:
-            self.new_tab(req.get_uri())
+        uri = req.get_uri() if req is not None else ""
+        if uri and uri != "about:blank":
+            GLib.idle_add(lambda: self.new_tab(uri) and False)
         return None
 
     # ---- downloads ----

@@ -790,6 +790,24 @@ fn android_sleep_empty() {
         if ANDROID_FROZEN.load(Ordering::Relaxed) && SLEEP_EPOCH.load(Ordering::Relaxed) == epoch {
             let mb = crate::system::page_out_android();
             eprintln!("android: asleep for 3 minutes, its memory ({mb} MB of mappings) sent to the compressed swap");
+        } else {
+            return;
+        }
+        // 15 minutes asleep with no Android app opened: shut down for good.
+        // Frozen it still held ~250 MB in RAM and ~370 MB of swap on the
+        // 2 GB tablet (12/12); the next Android app starts it again
+        // (ensure_android). Not with "Ready at start" on, which asks for it
+        std::thread::sleep(std::time::Duration::from_secs(12 * 60));
+        if ANDROID_FROZEN.load(Ordering::Relaxed)
+            && SLEEP_EPOCH.load(Ordering::Relaxed) == epoch
+            && !ANDROID_SHOWN.load(Ordering::Relaxed)
+            && !android_pending()
+            && !std::path::Path::new(ANDROID_WARM).exists()
+            && android_session()
+        {
+            eprintln!("android: asleep for 15 minutes, shut down to free its memory");
+            crate::system::helper(&["android", "stop"]);
+            ANDROID_FROZEN.store(false, Ordering::Relaxed);
         }
     });
 }

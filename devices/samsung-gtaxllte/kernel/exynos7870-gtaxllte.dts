@@ -203,3 +203,15 @@
 		memory-region = <&cp_mem>;
 	};
 };
+
+/*
+ * The vibration motor: Samsung's sec_vib switched it with an external LDO
+ * whose enable is gpd1-1 (exynos7870-gtaxl_common.dtsi), so a plain GPIO
+ * vibrator. Without it the tablet had no motor at all (12/12).
+ */
+/ {
+	vibrator {
+		compatible = "gpio-vibrator";
+		enable-gpios = <&gpd1 1 GPIO_ACTIVE_HIGH>;
+	};
+};
