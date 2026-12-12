@@ -358,6 +358,7 @@ case "${1:-}" in
 				RP=$(cat /run/cheip-android-route.pid 2>/dev/null || true)
 				if ! ip rule >/dev/null 2>&1 && ! { [ -n "$RP" ] && kill -0 "$RP" 2>/dev/null; }; then
 					(
+						trap '' HUP
 						A="lxc-attach -P /var/lib/waydroid/lxc -n waydroid --clear-env --"
 						i=0
 						while [ $i -lt 2880 ]; do
