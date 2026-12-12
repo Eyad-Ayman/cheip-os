@@ -515,6 +515,10 @@ impl XdgShellHandler for State {
         // so "Faster pages" never applied (12/12)
         if app_id.eq_ignore_ascii_case("org.cheipos.web") && web_lowres() {
             with_states(surface.wl_surface(), |s| {
+                // smithay takes 1 as what the app already knows and sends
+                // nothing for it, while the app draws at the output's 2: say 2
+                // first, so the 1 that follows goes out (12/12)
+                smithay::wayland::compositor::send_surface_state(surface.wl_surface(), s, SCALE, Transform::Normal);
                 smithay::wayland::compositor::send_surface_state(surface.wl_surface(), s, 1, Transform::Normal);
             });
         }
