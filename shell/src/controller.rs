@@ -4160,7 +4160,11 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
     if st.borrow().live {
         std::thread::spawn(|| {
             std::thread::sleep(std::time::Duration::from_secs(40));
-            sys::helper(&["i2cscan"]);
+            // CHEIP_NO_I2CSCAN (the gtaxllte tablet): the scan also reads the
+            // touch controller's bus, 40 s after every start, while in use
+            if std::env::var_os("CHEIP_NO_I2CSCAN").is_none() {
+                sys::helper(&["i2cscan"]);
+            }
             let pending = ["ds-booted", "oc-gpu-booted"].iter().any(|f| std::path::Path::new(&format!("/var/lib/cheip/{f}")).exists());
             if pending {
                 std::thread::sleep(std::time::Duration::from_secs(560));
