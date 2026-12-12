@@ -263,7 +263,8 @@ export struct WlLayer { x: length, y: length, w: length, h: length, img: image }
 
 export global Shell {
     // test switches for frame timing (CHEIP_ANIM_EXP, bits): 1 square window,
-    // 2 no clip, 4 no dim layer, 8 no home under a moving window, 16 no window content
+    // 2 no clip, 4 no dim layer, 8 no home under a moving window, 16 no window content,
+    // 32 dim layer instead of the home's opacity
     in property <int> anim-exp: 0;
     // Short vibration for system buttons
     callback haptic();

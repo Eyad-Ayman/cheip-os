@@ -170,6 +170,9 @@ export component AppWindow inherits Window {
     cache-rendering-hint: Shell.rotating;
     animate transform-rotation { duration: Shell.rot-snap ? 0ms : 360ms; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
     animate transform-scale { duration: Shell.rot-snap ? 0ms : 360ms; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+    // How much the home is dimmed under an app window (0..0.85)
+    property <float> dim-a: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.85 * (1 - root.drag-p) : 0;
+    animate dim-a { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
     home := HomeScreen {
         width: root.width; height: root.height; inset: root.bottom-h; inset-r: root.side-w;
         shown: Shell.screen == ScreenId.home && !Shell.app-open;
@@ -178,7 +181,13 @@ export component AppWindow inherits Window {
         // under it does not change: drawn once into a texture, then one
         // full-screen quad a frame instead of every icon, label and card
         // (the Mali-T830 at 1200 x 1920 spent 15 to 30 ms a frame, 12/12)
-        cache-rendering-hint: (host.t > 0.002 && (host.t < 0.999 || root.dragging || host.dp > 0.001));
+        property <bool> held: host.t > 0.002 && (host.t < 0.999 || root.dragging || host.dp > 0.001);
+        cache-rendering-hint: self.held;
+        // The dim under a moving window is the home's own opacity over the
+        // window's surface colour (the same blend): the held texture drawn
+        // once with alpha instead of a full-screen translucent rectangle on
+        // top of it (5 ms a frame on the Mali-T830, 12/12)
+        opacity: self.held && Math.mod(Math.floor(Shell.anim-exp / 32), 2) == 0 ? 1 - root.dim-a : 1;
         // Never paint the home behind a full-screen app: the app is opaque and
         // covers it, and a translucent home is a full-screen layer to blend.
         // Lite hides it at once; on the GPU only once the window has fully grown
@@ -199,10 +208,8 @@ export component AppWindow inherits Window {
     // blend it back, every frame of every app animation
     Rectangle {
         width: root.width; height: root.height;
-        property <float> a: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.85 * (1 - root.drag-p) : 0;
-        animate a { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
-        background: Theme.surface.with-alpha(self.a);
-        visible: self.a > 0.01 && home.visible && Math.mod(Math.floor(Shell.anim-exp / 4), 2) == 0;
+        background: Theme.surface.with-alpha(root.dim-a);
+        visible: root.dim-a > 0.01 && home.visible && !(home.held && Math.mod(Math.floor(Shell.anim-exp / 32), 2) == 0) && Math.mod(Math.floor(Shell.anim-exp / 4), 2) == 0;
     }
 
     // Below the app window: the window shrinks over it into its card
@@ -253,7 +260,11 @@ export component AppWindow inherits Window {
         height: self.from-h + (self.card-h - self.from-h) * self.t;
         border-radius: Math.mod(Shell.anim-exp, 2) == 1 ? 0px : (Shell.from-h >= 0px ? 20px : Shell.from-size * 0.4) * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
         visible: root.awake && self.t > 0.002;
-        clip: Math.mod(Math.floor(Shell.anim-exp / 2), 2) == 0;
+        // A rounded clip makes every pixel inside the window pay for the
+        // corners (6 ms a frame at full size on the Mali-T830, 12/12): only
+        // while the corners show. What it holds while moving (picture,
+        // splash) is the window's own size, nothing spills out
+        clip: Math.mod(Math.floor(Shell.anim-exp / 2), 2) == 0 && self.border-radius >= 3px;
         background: Theme.surface;
 
         // While the window moves (opening, closing, the swipe) draw the app's
