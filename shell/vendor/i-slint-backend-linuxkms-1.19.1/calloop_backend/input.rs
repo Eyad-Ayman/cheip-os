@@ -246,6 +246,10 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
         }
 
         self.libinput.dispatch()?;
+        // Cheip OS (CHEIP_FRAME_STATS): touch timing
+        let handle_start = std::time::Instant::now();
+        let mut touch_times: Vec<u64> = Vec::new();
+        let read_us = clock_gettime(ClockId::CLOCK_MONOTONIC).map(|t| t.num_microseconds() as u64).unwrap_or(0);
 
         let Some(adapter) = self.window.borrow().clone() else {
             return Ok(calloop::PostAction::Continue);
@@ -373,6 +377,7 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                         );
                         let pos = LogicalPosition::new(tx, ty);
                         let slot = touch_down_event.slot().unwrap_or(0) as i32;
+                        touch_times.push(touch_down_event.time_usec());
                         touch_hook(0, slot, tx, ty);
                         set_touch_pos(&mut self.last_touch_positions, slot, pos);
                         window.dispatch_event(WindowEvent::internal(InternalEvent::Touch {
@@ -407,6 +412,7 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                         );
                         let pos = LogicalPosition::new(tx, ty);
                         let slot = touch_motion_event.slot().unwrap_or(0) as i32;
+                        touch_times.push(touch_motion_event.time_usec());
                         touch_hook(1, slot, tx, ty);
                         set_touch_pos(&mut self.last_touch_positions, slot, pos);
                         window.dispatch_event(WindowEvent::internal(InternalEvent::Touch {
@@ -490,6 +496,9 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                 _ => {}
             }
             //println!("Got event: {:?}", event);
+        }
+        if !touch_times.is_empty() {
+            crate::frame_stats::touches(&touch_times, read_us, handle_start.elapsed());
         }
 
         Ok(calloop::PostAction::Continue)

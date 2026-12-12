@@ -6,6 +6,10 @@
 //   wait    CPU waiting for the screen to take the frame before
 //   swap    eglSwapBuffers (Mesa hands the frame to the GPU)
 //   present the buffer locked, wrapped and flipped (or queued)
+//   touch   touch events in that second; age: from the touch panel's
+//           interrupt (kernel time) to the shell reading it; handle: the
+//           shell's time on them; to screen: from the touch to the flip of
+//           the first frame drawn after it
 //   gpu     GPU time per frame (panfrost fdinfo; the driver's profiling
 //           switch goes on with this setting)
 // A quiet screen (no frame for 300 ms) closes the second early, so the
@@ -44,6 +48,14 @@ struct Acc {
     last_frame: Option<Instant>,
     /// GPU engine times (fragment, vertex-tiler) when the second began
     gpu: Option<(u64, u64)>,
+    touches: u32,
+    age_us: u64,
+    age_max_us: u64,
+    handle: Duration,
+    handle_max: Duration,
+    to_screen_us: u64,
+    to_screen_max_us: u64,
+    to_screen_n: u32,
 }
 
 thread_local! {
@@ -51,6 +63,36 @@ thread_local! {
     static T0: Cell<Option<Instant>> = const { Cell::new(None) };
     static MARK: Cell<Option<Instant>> = const { Cell::new(None) };
     static GPU_FD: Cell<Option<i32>> = const { Cell::new(None) };
+    /// the oldest touch (kernel µs) not yet in a frame
+    static TOUCH_WAITING: Cell<Option<u64>> = const { Cell::new(None) };
+    /// per frame presented and not yet flipped: the touch it answers
+    static IN_FLIGHT: RefCell<std::collections::VecDeque<Option<u64>>> = RefCell::new(Default::default());
+}
+
+/// Touch events handled: how many, their kernel times (µs, CLOCK_MONOTONIC)
+/// against `now_us`, and how long the handling took
+pub(crate) fn touches(times_us: &[u64], now_us: u64, handle: Duration) {
+    if !enabled() || times_us.is_empty() {
+        return;
+    }
+    if let Some(&first) = times_us.iter().min() {
+        TOUCH_WAITING.with(|w| {
+            if w.get().is_none() {
+                w.set(Some(first));
+            }
+        });
+    }
+    ACC.with(|a| {
+        let mut a = a.borrow_mut();
+        for &t in times_us {
+            let age = now_us.saturating_sub(t);
+            a.age_us += age;
+            a.age_max_us = a.age_max_us.max(age);
+        }
+        a.touches += times_us.len() as u32;
+        a.handle += handle;
+        a.handle_max = a.handle_max.max(handle);
+    });
 }
 
 fn lap() -> Duration {
@@ -66,6 +108,14 @@ pub(crate) fn frame_begin() {
     let now = Instant::now();
     T0.with(|t| t.set(Some(now)));
     MARK.with(|m| m.set(Some(now)));
+    let touch = TOUCH_WAITING.with(|w| w.take());
+    IN_FLIGHT.with(|q| {
+        let mut q = q.borrow_mut();
+        if q.len() > 8 {
+            q.clear(); // flips lost (a mode change): start over
+        }
+        q.push_back(touch);
+    });
 }
 
 /// Drawing done, the wait for the screen begins
@@ -143,8 +193,17 @@ pub(crate) fn flip(at: Duration) {
         return;
     }
     let period = 1_000_000.0 / crate::display::panel_refresh_hz().max(1) as f64;
+    let touch = IN_FLIGHT.with(|q| q.borrow_mut().pop_front()).flatten();
     ACC.with(|a| {
         let mut a = a.borrow_mut();
+        if let Some(t) = touch {
+            let lat = (at.as_micros() as u64).saturating_sub(t);
+            if lat < 2_000_000 {
+                a.to_screen_us += lat;
+                a.to_screen_max_us = a.to_screen_max_us.max(lat);
+                a.to_screen_n += 1;
+            }
+        }
         if let Some(last) = a.last_flip.replace(at) {
             let n = (at.saturating_sub(last).as_micros() as f64 / period).round() as u32;
             match n {
@@ -205,8 +264,23 @@ fn print(a: &mut Acc, end: Instant) -> Option<(u64, u64)> {
             ),
             _ => "gpu ?".into(),
         };
+        let touch = if a.touches > 0 {
+            let tn = a.to_screen_n.max(1) as f64;
+            format!(
+                " | touch {} ev, age {:.1} (max {:.1}) handle {:.2} (max {:.1}) to screen {:.1} (max {:.1}) ms",
+                a.touches,
+                a.age_us as f64 / 1e3 / a.touches as f64,
+                a.age_max_us as f64 / 1e3,
+                ms(a.handle) / a.touches as f64,
+                ms(a.handle_max),
+                a.to_screen_us as f64 / 1e3 / tn,
+                a.to_screen_max_us as f64 / 1e3,
+            )
+        } else {
+            String::new()
+        };
         eprintln!(
-            "frame-stats: {} frames in {:.2}s, flips 1v {} 2v {} 3v {} 4v+ {} | cpu draw {:.1} (max {:.1}) wait {:.1} (max {:.1}) swap {:.1} present {:.1} ms, longest {:.1} | {}",
+            "frame-stats: {} frames in {:.2}s, flips 1v {} 2v {} 3v {} 4v+ {} | cpu draw {:.1} (max {:.1}) wait {:.1} (max {:.1}) swap {:.1} present {:.1} ms, longest {:.1} | {}{}",
             a.frames,
             span.as_secs_f64(),
             a.flips[0],
@@ -220,7 +294,8 @@ fn print(a: &mut Acc, end: Instant) -> Option<(u64, u64)> {
             ms(a.swap) / n,
             ms(a.present) / n,
             ms(a.total_max),
-            gpu
+            gpu,
+            touch
         );
     }
     let last_flip = a.last_flip;
