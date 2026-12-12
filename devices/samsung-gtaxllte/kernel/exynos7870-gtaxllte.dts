@@ -215,3 +215,19 @@
 		enable-gpios = <&gpd1 1 GPIO_ACTIVE_HIGH>;
 	};
 };
+
+/*
+ * Both cameras came out upside down in the Camera app (12/12): the mounting
+ * the SM-T580 tree gives them is off by half a turn on this tablet
+ */
+&hsi2c3 {
+	camera@30 {
+		rotation = <270>;
+	};
+};
+
+&hsi2c1 {
+	camera@37 {
+		rotation = <90>;
+	};
+};
