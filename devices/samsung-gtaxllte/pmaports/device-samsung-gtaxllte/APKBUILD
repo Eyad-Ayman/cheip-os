@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=31
+pkgrel=32
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -46,6 +46,7 @@ source="
 	60-gtaxl-audio.conf
 	gtaxl-offcharge
 	gtaxl-offcharge.initd
+	cheip-sleep
 "
 
 build() {
@@ -80,6 +81,8 @@ package() {
 	# plugged in while off: the battery on screen, nothing else starts
 	install -Dm755 "$srcdir"/gtaxl-offcharge "$pkgdir"/usr/libexec/gtaxl-offcharge
 	install -Dm755 "$srcdir"/gtaxl-offcharge.initd "$pkgdir"/etc/init.d/gtaxl-offcharge
+	# sleep with the screen off (shell/src/ctl_sleep.rs), s2idle
+	install -Dm755 "$srcdir"/cheip-sleep "$pkgdir"/usr/libexec/cheip/cheip-sleep
 }
 
 sha512sums="
@@ -101,4 +104,5 @@ ff75ee538bcad60fba4ae0ff52df7f0e2b81d8d65d9642f65ac269501ee97d0b1cc6009cafd04e77
 0220ec673fcffd74559a10232d53e3be83666c81614145b131a9ef752e9df44a626418e854b578f4b8b5e8c484ddc4207d4790b6221a69f8cff1c5ceabd9a392  60-gtaxl-audio.conf
 79fb6ee42e8d9df1091ee78061be006472cd52f57d9a02e59422d673d4873ce36ac5b5c2f753cab1beda1dae03e9d08d8eab1b75ac9f97f31eb73c15db95d942  gtaxl-offcharge
 885010cb3874f3106a83401e02dff2518ebe1d2af16a96938910ec2f01f491adb051a5b10b8064533eacc3d6d9f68989ee62b77aa07c12c5f48f1a3b5ccfeb09  gtaxl-offcharge.initd
+d9cc816d92d440a74852173521579e09a191bc5f1aac4cd409b06320e850018f92b649850929a489e8b42ee6854ad571c0edb5282d92c98b9edb21260815c03b  cheip-sleep
 "
