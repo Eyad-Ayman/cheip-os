@@ -2,13 +2,12 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: ar\n"
-"Project-Id-Version: cheip-shell\n"
 
-#: shell/ui/appopts.slint:86 shell/ui/settings.slint:364
+#: shell/ui/appopts.slint:86 shell/ui/settings.slint:366
 msgid "Version "
 msgstr "الإصدار "
 
-#: shell/ui/appopts.slint:90 shell/ui/files.slint:720 shell/ui/screens.slint:2322
+#: shell/ui/appopts.slint:90 shell/ui/files.slint:720 shell/ui/screens.slint:2334
 msgid "Install"
 msgstr "تثبيت"
 
@@ -20,7 +19,7 @@ msgstr "تحديث"
 msgid "Store page"
 msgstr "صفحة المتجر"
 
-#: shell/ui/appopts.slint:93 shell/ui/screens.slint:1656
+#: shell/ui/appopts.slint:93 shell/ui/screens.slint:1663
 msgid "Remove"
 msgstr "إزالة"
 
@@ -119,7 +118,7 @@ msgstr "إلغاء"
 msgid "Save"
 msgstr "حفظ"
 
-#: shell/ui/apps.slint:319 shell/ui/screens.slint:707 shell/ui/screens.slint:1524
+#: shell/ui/apps.slint:319 shell/ui/screens.slint:709 shell/ui/screens.slint:1531
 msgid "Notes"
 msgstr "الملاحظات"
 
@@ -175,7 +174,7 @@ msgstr "عنصر واحد مُنجز"
 msgid " ticked items"
 msgstr " عناصر مُنجزة"
 
-#: shell/ui/apps.slint:592
+#: shell/ui/apps.slint:594
 msgid "Starting camera…"
 msgstr "جارٍ تشغيل الكاميرا…"
 
@@ -187,7 +186,7 @@ msgstr "جارٍ الاتصال…"
 msgid "LIVE"
 msgstr "مباشر"
 
-#: shell/ui/audio.slint:123 shell/ui/screens.slint:705 apps/novagram/src/tg.rs:348
+#: shell/ui/audio.slint:123 shell/ui/screens.slint:707 apps/novagram/src/tg.rs:348
 msgid "Music"
 msgstr "الموسيقى"
 
@@ -243,7 +242,7 @@ msgstr "ابحث أو اكتب عنوانًا"
 msgid "Browse the web"
 msgstr "تصفح الويب"
 
-#: shell/ui/browser.slint:125 shell/src/ctl_settings.rs:761
+#: shell/ui/browser.slint:125 shell/src/ctl_settings.rs:762
 msgid "Shortcuts"
 msgstr "اختصارات"
 
@@ -279,7 +278,7 @@ msgstr "لا توجد منبهات"
 msgid "Add a city"
 msgstr "إضافة مدينة"
 
-#: shell/ui/clock.slint:448 shell/ui/setup.slint:111 shell/src/ctl_settings.rs:867
+#: shell/ui/clock.slint:448 shell/ui/setup.slint:111 shell/src/ctl_settings.rs:868
 msgid "Time zone"
 msgstr "المنطقة الزمنية"
 
@@ -299,7 +298,7 @@ msgstr "لا توجد مدينة بهذا الاسم"
 msgid "Clock"
 msgstr "الساعة"
 
-#: shell/ui/clock.slint:491 shell/ui/clock.slint:517 shell/ui/screens.slint:2271
+#: shell/ui/clock.slint:491 shell/ui/clock.slint:517 shell/ui/screens.slint:2283
 msgid "Timer"
 msgstr "المؤقت"
 
@@ -315,11 +314,11 @@ msgstr "إيقاف"
 msgid "Snooze"
 msgstr "غفوة"
 
-#: shell/ui/data.slint:894 shell/ui/files.slint:142 apps/code/ui/app.slint:282
+#: shell/ui/data.slint:915 shell/ui/files.slint:142 apps/code/ui/app.slint:282
 msgid "Files"
 msgstr "الملفات"
 
-#: shell/ui/data.slint:1025 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
+#: shell/ui/data.slint:1046 shell/ui/settings.slint:283 shell/ui/webchrome.slint:277
 msgid "Settings"
 msgstr "الإعدادات"
 
@@ -335,7 +334,7 @@ msgstr "وضع هادئ لـ "
 msgid ". One big clock, the apps you choose, calls and messages. Nothing else."
 msgstr ". ساعة كبيرة والتطبيقات التي تختارها والمكالمات والرسائل. لا شيء غير ذلك."
 
-#: shell/ui/detox.slint:232 shell/ui/settings.slint:318 shell/src/ctl_settings.rs:700
+#: shell/ui/detox.slint:232 shell/ui/settings.slint:320 shell/src/ctl_settings.rs:701
 msgid "Apps"
 msgstr "التطبيقات"
 
@@ -379,7 +378,7 @@ msgstr "ابدأ ديتوكس"
 msgid "Apps in Detox"
 msgstr "التطبيقات في ديتوكس"
 
-#: shell/ui/detox.slint:352 shell/ui/files.slint:714 shell/ui/screens.slint:1006
+#: shell/ui/detox.slint:352 shell/ui/files.slint:714 shell/ui/screens.slint:1013
 msgid "Done"
 msgstr "تم"
 
@@ -391,7 +390,7 @@ msgstr "استمر في الضغط للخروج"
 msgid "Tap for the night clock, hold to leave"
 msgstr "اضغط للساعة الليلية، واضغط مطولًا للخروج"
 
-#: shell/ui/files.slint:87 shell/ui/phone.slint:426 shell/ui/settings.slint:1176
+#: shell/ui/files.slint:87 shell/ui/phone.slint:426 shell/ui/settings.slint:1178
 msgid "Name"
 msgstr "الاسم"
 
@@ -495,7 +494,7 @@ msgstr "مجلد جديد"
 msgid "No preview for this file type"
 msgstr "لا توجد معاينة لهذا النوع من الملفات"
 
-#: shell/ui/files.slint:717 shell/ui/settings.slint:859 shell/ui/store.slint:35
+#: shell/ui/files.slint:717 shell/ui/settings.slint:861 shell/ui/store.slint:35
 msgid "Open"
 msgstr "فتح"
 
@@ -599,7 +598,7 @@ msgstr "Gmail وiCloud وLibero وYahoo وAruba وأي بريد يدعم IMAP."
 msgid "Email address"
 msgstr "البريد الإلكتروني"
 
-#: shell/ui/mail.slint:87 shell/ui/settings.slint:434
+#: shell/ui/mail.slint:87 shell/ui/settings.slint:436
 msgid "Password"
 msgstr "كلمة المرور"
 
@@ -739,63 +738,63 @@ msgstr "ماذا يفعل "
 msgid " is doing, updated every few seconds"
 msgstr " ، يتحدث كل بضع ثوانٍ"
 
-#: shell/ui/main.slint:124 shell/ui/settings.slint:360 shell/ui/splash.slint:74
+#: shell/ui/main.slint:124 shell/ui/settings.slint:362 shell/ui/splash.slint:74
 msgid "Cheip OS"
 msgstr "Cheip OS"
 
-#: shell/ui/main.slint:738
+#: shell/ui/main.slint:770
 msgid "Write an answer"
 msgstr "اكتب ردًا"
 
-#: shell/ui/main.slint:946
+#: shell/ui/main.slint:978
 msgid "Power off"
 msgstr "إيقاف التشغيل"
 
-#: shell/ui/main.slint:947 shell/ui/screens.slint:2322
+#: shell/ui/main.slint:979 shell/ui/screens.slint:2334
 msgid "Restart"
 msgstr "إعادة التشغيل"
 
-#: shell/ui/main.slint:948
+#: shell/ui/main.slint:980
 msgid "Lock"
 msgstr "قفل"
 
-#: shell/ui/main.slint:975
+#: shell/ui/main.slint:1007
 msgid "Restarting"
 msgstr "جارٍ إعادة التشغيل"
 
-#: shell/ui/main.slint:975
+#: shell/ui/main.slint:1007
 msgid "Powering off"
 msgstr "جارٍ إيقاف التشغيل"
 
-#: shell/ui/main.slint:994 shell/ui/screens.slint:2312 shell/ui/settings.slint:333
+#: shell/ui/main.slint:1026 shell/ui/screens.slint:2324 shell/ui/settings.slint:335
 msgid "Cheip OS "
 msgstr "Cheip OS "
 
-#: shell/ui/main.slint:994
+#: shell/ui/main.slint:1026
 msgid " is ready"
 msgstr " جاهز"
 
-#: shell/ui/main.slint:999
+#: shell/ui/main.slint:1031
 msgid "Restart the "
 msgstr "أعد تشغيل "
 
-#: shell/ui/main.slint:999
+#: shell/ui/main.slint:1031
 msgid " to finish the update. Your apps and data stay as they are."
 msgstr " لإكمال التحديث. تطبيقاتك وبياناتك تبقى كما هي."
 
-#: shell/ui/main.slint:1004
+#: shell/ui/main.slint:1036
 msgid "Later"
 msgstr "لاحقًا"
 
-#: shell/ui/main.slint:1005 shell/ui/settings.slint:821
+#: shell/ui/main.slint:1037 shell/ui/settings.slint:823
 msgid "Restart now"
 msgstr "إعادة التشغيل الآن"
 
-#: shell/ui/main.slint:1027 shell/ui/screens.slint:964
+#: shell/ui/main.slint:1059 shell/ui/screens.slint:971
 msgid "Charging · "
 msgstr "جارٍ الشحن · "
 
-#: shell/ui/main.slint:1027 shell/ui/screens.slint:703 shell/ui/screens.slint:964
+#: shell/ui/main.slint:1059 shell/ui/screens.slint:705 shell/ui/screens.slint:971
 msgid "Charging"
 msgstr "جارٍ الشحن"
 
@@ -895,7 +894,7 @@ msgstr " محادثات؟"
 msgid "All their messages go. This can't be undone"
 msgstr "ستُحذف كل رسائلها. لا يمكن التراجع عن هذا"
 
-#: shell/ui/phone.slint:141 shell/src/controller.rs:138 shell/src/system.rs:768
+#: shell/ui/phone.slint:141 shell/src/controller.rs:138 shell/src/system.rs:798
 msgid "Phone"
 msgstr "الهاتف"
 
@@ -1199,979 +1198,979 @@ msgstr "أدخل رمز PIN"
 msgid "Draw your pattern"
 msgstr "ارسم نمطك"
 
-#: shell/ui/screens.slint:453
+#: shell/ui/screens.slint:455
 msgid "Detox on"
 msgstr "ديتوكس مفعّل"
 
-#: shell/ui/screens.slint:470
+#: shell/ui/screens.slint:472
 msgid "Unlock to see it"
 msgstr "افتح القفل لرؤيته"
 
-#: shell/ui/screens.slint:504
+#: shell/ui/screens.slint:506
 msgid "Unlock to open it"
 msgstr "افتح القفل لفتحه"
 
-#: shell/ui/screens.slint:504
+#: shell/ui/screens.slint:506
 msgid "Swipe up to unlock"
 msgstr "اسحب لأعلى لفتح القفل"
 
-#: shell/ui/screens.slint:567 shell/ui/screens.slint:713
+#: shell/ui/screens.slint:569 shell/ui/screens.slint:715
 msgid "No events"
 msgstr "لا توجد أحداث"
 
-#: shell/ui/screens.slint:568 shell/ui/screens.slint:712
+#: shell/ui/screens.slint:570 shell/ui/screens.slint:714
 msgid "Nothing playing"
 msgstr "لا شيء قيد التشغيل"
 
-#: shell/ui/screens.slint:569
+#: shell/ui/screens.slint:571
 msgid "of "
 msgstr "من "
 
-#: shell/ui/screens.slint:569
+#: shell/ui/screens.slint:571
 msgid " MB, Android "
 msgstr " ميجابايت، أندرويد "
 
-#: shell/ui/screens.slint:703 shell/ui/screens.slint:1526 shell/ui/screens.slint:1587
+#: shell/ui/screens.slint:705 shell/ui/screens.slint:1533 shell/ui/screens.slint:1594
 msgid "Memory"
 msgstr "الذاكرة"
 
-#: shell/ui/screens.slint:703 shell/ui/screens.slint:1525 shell/ui/screens.slint:1588
+#: shell/ui/screens.slint:705 shell/ui/screens.slint:1532 shell/ui/screens.slint:1595
 msgid "Battery"
 msgstr "البطارية"
 
-#: shell/ui/screens.slint:704 shell/ui/screens.slint:1527 shell/ui/settings.slint:321
+#: shell/ui/screens.slint:706 shell/ui/screens.slint:1534 shell/ui/settings.slint:323
 msgid "Storage"
 msgstr "التخزين"
 
-#: shell/ui/screens.slint:704 shell/ui/screens.slint:1520 shell/ui/screens.slint:1585
+#: shell/ui/screens.slint:706 shell/ui/screens.slint:1527 shell/ui/screens.slint:1592
 msgid "Weather"
 msgstr "الطقس"
 
-#: shell/ui/screens.slint:705
+#: shell/ui/screens.slint:707
 msgid "Playing"
 msgstr "قيد التشغيل"
 
-#: shell/ui/screens.slint:705
+#: shell/ui/screens.slint:707
 msgid "Paused"
 msgstr "متوقف مؤقتًا"
 
-#: shell/ui/screens.slint:706 shell/src/controller.rs:143
+#: shell/ui/screens.slint:708 shell/src/controller.rs:143
 msgid "Calendar"
 msgstr "التقويم"
 
-#: shell/ui/screens.slint:714
+#: shell/ui/screens.slint:716
 msgid "None set"
 msgstr "غير محدد"
 
-#: shell/ui/screens.slint:715
+#: shell/ui/screens.slint:717
 msgid "No notes"
 msgstr "لا توجد ملاحظات"
 
-#: shell/ui/screens.slint:717
+#: shell/ui/screens.slint:719
 msgid "System "
 msgstr "النظام "
 
-#: shell/ui/screens.slint:964
+#: shell/ui/screens.slint:971
 msgid "Alarm "
 msgstr "المنبه "
 
-#: shell/ui/screens.slint:964
+#: shell/ui/screens.slint:971
 msgid "Battery level not available"
 msgstr "مستوى البطارية غير متاح"
 
-#: shell/ui/screens.slint:964
+#: shell/ui/screens.slint:971
 msgid "% battery"
 msgstr "% بطارية"
 
-#: shell/ui/screens.slint:999
+#: shell/ui/screens.slint:1006
 msgid "Widget"
 msgstr "أداة"
 
-#: shell/ui/screens.slint:1012
+#: shell/ui/screens.slint:1019
 msgid "Hold and drag to rearrange"
 msgstr "اضغط مطولًا واسحب لإعادة الترتيب"
 
-#: shell/ui/screens.slint:1521 shell/ui/screens.slint:1590
+#: shell/ui/screens.slint:1528 shell/ui/screens.slint:1597
 msgid "Now playing"
 msgstr "يُشغَّل الآن"
 
-#: shell/ui/screens.slint:1522 shell/ui/screens.slint:1589
+#: shell/ui/screens.slint:1529 shell/ui/screens.slint:1596
 msgid "Next event"
 msgstr "الحدث التالي"
 
-#: shell/ui/screens.slint:1536
+#: shell/ui/screens.slint:1543
 msgid "Widgets"
 msgstr "الأدوات"
 
-#: shell/ui/screens.slint:1539
+#: shell/ui/screens.slint:1546
 msgid "Four at most: remove one first"
 msgstr "أربعة على الأكثر: أزل واحدة أولًا"
 
-#: shell/ui/screens.slint:1539
+#: shell/ui/screens.slint:1546
 msgid "Tap + to add, hold to move"
 msgstr "اضغط + للإضافة، واضغط مطولًا للتحريك"
 
-#: shell/ui/screens.slint:1551
+#: shell/ui/screens.slint:1558
 msgid "Big clock"
 msgstr "ساعة كبيرة"
 
-#: shell/ui/screens.slint:1552
+#: shell/ui/screens.slint:1559
 msgid "Clock and three readings"
 msgstr "ساعة وثلاث قراءات"
 
-#: shell/ui/screens.slint:1556 shell/ui/screens.slint:1568
+#: shell/ui/screens.slint:1563 shell/ui/screens.slint:1575
 msgid "On home"
 msgstr "على الشاشة الرئيسية"
 
-#: shell/ui/screens.slint:1556 shell/ui/webchrome.slint:317
+#: shell/ui/screens.slint:1563 shell/ui/webchrome.slint:317
 msgid "Add"
 msgstr "إضافة"
 
-#: shell/ui/screens.slint:1586
+#: shell/ui/screens.slint:1593
 msgid "Next alarm"
 msgstr "المنبه التالي"
 
-#: shell/ui/screens.slint:1597
+#: shell/ui/screens.slint:1604
 msgid "Customize big clock"
 msgstr "تخصيص الساعة الكبيرة"
 
-#: shell/ui/screens.slint:1608 shell/ui/screens.slint:1696
+#: shell/ui/screens.slint:1615 shell/ui/screens.slint:1703
 msgid "Background"
 msgstr "الخلفية"
 
-#: shell/ui/screens.slint:1609 shell/ui/screens.slint:1697
+#: shell/ui/screens.slint:1616 shell/ui/screens.slint:1704
 msgid "Glass"
 msgstr "زجاج"
 
-#: shell/ui/screens.slint:1610 shell/ui/screens.slint:1698
+#: shell/ui/screens.slint:1617 shell/ui/screens.slint:1705
 msgid "Solid"
 msgstr "لون ثابت"
 
-#: shell/ui/screens.slint:1617 shell/ui/screens.slint:1705
+#: shell/ui/screens.slint:1624 shell/ui/screens.slint:1712
 msgid "Colour"
 msgstr "اللون"
 
-#: shell/ui/screens.slint:1629
+#: shell/ui/screens.slint:1636
 msgid "Clock size"
 msgstr "حجم الساعة"
 
-#: shell/ui/screens.slint:1636
+#: shell/ui/screens.slint:1643
 msgid "Shows (up to three)"
 msgstr "تعرض (حتى ثلاثة)"
 
-#: shell/ui/screens.slint:1669
+#: shell/ui/screens.slint:1676
 msgid "Show the description"
 msgstr "عرض الوصف"
 
-#: shell/ui/screens.slint:1670
+#: shell/ui/screens.slint:1677
 msgid "Show the time of the event"
 msgstr "عرض وقت الحدث"
 
-#: shell/ui/screens.slint:1671
+#: shell/ui/screens.slint:1678
 msgid "Show the artist"
 msgstr "عرض الفنان"
 
-#: shell/ui/screens.slint:1672
+#: shell/ui/screens.slint:1679
 msgid "Show system, Android and swap"
 msgstr "عرض النظام وأندرويد والتبديل"
 
-#: shell/ui/screens.slint:1672 shell/ui/screens.slint:1673 shell/ui/screens.slint:1674
+#: shell/ui/screens.slint:1679 shell/ui/screens.slint:1680 shell/ui/screens.slint:1681
 msgid "Show the bar"
 msgstr "عرض الشريط"
 
-#: shell/ui/screens.slint:1685
+#: shell/ui/screens.slint:1692
 msgid "Customize "
 msgstr "تخصيص "
 
-#: shell/ui/screens.slint:1716 apps/code/ui/app.slint:560
+#: shell/ui/screens.slint:1723 apps/code/ui/app.slint:560
 msgid "Text size"
 msgstr "حجم النص"
 
-#: shell/ui/screens.slint:1723
+#: shell/ui/screens.slint:1730
 msgid "Shows"
 msgstr "تعرض"
 
-#: shell/ui/screens.slint:1774 shell/ui/screens.slint:1790
+#: shell/ui/screens.slint:1781 shell/ui/screens.slint:1797
 msgid "Edit home screen"
 msgstr "تعديل الشاشة الرئيسية"
 
-#: shell/ui/screens.slint:1778
+#: shell/ui/screens.slint:1785
 msgid "Delete folder"
 msgstr "حذف المجلد"
 
-#: shell/ui/screens.slint:1782
+#: shell/ui/screens.slint:1789
 msgid "Dock is full"
 msgstr "الشريط السفلي ممتلئ"
 
-#: shell/ui/screens.slint:1782
+#: shell/ui/screens.slint:1789
 msgid "Add to dock"
 msgstr "إضافة إلى الشريط السفلي"
 
-#: shell/ui/screens.slint:1786
+#: shell/ui/screens.slint:1793
 msgid "Remove from dock"
 msgstr "إزالة من الشريط السفلي"
 
-#: shell/ui/screens.slint:1794 shell/ui/settings.slint:845
+#: shell/ui/screens.slint:1801 shell/ui/settings.slint:847
 msgid "App info"
 msgstr "معلومات التطبيق"
 
-#: shell/ui/screens.slint:1798 shell/ui/screens.slint:1836 shell/ui/settings.slint:860
+#: shell/ui/screens.slint:1805 shell/ui/screens.slint:1843 shell/ui/settings.slint:862
 msgid "Uninstall"
 msgstr "إلغاء التثبيت"
 
-#: shell/ui/screens.slint:1825
+#: shell/ui/screens.slint:1832
 msgid "Uninstall "
 msgstr "إلغاء تثبيت "
 
-#: shell/ui/screens.slint:1826
+#: shell/ui/screens.slint:1833
 msgid "The app and all its data are removed from the "
 msgstr "يُحذف التطبيق وكل بياناته من "
 
-#: shell/ui/screens.slint:1826
+#: shell/ui/screens.slint:1833
 msgid ". You can install it again from the Store."
 msgstr ". يمكنك تثبيته مرة أخرى من المتجر."
 
-#: shell/ui/screens.slint:1971
+#: shell/ui/screens.slint:1981
 msgid "Let go to put it on the home"
 msgstr "اترُكه لوضعه على الشاشة الرئيسية"
 
-#: shell/ui/screens.slint:1971
+#: shell/ui/screens.slint:1981
 msgid "Hold an app and drag it out"
 msgstr "اضغط مطولًا على تطبيق واسحبه للخارج"
 
-#: shell/ui/screens.slint:2004
+#: shell/ui/screens.slint:2014
 msgid "On"
 msgstr "تشغيل"
 
-#: shell/ui/screens.slint:2004 shell/src/ctl_settings.rs:787
+#: shell/ui/screens.slint:2014 shell/src/ctl_settings.rs:788
 msgid "Off"
 msgstr "إيقاف"
 
-#: shell/ui/screens.slint:2025
+#: shell/ui/screens.slint:2035
 msgid "Edit tiles"
 msgstr "تعديل المربعات"
 
-#: shell/ui/screens.slint:2027
+#: shell/ui/screens.slint:2037
 msgid "Reset"
 msgstr "إعادة ضبط"
 
-#: shell/ui/screens.slint:2036
+#: shell/ui/screens.slint:2046
 msgid "Hold and drag to move · tap − to remove"
 msgstr "اضغط مطولًا واسحب للتحريك · اضغط − للإزالة"
 
-#: shell/ui/screens.slint:2086
+#: shell/ui/screens.slint:2096
 msgid "Add tiles"
 msgstr "إضافة مربعات"
 
-#: shell/ui/screens.slint:2089
+#: shell/ui/screens.slint:2099
 msgid "Every tile is in use"
 msgstr "كل المربعات مستخدمة"
 
-#: shell/ui/screens.slint:2258
+#: shell/ui/screens.slint:2270
 msgid "No notifications"
 msgstr "لا توجد إشعارات"
 
-#: shell/ui/screens.slint:2258 shell/ui/settings.slint:319 shell/src/ctl_settings.rs:764
+#: shell/ui/screens.slint:2270 shell/ui/settings.slint:321 shell/src/ctl_settings.rs:765
 msgid "Notifications"
 msgstr "الإشعارات"
 
-#: shell/ui/screens.slint:2261 shell/ui/screens.slint:2697
+#: shell/ui/screens.slint:2273 shell/ui/screens.slint:2709
 msgid "Clear all"
 msgstr "مسح الكل"
 
-#: shell/ui/screens.slint:2271
+#: shell/ui/screens.slint:2283
 msgid "Timer paused"
 msgstr "المؤقت متوقف"
 
-#: shell/ui/screens.slint:2284
+#: shell/ui/screens.slint:2296
 msgid "Stopwatch  "
 msgstr "ساعة الإيقاف  "
 
-#: shell/ui/screens.slint:2289
+#: shell/ui/screens.slint:2301
 msgid "Next alarm  "
 msgstr "المنبه التالي  "
 
-#: shell/ui/screens.slint:2322
+#: shell/ui/screens.slint:2334
 msgid "Check"
 msgstr "فحص"
 
-#: shell/ui/screens.slint:2431 shell/ui/screens.slint:2691
+#: shell/ui/screens.slint:2443 shell/ui/screens.slint:2703
 msgid " MB"
 msgstr " ميجابايت"
 
-#: shell/ui/screens.slint:2431
+#: shell/ui/screens.slint:2443
 msgid "Killed"
 msgstr "أُغلق"
 
-#: shell/ui/screens.slint:2431
+#: shell/ui/screens.slint:2443
 msgid "Built in"
 msgstr "مدمج"
 
-#: shell/ui/screens.slint:2627
+#: shell/ui/screens.slint:2639
 msgid "No recent apps"
 msgstr "لا توجد تطبيقات حديثة"
 
-#: shell/ui/screens.slint:2644
+#: shell/ui/screens.slint:2656
 msgid " MB freed"
 msgstr " ميجابايت تم تحريرها"
 
-#: shell/ui/screens.slint:2644
+#: shell/ui/screens.slint:2656
 msgid " MB used"
 msgstr " ميجابايت مستخدمة"
 
-#: shell/ui/screens.slint:2691
+#: shell/ui/screens.slint:2703
 msgid "Swap "
 msgstr "التبديل "
 
-#: shell/ui/settings.slint:264
+#: shell/ui/settings.slint:266
 msgid "Pick a setting on the left"
 msgstr "اختر إعدادًا من اليسار"
 
-#: shell/ui/settings.slint:289
+#: shell/ui/settings.slint:291
 msgid "Search settings"
 msgstr "ابحث في الإعدادات"
 
-#: shell/ui/settings.slint:307
+#: shell/ui/settings.slint:309
 msgid "No settings match \""
 msgstr "لا توجد إعدادات تطابق \""
 
-#: shell/ui/settings.slint:315
+#: shell/ui/settings.slint:317
 msgid "Network & internet"
 msgstr "الشبكة والإنترنت"
 
-#: shell/ui/settings.slint:315
+#: shell/ui/settings.slint:317
 msgid "No Wi-Fi hardware found"
 msgstr "لا يوجد جهاز Wi-Fi"
 
-#: shell/ui/settings.slint:315
+#: shell/ui/settings.slint:317
 msgid "Wi-Fi, mobile data"
 msgstr "Wi-Fi، بيانات الجوال"
 
-#: shell/ui/settings.slint:315 shell/src/ctl_settings.rs:621
+#: shell/ui/settings.slint:317 shell/src/ctl_settings.rs:622
 msgid "Wi-Fi off"
 msgstr "Wi-Fi متوقف"
 
-#: shell/ui/settings.slint:316
+#: shell/ui/settings.slint:318
 msgid "Connected devices"
 msgstr "الأجهزة المتصلة"
 
-#: shell/ui/settings.slint:316
+#: shell/ui/settings.slint:318
 msgid "Bluetooth, USB file transfer"
 msgstr "بلوتوث، نقل الملفات عبر USB"
 
-#: shell/ui/settings.slint:318
+#: shell/ui/settings.slint:320
 msgid "Recent apps, all apps, Android"
 msgstr "التطبيقات الحديثة، كل التطبيقات، أندرويد"
 
-#: shell/ui/settings.slint:319 shell/src/controller.rs:311 shell/src/ctl_settings.rs:700
+#: shell/ui/settings.slint:321 shell/src/controller.rs:311 shell/src/ctl_settings.rs:701
 msgid "Do Not Disturb"
 msgstr "عدم الإزعاج"
 
-#: shell/ui/settings.slint:320
+#: shell/ui/settings.slint:322
 msgid "Level not available"
 msgstr "المستوى غير متاح"
 
-#: shell/ui/settings.slint:320
+#: shell/ui/settings.slint:322
 msgid " · Charging"
 msgstr " · جارٍ الشحن"
 
-#: shell/ui/settings.slint:321
+#: shell/ui/settings.slint:323
 msgid " used of "
 msgstr " مستخدم من "
 
-#: shell/ui/settings.slint:323 shell/ui/settings.slint:449
+#: shell/ui/settings.slint:325 shell/ui/settings.slint:451
 msgid "Sound & vibration"
 msgstr "الصوت والاهتزاز"
 
-#: shell/ui/settings.slint:323
+#: shell/ui/settings.slint:325
 msgid "Ring"
 msgstr "رنين"
 
-#: shell/ui/settings.slint:323 shell/ui/settings.slint:474
+#: shell/ui/settings.slint:325 shell/ui/settings.slint:476
 msgid "Vibrate"
 msgstr "اهتزاز"
 
-#: shell/ui/settings.slint:323 shell/ui/settings.slint:474
+#: shell/ui/settings.slint:325 shell/ui/settings.slint:476
 msgid "Silent"
 msgstr "صامت"
 
-#: shell/ui/settings.slint:323
+#: shell/ui/settings.slint:325
 msgid " · Volume "
 msgstr " · الصوت "
 
-#: shell/ui/settings.slint:324 shell/ui/settings.slint:533 shell/src/ctl_settings.rs:716
+#: shell/ui/settings.slint:326 shell/ui/settings.slint:535 shell/src/ctl_settings.rs:717
 msgid "Display & touch"
 msgstr "الشاشة واللمس"
 
-#: shell/ui/settings.slint:324
+#: shell/ui/settings.slint:326
 msgid "Brightness, navigation, screen timeout"
 msgstr "السطوع، التنقل، مهلة الشاشة"
 
-#: shell/ui/settings.slint:325 shell/ui/settings.slint:896
+#: shell/ui/settings.slint:327 shell/ui/settings.slint:898
 msgid "Wallpaper & home"
 msgstr "الخلفية والشاشة الرئيسية"
 
-#: shell/ui/settings.slint:325
+#: shell/ui/settings.slint:327
 msgid "Style, app names, widget, icons"
 msgstr "النمط، أسماء التطبيقات، الأداة، الأيقونات"
 
-#: shell/ui/settings.slint:326 shell/src/ctl_settings.rs:746
+#: shell/ui/settings.slint:328 shell/src/ctl_settings.rs:747
 msgid "Accessibility"
 msgstr "إمكانية الوصول"
 
-#: shell/ui/settings.slint:326 shell/src/ctl_settings.rs:747
+#: shell/ui/settings.slint:328 shell/src/ctl_settings.rs:748
 msgid "Remove animations"
 msgstr "إزالة الحركات"
 
-#: shell/ui/settings.slint:328
+#: shell/ui/settings.slint:330
 msgid "Security & lock screen"
 msgstr "الأمان وشاشة القفل"
 
-#: shell/ui/settings.slint:328
+#: shell/ui/settings.slint:330
 msgid "PIN, pattern, lock screen shortcuts"
 msgstr "رمز PIN، النمط، اختصارات شاشة القفل"
 
-#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:323
+#: shell/ui/settings.slint:331 apps/novagram/src/tg.rs:362 shell/src/controller.rs:323
 msgid "Location"
 msgstr "الموقع"
 
-#: shell/ui/settings.slint:329
+#: shell/ui/settings.slint:331
 msgid "GPS"
 msgstr "GPS"
 
-#: shell/ui/settings.slint:331 shell/ui/settings.slint:746 shell/ui/settings.slint:755
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:748 shell/ui/settings.slint:757
 msgid "Android apps"
 msgstr "تطبيقات أندرويد"
 
-#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:769
 msgid "Downloading"
 msgstr "جارٍ التنزيل"
 
-#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:769
 msgid "Setting up"
 msgstr "جارٍ الإعداد"
 
-#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:769
 msgid "Starting"
 msgstr "جارٍ البدء"
 
-#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:769
 msgid "Running"
 msgstr "يعمل"
 
-#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:769
 msgid "Suspended"
 msgstr "معلّق"
 
-#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:769
 msgid "Not set up"
 msgstr "غير مُعدّ"
 
-#: shell/ui/settings.slint:332 shell/src/ctl_settings.rs:898
+#: shell/ui/settings.slint:334 shell/src/ctl_settings.rs:899
 msgid "System"
 msgstr "النظام"
 
-#: shell/ui/settings.slint:332
+#: shell/ui/settings.slint:334
 msgid "Languages, time, reset"
 msgstr "اللغات، الوقت، إعادة الضبط"
 
-#: shell/ui/settings.slint:333 shell/ui/settings.slint:805 shell/src/ctl_settings.rs:780
+#: shell/ui/settings.slint:335 shell/ui/settings.slint:807 shell/src/ctl_settings.rs:781
 msgid "System update"
 msgstr "تحديث النظام"
 
-#: shell/ui/settings.slint:333
+#: shell/ui/settings.slint:335
 msgid "Update available: "
 msgstr "يتوفر تحديث: "
 
-#: shell/ui/settings.slint:334
+#: shell/ui/settings.slint:336
 msgid "About "
 msgstr "حول "
 
-#: shell/ui/settings.slint:336
+#: shell/ui/settings.slint:338
 msgid "   Try it (demo only)"
 msgstr "   جرّبه (عرض فقط)"
 
-#: shell/ui/settings.slint:337
+#: shell/ui/settings.slint:339
 msgid "Simulate incoming call"
 msgstr "محاكاة مكالمة واردة"
 
-#: shell/ui/settings.slint:337
+#: shell/ui/settings.slint:339
 msgid "Rings in 2 seconds"
 msgstr "يرن بعد ثانيتين"
 
-#: shell/ui/settings.slint:338
+#: shell/ui/settings.slint:340
 msgid "Simulate new message"
 msgstr "محاكاة رسالة جديدة"
 
-#: shell/ui/settings.slint:338
+#: shell/ui/settings.slint:340
 msgid "Arrives in 2 seconds"
 msgstr "تصل بعد ثانيتين"
 
-#: shell/ui/settings.slint:339
+#: shell/ui/settings.slint:341
 msgid "Show volume panel"
 msgstr "عرض لوحة الصوت"
 
-#: shell/ui/settings.slint:339
+#: shell/ui/settings.slint:341
 msgid "Like pressing a volume key"
 msgstr "مثل الضغط على زر الصوت"
 
-#: shell/ui/settings.slint:387 shell/src/controller.rs:309 shell/src/ctl_settings.rs:621
+#: shell/ui/settings.slint:389 shell/src/controller.rs:309 shell/src/ctl_settings.rs:622
 msgid "Internet"
 msgstr "الإنترنت"
 
-#: shell/ui/settings.slint:391
+#: shell/ui/settings.slint:393
 msgid "Use Wi-Fi"
 msgstr "استخدام Wi-Fi"
 
-#: shell/ui/settings.slint:399
+#: shell/ui/settings.slint:401
 msgid "Wi-Fi is off"
 msgstr "Wi-Fi متوقف"
 
-#: shell/ui/settings.slint:399
+#: shell/ui/settings.slint:401
 msgid "Looking for networks"
 msgstr "جارٍ البحث عن شبكات"
 
-#: shell/ui/settings.slint:400
+#: shell/ui/settings.slint:402
 msgid "Available networks"
 msgstr "الشبكات المتاحة"
 
-#: shell/ui/settings.slint:421
+#: shell/ui/settings.slint:423
 msgid "Connected"
 msgstr "متصل"
 
-#: shell/ui/settings.slint:437
+#: shell/ui/settings.slint:439
 msgid "Connect"
 msgstr "اتصال"
 
-#: shell/ui/settings.slint:470
+#: shell/ui/settings.slint:472
 msgid "   Volume"
 msgstr "   الصوت"
 
-#: shell/ui/settings.slint:473
+#: shell/ui/settings.slint:475
 msgid "Ring and notifications"
 msgstr "الرنين والإشعارات"
 
-#: shell/ui/settings.slint:479
+#: shell/ui/settings.slint:481
 msgid "Music, videos and apps"
 msgstr "الموسيقى والفيديو والتطبيقات"
 
-#: shell/ui/settings.slint:485
+#: shell/ui/settings.slint:487
 msgid "Alarms and timers"
 msgstr "المنبهات والمؤقتات"
 
-#: shell/ui/settings.slint:489
+#: shell/ui/settings.slint:491
 msgid "   Alarm sound"
 msgstr "   صوت المنبه"
 
-#: shell/ui/settings.slint:495
+#: shell/ui/settings.slint:497
 msgid "   Phone ringtone"
 msgstr "   نغمة الهاتف"
 
-#: shell/ui/settings.slint:501
+#: shell/ui/settings.slint:503
 msgid "   Notification sound"
 msgstr "   صوت الإشعارات"
 
-#: shell/ui/settings.slint:508
+#: shell/ui/settings.slint:510
 msgid "Vibrate when ringing"
 msgstr "الاهتزاز عند الرنين"
 
-#: shell/ui/settings.slint:508
+#: shell/ui/settings.slint:510
 msgid "Also vibrate for calls"
 msgstr "الاهتزاز أيضًا مع المكالمات"
 
-#: shell/ui/settings.slint:509
+#: shell/ui/settings.slint:511
 msgid "Charging sound"
 msgstr "صوت الشحن"
 
-#: shell/ui/settings.slint:509
+#: shell/ui/settings.slint:511
 msgid "When you plug in the charger"
 msgstr "عند توصيل الشاحن"
 
-#: shell/ui/settings.slint:510
+#: shell/ui/settings.slint:512
 msgid "Low battery alert"
 msgstr "تنبيه البطارية الضعيفة"
 
-#: shell/ui/settings.slint:510
+#: shell/ui/settings.slint:512
 msgid "A sound with the low battery warning"
 msgstr "صوت مع تحذير البطارية الضعيفة"
 
-#: shell/ui/settings.slint:511
+#: shell/ui/settings.slint:513
 msgid "Screen lock sound"
 msgstr "صوت قفل الشاشة"
 
-#: shell/ui/settings.slint:511
+#: shell/ui/settings.slint:513
 msgid "Power key on and off"
 msgstr "زر التشغيل للفتح والإغلاق"
 
-#: shell/ui/settings.slint:512
+#: shell/ui/settings.slint:514
 msgid "Touch vibration"
 msgstr "اهتزاز اللمس"
 
-#: shell/ui/settings.slint:512
+#: shell/ui/settings.slint:514
 msgid "A light buzz on buttons and switches"
 msgstr "اهتزاز خفيف على الأزرار والمفاتيح"
 
-#: shell/ui/settings.slint:521 shell/src/ctl_settings.rs:778
+#: shell/ui/settings.slint:523 shell/src/ctl_settings.rs:779
 msgid "Keyboard"
 msgstr "لوحة المفاتيح"
 
-#: shell/ui/settings.slint:522
+#: shell/ui/settings.slint:524
 msgid "   Typing"
 msgstr "   الكتابة"
 
-#: shell/ui/settings.slint:523
+#: shell/ui/settings.slint:525
 msgid "Vibrate on keypress"
 msgstr "الاهتزاز عند الضغط"
 
-#: shell/ui/settings.slint:523
+#: shell/ui/settings.slint:525
 msgid "A light tick on every key"
 msgstr "نقرة خفيفة مع كل حرف"
 
-#: shell/ui/settings.slint:524
+#: shell/ui/settings.slint:526
 msgid "Popup on keypress"
 msgstr "نافذة عند الضغط"
 
-#: shell/ui/settings.slint:524
+#: shell/ui/settings.slint:526
 msgid "Show the letter above your finger"
 msgstr "عرض الحرف فوق إصبعك"
 
-#: shell/ui/settings.slint:534
+#: shell/ui/settings.slint:536
 msgid "   Brightness"
 msgstr "   السطوع"
 
-#: shell/ui/settings.slint:539 shell/src/controller.rs:318 shell/src/ctl_settings.rs:718
+#: shell/ui/settings.slint:541 shell/src/controller.rs:318 shell/src/ctl_settings.rs:719
 msgid "Adaptive brightness"
 msgstr "السطوع التلقائي"
 
-#: shell/ui/settings.slint:539 shell/src/ctl_settings.rs:718
+#: shell/ui/settings.slint:541 shell/src/ctl_settings.rs:719
 msgid "Follows the light around you"
 msgstr "يتبع الضوء من حولك"
 
-#: shell/ui/settings.slint:539 shell/src/ctl_settings.rs:718
+#: shell/ui/settings.slint:541 shell/src/ctl_settings.rs:719
 msgid "Bright by day, dim at night"
 msgstr "ساطع نهارًا، خافت ليلًا"
 
-#: shell/ui/settings.slint:540
+#: shell/ui/settings.slint:542
 msgid "   Rotation"
 msgstr "   التدوير"
 
-#: shell/ui/settings.slint:542 shell/src/ctl_settings.rs:719 shell/src/ctl_settings.rs:719
+#: shell/ui/settings.slint:544 shell/src/ctl_settings.rs:720 shell/src/ctl_settings.rs:720
 msgid "Auto-rotate screen"
 msgstr "التدوير التلقائي للشاشة"
 
-#: shell/ui/settings.slint:544
+#: shell/ui/settings.slint:546
 msgid "Apps turn with the "
 msgstr "التطبيقات تدور مع "
 
-#: shell/ui/settings.slint:544
+#: shell/ui/settings.slint:546
 msgid ", the home stays upright"
 msgstr "، والشاشة الرئيسية تبقى عمودية"
 
-#: shell/ui/settings.slint:544 shell/src/ctl_settings.rs:719
+#: shell/ui/settings.slint:546 shell/src/ctl_settings.rs:720
 msgid "Needs a sensor driver"
 msgstr "يحتاج تعريف المستشعر"
 
-#: shell/ui/settings.slint:547
+#: shell/ui/settings.slint:549
 msgid "   Layout"
 msgstr "   التخطيط"
 
-#: shell/ui/settings.slint:549 shell/src/ctl_settings.rs:721
+#: shell/ui/settings.slint:551 shell/src/ctl_settings.rs:722
 msgid "Tablet layout"
 msgstr "تخطيط الجهاز اللوحي"
 
-#: shell/ui/settings.slint:550 shell/src/ctl_settings.rs:721
+#: shell/ui/settings.slint:552 shell/src/ctl_settings.rs:722
 msgid "Two panes and a fuller home. Off: the phone layout, larger"
 msgstr "لوحتان وشاشة رئيسية أوسع. عند الإيقاف: تخطيط الهاتف، أكبر"
 
-#: shell/ui/settings.slint:553
+#: shell/ui/settings.slint:555
 msgid "   Night Light"
 msgstr "   الإضاءة الليلية"
 
-#: shell/ui/settings.slint:554 shell/src/controller.rs:316 shell/src/ctl_settings.rs:720
+#: shell/ui/settings.slint:556 shell/src/controller.rs:316 shell/src/ctl_settings.rs:721
 msgid "Night Light"
 msgstr "الإضاءة الليلية"
 
-#: shell/ui/settings.slint:554
+#: shell/ui/settings.slint:556
 msgid "Tints the screen amber, easier on the eyes"
 msgstr "تلوّن الشاشة بالكهرماني، أريح للعين"
 
-#: shell/ui/settings.slint:555
+#: shell/ui/settings.slint:557
 msgid "Night Light settings"
 msgstr "إعدادات الإضاءة الليلية"
 
-#: shell/ui/settings.slint:555
+#: shell/ui/settings.slint:557
 msgid "Intensity and schedule"
 msgstr "الشدة والجدول"
 
-#: shell/ui/settings.slint:556
+#: shell/ui/settings.slint:558
 msgid "   System navigation"
 msgstr "   التنقل في النظام"
 
-#: shell/ui/settings.slint:557 shell/src/ctl_settings.rs:852
+#: shell/ui/settings.slint:559 shell/src/ctl_settings.rs:853
 msgid "3-button navigation"
 msgstr "التنقل بثلاثة أزرار"
 
-#: shell/ui/settings.slint:558 shell/src/ctl_settings.rs:853
+#: shell/ui/settings.slint:560 shell/src/ctl_settings.rs:854
 msgid "Gesture navigation"
 msgstr "التنقل بالإيماءات"
 
-#: shell/ui/settings.slint:559 shell/src/ctl_settings.rs:854
+#: shell/ui/settings.slint:561 shell/src/ctl_settings.rs:855
 msgid "Device buttons only"
 msgstr "أزرار الجهاز فقط"
 
-#: shell/ui/settings.slint:560 shell/src/ctl_settings.rs:723 shell/src/ctl_settings.rs:777
+#: shell/ui/settings.slint:562 shell/src/ctl_settings.rs:724 shell/src/ctl_settings.rs:778
 msgid "Gestures"
 msgstr "الإيماءات"
 
-#: shell/ui/settings.slint:560 shell/src/ctl_settings.rs:723
+#: shell/ui/settings.slint:562 shell/src/ctl_settings.rs:724
 msgid "What pressing power twice opens"
 msgstr "ماذا يفتح الضغط على زر التشغيل مرتين"
 
-#: shell/ui/settings.slint:561
+#: shell/ui/settings.slint:563
 msgid "   Display size"
 msgstr "   حجم العرض"
 
-#: shell/ui/settings.slint:568
+#: shell/ui/settings.slint:570
 msgid "   Screen timeout"
 msgstr "   مهلة الشاشة"
 
-#: shell/ui/settings.slint:574
+#: shell/ui/settings.slint:576
 msgid "   Frame rate"
 msgstr "   معدل الإطارات"
 
-#: shell/ui/settings.slint:604 shell/src/ctl_settings.rs:795
+#: shell/ui/settings.slint:606 shell/src/ctl_settings.rs:796
 msgid "Battery Saver on"
 msgstr "توفير البطارية مفعّل"
 
-#: shell/ui/settings.slint:604
+#: shell/ui/settings.slint:606
 msgid "On battery"
 msgstr "على البطارية"
 
-#: shell/ui/settings.slint:616
+#: shell/ui/settings.slint:618
 msgid "   Since last charge"
 msgstr "   منذ آخر شحن"
 
-#: shell/ui/settings.slint:625
+#: shell/ui/settings.slint:627
 msgid "Use the "
 msgstr "استخدم "
 
-#: shell/ui/settings.slint:625
+#: shell/ui/settings.slint:627
 msgid " on battery for a while to see the apps here"
 msgstr " على البطارية لفترة لترى التطبيقات هنا"
 
-#: shell/ui/settings.slint:642
+#: shell/ui/settings.slint:644
 msgid "   Battery Saver"
 msgstr "   توفير البطارية"
 
-#: shell/ui/settings.slint:644 shell/src/controller.rs:315
+#: shell/ui/settings.slint:646 shell/src/controller.rs:315
 msgid "Battery Saver"
 msgstr "توفير البطارية"
 
-#: shell/ui/settings.slint:645
+#: shell/ui/settings.slint:647
 msgid "slower graphics"
 msgstr "رسوميات أبطأ"
 
-#: shell/ui/settings.slint:650
+#: shell/ui/settings.slint:652
 msgid "Turn on automatically"
 msgstr "التشغيل تلقائيًا"
 
-#: shell/ui/settings.slint:653
+#: shell/ui/settings.slint:655
 msgid "Never"
 msgstr "أبدًا"
 
-#: shell/ui/settings.slint:653
+#: shell/ui/settings.slint:655
 msgid "At "
 msgstr "عند "
 
-#: shell/ui/settings.slint:653
+#: shell/ui/settings.slint:655
 msgid "%, off again on the charger"
 msgstr "%، ويتوقف عند الشحن"
 
-#: shell/ui/settings.slint:662
+#: shell/ui/settings.slint:664
 msgid "   Alerts"
 msgstr "   التنبيهات"
 
-#: shell/ui/settings.slint:665
+#: shell/ui/settings.slint:667
 msgid "Low battery warning"
 msgstr "تحذير البطارية الضعيفة"
 
-#: shell/ui/settings.slint:668
+#: shell/ui/settings.slint:670
 msgid "A notification at "
 msgstr "إشعار عند "
 
-#: shell/ui/settings.slint:677
+#: shell/ui/settings.slint:679
 msgid "   Standby"
 msgstr "   الاستعداد"
 
-#: shell/ui/settings.slint:679
+#: shell/ui/settings.slint:681
 msgid "Close apps in standby"
 msgstr "إغلاق التطبيقات في وضع الاستعداد"
 
-#: shell/ui/settings.slint:680
+#: shell/ui/settings.slint:682
 msgid "A minute after the screen goes off"
 msgstr "بعد دقيقة من انطفاء الشاشة"
 
-#: shell/ui/settings.slint:685
+#: shell/ui/settings.slint:687
 msgid "Keep running"
 msgstr "تبقى تعمل"
 
-#: shell/ui/settings.slint:693
+#: shell/ui/settings.slint:695
 msgid "   Battery health"
 msgstr "   صحة البطارية"
 
-#: shell/ui/settings.slint:694
+#: shell/ui/settings.slint:696
 msgid "Health"
 msgstr "الصحة"
 
-#: shell/ui/settings.slint:695
+#: shell/ui/settings.slint:697
 msgid "Charge cycles"
 msgstr "دورات الشحن"
 
-#: shell/ui/settings.slint:714
+#: shell/ui/settings.slint:716
 msgid "used of "
 msgstr "مستخدم من "
 
-#: shell/ui/settings.slint:731
+#: shell/ui/settings.slint:733
 msgid "   What uses the space"
 msgstr "   ما الذي يستخدم المساحة"
 
-#: shell/ui/settings.slint:737
+#: shell/ui/settings.slint:739
 msgid "Measuring apps and files"
 msgstr "جارٍ قياس التطبيقات والملفات"
 
-#: shell/ui/settings.slint:744
+#: shell/ui/settings.slint:746
 msgid "   Memory"
 msgstr "   الذاكرة"
 
-#: shell/ui/settings.slint:745
+#: shell/ui/settings.slint:747
 msgid "Memory (RAM)"
 msgstr "الذاكرة (RAM)"
 
-#: shell/ui/settings.slint:767
+#: shell/ui/settings.slint:769
 msgid "Suspending"
 msgstr "جارٍ التعليق"
 
-#: shell/ui/settings.slint:767
+#: shell/ui/settings.slint:769
 msgid "Set up failed"
 msgstr "فشل الإعداد"
 
-#: shell/ui/settings.slint:784
+#: shell/ui/settings.slint:786
 msgid "Please wait…"
 msgstr "يرجى الانتظار…"
 
-#: shell/ui/settings.slint:784
+#: shell/ui/settings.slint:786
 msgid "Set up"
 msgstr "إعداد"
 
-#: shell/ui/settings.slint:784
+#: shell/ui/settings.slint:786
 msgid "Suspend"
 msgstr "تعليق"
 
-#: shell/ui/settings.slint:784 apps/maps/ui/app.slint:444
+#: shell/ui/settings.slint:786 apps/maps/ui/app.slint:444
 msgid "Start"
 msgstr "بدء"
 
-#: shell/ui/settings.slint:792
+#: shell/ui/settings.slint:794
 msgid "Ready at start"
 msgstr "جاهز عند البدء"
 
-#: shell/ui/settings.slint:793
+#: shell/ui/settings.slint:795
 msgid "Android starts by itself after the "
 msgstr "يبدأ أندرويد وحده بعد تشغيل "
 
-#: shell/ui/settings.slint:793
+#: shell/ui/settings.slint:795
 msgid " turns on, then sleeps. The first Android app opens in seconds instead of about a minute, but Android keeps memory busy"
 msgstr " ، ثم ينام. أول تطبيق أندرويد يفتح في ثوانٍ بدل دقيقة تقريبًا، لكن أندرويد يشغل الذاكرة"
 
-#: shell/ui/settings.slint:821
+#: shell/ui/settings.slint:823
 msgid "Download and install"
 msgstr "تنزيل وتثبيت"
 
-#: shell/ui/settings.slint:821
+#: shell/ui/settings.slint:823
 msgid "Check for update"
 msgstr "البحث عن تحديث"
 
-#: shell/ui/settings.slint:863
+#: shell/ui/settings.slint:865
 msgid "Version"
 msgstr "الإصدار"
 
-#: shell/ui/settings.slint:866
+#: shell/ui/settings.slint:868
 msgid "      Permissions"
 msgstr "      الأذونات"
 
-#: shell/ui/settings.slint:1018
+#: shell/ui/settings.slint:1020
 msgid "   Home screen"
 msgstr "   الشاشة الرئيسية"
 
-#: shell/ui/settings.slint:1019
+#: shell/ui/settings.slint:1021
 msgid "App names"
 msgstr "أسماء التطبيقات"
 
-#: shell/ui/settings.slint:1019
+#: shell/ui/settings.slint:1021
 msgid "Show the name under each app"
 msgstr "عرض الاسم تحت كل تطبيق"
 
-#: shell/ui/settings.slint:1020
+#: shell/ui/settings.slint:1022
 msgid "Home widgets"
 msgstr "أدوات الشاشة الرئيسية"
 
-#: shell/ui/settings.slint:1020
+#: shell/ui/settings.slint:1022
 msgid "Hold an empty spot on the home to add or move them"
 msgstr "اضغط مطولًا على مكان فارغ في الشاشة الرئيسية لإضافتها أو تحريكها"
 
-#: shell/ui/settings.slint:1023 shell/ui/settings.slint:1024 shell/src/ctl_settings.rs:731
+#: shell/ui/settings.slint:1025 shell/ui/settings.slint:1026 shell/src/ctl_settings.rs:732
 msgid "Home grid"
 msgstr "شبكة الشاشة الرئيسية"
 
-#: shell/ui/settings.slint:1025 shell/src/ctl_settings.rs:732
+#: shell/ui/settings.slint:1027 shell/src/ctl_settings.rs:733
 msgid "Icon size"
 msgstr "حجم الأيقونات"
 
-#: shell/ui/settings.slint:1026
+#: shell/ui/settings.slint:1028
 msgid "   Wallpaper"
 msgstr "   الخلفية"
 
-#: shell/ui/settings.slint:1039
+#: shell/ui/settings.slint:1041
 msgid "   Color palette"
 msgstr "   لوحة الألوان"
 
-#: shell/ui/settings.slint:1060
+#: shell/ui/settings.slint:1062
 msgid "   Color style"
 msgstr "   نمط الألوان"
 
-#: shell/ui/settings.slint:1066
+#: shell/ui/settings.slint:1068
 msgid "AMOLED black"
 msgstr "أسود AMOLED"
 
-#: shell/ui/settings.slint:1066
+#: shell/ui/settings.slint:1068
 msgid "Black everywhere, wallpaper included, with Lumia colours"
 msgstr "أسود في كل مكان، والخلفية أيضًا، بألوان Lumia"
 
-#: shell/ui/settings.slint:1070
+#: shell/ui/settings.slint:1072
 msgid "   Theme"
 msgstr "   السمة"
 
-#: shell/ui/settings.slint:1072
+#: shell/ui/settings.slint:1074
 msgid "   Icon shape"
 msgstr "   شكل الأيقونات"
 
-#: shell/ui/settings.slint:1088
+#: shell/ui/settings.slint:1090
 msgid "   Icon pack"
 msgstr "   حزمة الأيقونات"
 
-#: shell/ui/settings.slint:1126
+#: shell/ui/settings.slint:1128
 msgid "Keep running in standby"
 msgstr "تبقى تعمل في الاستعداد"
 
-#: shell/ui/settings.slint:1127
+#: shell/ui/settings.slint:1129
 msgid "The others close a minute after the screen goes off"
 msgstr "البقية تُغلق بعد دقيقة من انطفاء الشاشة"
 
-#: shell/ui/settings.slint:1140
+#: shell/ui/settings.slint:1142
 msgid "  ·  always"
 msgstr "  ·  دائمًا"
 
-#: shell/ui/settings.slint:1225
+#: shell/ui/settings.slint:1227
 msgid "Changing language…"
 msgstr "جارٍ تغيير اللغة…"
 
@@ -3643,55 +3642,55 @@ msgstr "تعذّر حفظ لقطة الشاشة"
 msgid "Charging: Battery Saver off"
 msgstr "جارٍ الشحن: توفير البطارية متوقف"
 
-#: shell/src/controller.rs:2691
+#: shell/src/controller.rs:2721
 msgid "Apps updated. The screen comes back in a moment"
 msgstr "تم تحديث التطبيقات. ستعود الشاشة بعد لحظة"
 
-#: shell/src/controller.rs:2847
+#: shell/src/controller.rs:2877
 msgid "The screen comes back in a moment with the new layout"
 msgstr "ستعود الشاشة بعد لحظة بالتخطيط الجديد"
 
-#: shell/src/controller.rs:2869
+#: shell/src/controller.rs:2899
 msgid "The screen comes back in a moment with the new size"
 msgstr "ستعود الشاشة بعد لحظة بالحجم الجديد"
 
-#: shell/src/controller.rs:3349
+#: shell/src/controller.rs:3379
 msgid "Could not change it"
 msgstr "تعذّر التغيير"
 
-#: shell/src/controller.rs:3357
+#: shell/src/controller.rs:3387
 msgid "Android is not part of this system image"
 msgstr "أندرويد ليس جزءًا من نسخة النظام هذه"
 
-#: shell/src/controller.rs:3362
+#: shell/src/controller.rs:3392
 msgid "Android is busy, wait a moment"
 msgstr "أندرويد مشغول، انتظر لحظة"
 
-#: shell/src/controller.rs:3367
+#: shell/src/controller.rs:3397
 msgid "Downloading Android, about 600 MB. Follow it in the notifications"
 msgstr "جارٍ تنزيل أندرويد، حوالي 600 ميجابايت. تابعه في الإشعارات"
 
-#: shell/src/controller.rs:3377
+#: shell/src/controller.rs:3407
 msgid "Starting Android"
 msgstr "جارٍ تشغيل أندرويد"
 
-#: shell/src/controller.rs:3646
+#: shell/src/controller.rs:3676
 msgid "Three at most: take one off first"
 msgstr "ثلاثة على الأكثر: أزل واحدًا أولًا"
 
-#: shell/src/controller.rs:3698
+#: shell/src/controller.rs:3728
 msgid "Add the app from the Store first"
 msgstr "أضف التطبيق من المتجر أولًا"
 
-#: shell/src/controller.rs:4016
+#: shell/src/controller.rs:4046
 msgid "Give the event a title"
 msgstr "أعطِ الحدث عنوانًا"
 
-#: shell/src/controller.rs:4036
+#: shell/src/controller.rs:4066
 msgid "Event deleted"
 msgstr "حُذف الحدث"
 
-#: shell/src/controller.rs:310 shell/src/ctl_settings.rs:639
+#: shell/src/controller.rs:310 shell/src/ctl_settings.rs:640
 msgid "Bluetooth"
 msgstr "بلوتوث"
 
@@ -3703,7 +3702,7 @@ msgstr "السمة الداكنة"
 msgid "Flashlight"
 msgstr "الكشاف"
 
-#: shell/src/controller.rs:314 shell/src/ctl_settings.rs:629 shell/src/ctl_settings.rs:629
+#: shell/src/controller.rs:314 shell/src/ctl_settings.rs:630 shell/src/ctl_settings.rs:630
 msgid "Mobile data"
 msgstr "بيانات الجوال"
 
@@ -3711,7 +3710,7 @@ msgstr "بيانات الجوال"
 msgid "Auto-rotate"
 msgstr "التدوير التلقائي"
 
-#: shell/src/controller.rs:320 shell/src/ctl_settings.rs:630
+#: shell/src/controller.rs:320 shell/src/ctl_settings.rs:631
 msgid "Airplane mode"
 msgstr "وضع الطيران"
 
@@ -3795,19 +3794,19 @@ msgstr "أُزيل من الإشارات المرجعية"
 msgid "Added to bookmarks"
 msgstr "أُضيف إلى الإشارات المرجعية"
 
-#: shell/src/ctl_camera.rs:102
+#: shell/src/ctl_camera.rs:112
 msgid "The camera is turned off for this app in Settings > Apps"
 msgstr "الكاميرا متوقفة لهذا التطبيق في الإعدادات > التطبيقات"
 
-#: shell/src/ctl_camera.rs:152
+#: shell/src/ctl_camera.rs:162
 msgid "Video recording is not available"
 msgstr "تسجيل الفيديو غير متاح"
 
-#: shell/src/ctl_camera.rs:218
+#: shell/src/ctl_camera.rs:228
 msgid "The photo could not be taken"
 msgstr "تعذّر التقاط الصورة"
 
-#: shell/src/ctl_camera.rs:321
+#: shell/src/ctl_camera.rs:331
 msgid "Camera stopped"
 msgstr "توقفت الكاميرا"
 
@@ -3883,555 +3882,555 @@ msgstr "تعذّر تشغيل الميكروفون"
 msgid "Cheip OS is made with people who port it to their phones, build apps, translate and test. Thank you!"
 msgstr "Cheip OS مصنوع مع أشخاص ينقلونه إلى هواتفهم، ويصنعون التطبيقات، ويترجمون ويختبرون. شكرًا لكم!"
 
-#: shell/src/ctl_settings.rs:621
+#: shell/src/ctl_settings.rs:622
 msgid "Wi-Fi on"
 msgstr "Wi-Fi مفعّل"
 
-#: shell/src/ctl_settings.rs:623
+#: shell/src/ctl_settings.rs:624
 msgid "Restart the Wi-Fi chip"
 msgstr "إعادة تشغيل شريحة Wi-Fi"
 
-#: shell/src/ctl_settings.rs:623
+#: shell/src/ctl_settings.rs:624
 msgid "It is not answering: no networks can be found"
 msgstr "لا تستجيب: لا يمكن العثور على شبكات"
 
-#: shell/src/ctl_settings.rs:629
+#: shell/src/ctl_settings.rs:630
 msgid "Use data over the mobile network"
 msgstr "استخدام البيانات عبر شبكة الجوال"
 
-#: shell/src/ctl_settings.rs:629
+#: shell/src/ctl_settings.rs:630
 msgid "Needs a modem driver"
 msgstr "يحتاج تعريف المودم"
 
-#: shell/src/ctl_settings.rs:630
+#: shell/src/ctl_settings.rs:631
 msgid "Turns off all radios"
 msgstr "يوقف كل الإشارات اللاسلكية"
 
-#: shell/src/ctl_settings.rs:631
+#: shell/src/ctl_settings.rs:632
 msgid "Hotspot"
 msgstr "نقطة اتصال"
 
-#: shell/src/ctl_settings.rs:631
+#: shell/src/ctl_settings.rs:632
 msgid "Needs mobile data and tethering support"
 msgstr "يحتاج بيانات الجوال ودعم المشاركة"
 
-#: shell/src/ctl_settings.rs:632
+#: shell/src/ctl_settings.rs:633
 msgid "SIM"
 msgstr "الشريحة"
 
-#: shell/src/ctl_settings.rs:633
+#: shell/src/ctl_settings.rs:634
 msgid "Carrier"
 msgstr "المشغّل"
 
-#: shell/src/ctl_settings.rs:633
+#: shell/src/ctl_settings.rs:634
 msgid "No SIM card found"
 msgstr "لم يُعثر على شريحة"
 
-#: shell/src/ctl_settings.rs:634
+#: shell/src/ctl_settings.rs:635
 msgid "Signal"
 msgstr "الإشارة"
 
-#: shell/src/ctl_settings.rs:634
+#: shell/src/ctl_settings.rs:635
 msgid "No signal"
 msgstr "لا توجد إشارة"
 
-#: shell/src/ctl_settings.rs:639
+#: shell/src/ctl_settings.rs:640
 msgid "Headphones, speakers and cars"
 msgstr "سماعات، مكبرات صوت وسيارات"
 
-#: shell/src/ctl_settings.rs:644
+#: shell/src/ctl_settings.rs:645
 msgid "Paired devices"
 msgstr "الأجهزة المقترنة"
 
-#: shell/src/ctl_settings.rs:646
+#: shell/src/ctl_settings.rs:647
 msgid "No paired devices"
 msgstr "لا توجد أجهزة مقترنة"
 
-#: shell/src/ctl_settings.rs:661
+#: shell/src/ctl_settings.rs:662
 msgid "Forget a device"
 msgstr "نسيان جهاز"
 
-#: shell/src/ctl_settings.rs:663
+#: shell/src/ctl_settings.rs:664
 msgid "Available devices"
 msgstr "الأجهزة المتاحة"
 
-#: shell/src/ctl_settings.rs:669
+#: shell/src/ctl_settings.rs:670
 msgid "Searching…"
 msgstr "جارٍ البحث…"
 
-#: shell/src/ctl_settings.rs:669
+#: shell/src/ctl_settings.rs:670
 msgid "Pair new device"
 msgstr "إقران جهاز جديد"
 
-#: shell/src/ctl_settings.rs:669
+#: shell/src/ctl_settings.rs:670
 msgid "Put the device in pairing mode first"
 msgstr "ضع الجهاز في وضع الإقران أولًا"
 
-#: shell/src/ctl_settings.rs:671
+#: shell/src/ctl_settings.rs:672
 msgid "USB"
 msgstr "USB"
 
-#: shell/src/ctl_settings.rs:672
+#: shell/src/ctl_settings.rs:673
 msgid "File transfer"
 msgstr "نقل الملفات"
 
-#: shell/src/ctl_settings.rs:672
+#: shell/src/ctl_settings.rs:673
 msgid "Your folders on the computer, over the cable"
 msgstr "مجلداتك على الكمبيوتر، عبر الكابل"
 
-#: shell/src/ctl_settings.rs:676
+#: shell/src/ctl_settings.rs:677
 msgid "Recently opened"
 msgstr "فُتحت مؤخرًا"
 
-#: shell/src/ctl_settings.rs:678
+#: shell/src/ctl_settings.rs:679
 msgid "Android app"
 msgstr "تطبيق أندرويد"
 
-#: shell/src/ctl_settings.rs:678
+#: shell/src/ctl_settings.rs:679
 msgid "System app"
 msgstr "تطبيق النظام"
 
-#: shell/src/ctl_settings.rs:681
+#: shell/src/ctl_settings.rs:682
 msgid "No apps opened yet"
 msgstr "لم يُفتح أي تطبيق بعد"
 
-#: shell/src/ctl_settings.rs:685
+#: shell/src/ctl_settings.rs:686
 msgid "Waydroid layer"
 msgstr "طبقة Waydroid"
 
-#: shell/src/ctl_settings.rs:700
+#: shell/src/ctl_settings.rs:701
 msgid "Silences calls and alerts"
 msgstr "يكتم المكالمات والتنبيهات"
 
-#: shell/src/ctl_settings.rs:717
+#: shell/src/ctl_settings.rs:718
 msgid "Brightness"
 msgstr "السطوع"
 
-#: shell/src/ctl_settings.rs:719 shell/src/ctl_settings.rs:719
+#: shell/src/ctl_settings.rs:720 shell/src/ctl_settings.rs:720
 msgid "Apps turn with the phone, the home stays upright"
 msgstr "التطبيقات تدور مع الجهاز، والشاشة الرئيسية تبقى عمودية"
 
-#: shell/src/ctl_settings.rs:722 shell/src/ctl_settings.rs:851
+#: shell/src/ctl_settings.rs:723 shell/src/ctl_settings.rs:852
 msgid "System navigation"
 msgstr "التنقل في النظام"
 
-#: shell/src/ctl_settings.rs:722
+#: shell/src/ctl_settings.rs:723
 msgid "3-button, gesture navigation or the device's own buttons"
 msgstr "ثلاثة أزرار، أو الإيماءات، أو أزرار الجهاز نفسه"
 
-#: shell/src/ctl_settings.rs:726
+#: shell/src/ctl_settings.rs:727
 msgid "Small"
 msgstr "صغير"
 
-#: shell/src/ctl_settings.rs:726
+#: shell/src/ctl_settings.rs:727
 msgid "Default"
 msgstr "افتراضي"
 
-#: shell/src/ctl_settings.rs:726
+#: shell/src/ctl_settings.rs:727
 msgid "Large"
 msgstr "كبير"
 
-#: shell/src/ctl_settings.rs:728
+#: shell/src/ctl_settings.rs:729
 msgid "Makes everything on the screen smaller or larger"
 msgstr "يجعل كل شيء على الشاشة أصغر أو أكبر"
 
-#: shell/src/ctl_settings.rs:729
+#: shell/src/ctl_settings.rs:730
 msgid "Screen timeout"
 msgstr "مهلة الشاشة"
 
-#: shell/src/ctl_settings.rs:729
+#: shell/src/ctl_settings.rs:730
 msgid "Turn the screen off after a while"
 msgstr "إطفاء الشاشة بعد فترة"
 
-#: shell/src/ctl_settings.rs:730
+#: shell/src/ctl_settings.rs:731
 msgid "Frame rate"
 msgstr "معدل الإطارات"
 
-#: shell/src/ctl_settings.rs:730
+#: shell/src/ctl_settings.rs:731
 msgid "Dynamic, 30 or 60 fps (more on faster screens)"
 msgstr "ديناميكي، 30 أو 60 إطارًا (أكثر على الشاشات الأسرع)"
 
-#: shell/src/ctl_settings.rs:736
+#: shell/src/ctl_settings.rs:737
 msgid "Use Night Light"
 msgstr "استخدام الإضاءة الليلية"
 
-#: shell/src/ctl_settings.rs:736
+#: shell/src/ctl_settings.rs:737
 msgid "Tints the screen amber, easier on the eyes at night"
 msgstr "تلوّن الشاشة بالكهرماني، أريح للعين ليلًا"
 
-#: shell/src/ctl_settings.rs:737
+#: shell/src/ctl_settings.rs:738
 msgid "Intensity"
 msgstr "الشدة"
 
-#: shell/src/ctl_settings.rs:738
+#: shell/src/ctl_settings.rs:739
 msgid "Schedule"
 msgstr "الجدول"
 
-#: shell/src/ctl_settings.rs:739
+#: shell/src/ctl_settings.rs:740
 msgid "Turn on by itself"
 msgstr "التشغيل تلقائيًا"
 
-#: shell/src/ctl_settings.rs:742
+#: shell/src/ctl_settings.rs:743
 msgid "Sunset and sunrise where the Weather app shows you"
 msgstr "الغروب والشروق حيث يعرضك تطبيق الطقس"
 
-#: shell/src/ctl_settings.rs:747 shell/src/ctl_settings.rs:747
+#: shell/src/ctl_settings.rs:748 shell/src/ctl_settings.rs:748
 msgid "Instant transitions, smoother on this phone"
 msgstr "انتقالات فورية، أنعم على هذا الجهاز"
 
-#: shell/src/ctl_settings.rs:750
+#: shell/src/ctl_settings.rs:751
 msgid "Device unlock"
 msgstr "فتح قفل الجهاز"
 
-#: shell/src/ctl_settings.rs:751 shell/src/ctl_settings.rs:756
+#: shell/src/ctl_settings.rs:752 shell/src/ctl_settings.rs:757
 msgid "Lock screen"
 msgstr "شاشة القفل"
 
-#: shell/src/ctl_settings.rs:752
+#: shell/src/ctl_settings.rs:753
 msgid "Saved passwords"
 msgstr "كلمات المرور المحفوظة"
 
-#: shell/src/ctl_settings.rs:752
+#: shell/src/ctl_settings.rs:753
 msgid "Kept encrypted, but with no PIN or pattern anyone holding the unlocked storage can open them. Set a screen lock to protect them"
 msgstr "مشفّرة، لكن بدون رمز PIN أو نمط يمكن لأي شخص معه الذاكرة مفتوحة أن يفتحها. اضبط قفل الشاشة لحمايتها"
 
-#: shell/src/ctl_settings.rs:752
+#: shell/src/ctl_settings.rs:753
 msgid "Encrypted, opened only by your PIN or pattern after a restart"
 msgstr "مشفّرة، ولا تُفتح إلا برمز PIN أو النمط بعد إعادة التشغيل"
 
-#: shell/src/ctl_settings.rs:753
+#: shell/src/ctl_settings.rs:754
 msgid "Privacy"
 msgstr "الخصوصية"
 
-#: shell/src/ctl_settings.rs:754 shell/src/ctl_settings.rs:754
+#: shell/src/ctl_settings.rs:755 shell/src/ctl_settings.rs:755
 msgid "No account, no ads, no tracking: nothing about you leaves the phone"
 msgstr "لا حساب، لا إعلانات، لا تتبع: لا شيء عنك يغادر الجهاز"
 
-#: shell/src/ctl_settings.rs:757
+#: shell/src/ctl_settings.rs:758
 msgid "Screen lock"
 msgstr "قفل الشاشة"
 
-#: shell/src/ctl_settings.rs:758
+#: shell/src/ctl_settings.rs:759
 msgid "Swipe"
 msgstr "سحب"
 
-#: shell/src/ctl_settings.rs:759
+#: shell/src/ctl_settings.rs:760
 msgid "PIN"
 msgstr "رمز PIN"
 
-#: shell/src/ctl_settings.rs:760
+#: shell/src/ctl_settings.rs:761
 msgid "Pattern"
 msgstr "نمط"
 
-#: shell/src/ctl_settings.rs:762
+#: shell/src/ctl_settings.rs:763
 msgid "Left shortcut"
 msgstr "الاختصار الأيسر"
 
-#: shell/src/ctl_settings.rs:763
+#: shell/src/ctl_settings.rs:764
 msgid "Right shortcut"
 msgstr "الاختصار الأيمن"
 
-#: shell/src/ctl_settings.rs:765
+#: shell/src/ctl_settings.rs:766
 msgid "On the lock screen"
 msgstr "على شاشة القفل"
 
-#: shell/src/ctl_settings.rs:769
+#: shell/src/ctl_settings.rs:770
 msgid "Use location"
 msgstr "استخدام الموقع"
 
-#: shell/src/ctl_settings.rs:769
+#: shell/src/ctl_settings.rs:770
 msgid "GPS of the modem"
 msgstr "GPS المودم"
 
-#: shell/src/ctl_settings.rs:769
+#: shell/src/ctl_settings.rs:770
 msgid "Works once the modem starts"
 msgstr "يعمل عند بدء المودم"
 
-#: shell/src/ctl_settings.rs:770
+#: shell/src/ctl_settings.rs:771
 msgid "Weather finds places by name, without location"
 msgstr "الطقس يجد الأماكن بالاسم، بدون الموقع"
 
-#: shell/src/ctl_settings.rs:776
+#: shell/src/ctl_settings.rs:777
 msgid "Languages"
 msgstr "اللغات"
 
-#: shell/src/ctl_settings.rs:777 shell/src/ctl_settings.rs:777 shell/src/ctl_settings.rs:856
+#: shell/src/ctl_settings.rs:778 shell/src/ctl_settings.rs:778 shell/src/ctl_settings.rs:857
 msgid "Press power twice"
 msgstr "الضغط على زر التشغيل مرتين"
 
-#: shell/src/ctl_settings.rs:778
+#: shell/src/ctl_settings.rs:779
 msgid "Vibration, key popup"
 msgstr "الاهتزاز، نافذة الأحرف"
 
-#: shell/src/ctl_settings.rs:779
+#: shell/src/ctl_settings.rs:780
 msgid "Date & time"
 msgstr "التاريخ والوقت"
 
-#: shell/src/ctl_settings.rs:784
+#: shell/src/ctl_settings.rs:785
 msgid "More apps stay open: memory they are not using is compressed in RAM. Fast, nothing written to storage"
 msgstr "تبقى تطبيقات أكثر مفتوحة: الذاكرة التي لا تستخدمها تُضغط في RAM. سريع، ولا شيء يُكتب على التخزين"
 
-#: shell/src/ctl_settings.rs:785
+#: shell/src/ctl_settings.rs:786
 msgid "RAM"
 msgstr "RAM"
 
-#: shell/src/ctl_settings.rs:787
+#: shell/src/ctl_settings.rs:788
 msgid "RAM swap now"
 msgstr "تبديل RAM الآن"
 
-#: shell/src/ctl_settings.rs:787
+#: shell/src/ctl_settings.rs:788
 msgid " (compressed in RAM)"
 msgstr " (مضغوطة في RAM)"
 
-#: shell/src/ctl_settings.rs:787
+#: shell/src/ctl_settings.rs:788
 msgid "Not running: move the slider to start it"
 msgstr "لا يعمل: حرّك الشريط لتشغيله"
 
-#: shell/src/ctl_settings.rs:793
+#: shell/src/ctl_settings.rs:794
 msgid "Performance"
 msgstr "الأداء"
 
-#: shell/src/ctl_settings.rs:795 shell/src/ctl_settings.rs:795
+#: shell/src/ctl_settings.rs:796 shell/src/ctl_settings.rs:796
 msgid "slower graphics, until you turn it off"
 msgstr "رسوميات أبطأ، حتى تُوقفه"
 
-#: shell/src/ctl_settings.rs:801
+#: shell/src/ctl_settings.rs:802
 msgid " (overclock)"
 msgstr " (رفع التردد)"
 
-#: shell/src/ctl_settings.rs:805 shell/src/ctl_settings.rs:807
+#: shell/src/ctl_settings.rs:806 shell/src/ctl_settings.rs:808
 msgid "Overclock"
 msgstr "رفع التردد"
 
-#: shell/src/ctl_settings.rs:805 shell/src/ctl_settings.rs:805
+#: shell/src/ctl_settings.rs:806 shell/src/ctl_settings.rs:806
 msgid "Turned off: the phone restarted while testing it"
 msgstr "متوقف: أُعيد تشغيل الجهاز أثناء اختباره"
 
-#: shell/src/ctl_settings.rs:805
+#: shell/src/ctl_settings.rs:806
 msgid "Faster top speeds for this processor. Warmer, more battery; turns itself off after a crash"
 msgstr "سرعات قصوى أعلى لهذا المعالج. حرارة وبطارية أكثر؛ يتوقف وحده بعد أي انهيار"
 
-#: shell/src/ctl_settings.rs:807
+#: shell/src/ctl_settings.rs:808
 msgid "Not available on this processor"
 msgstr "غير متاح على هذا المعالج"
 
-#: shell/src/ctl_settings.rs:812 shell/src/ctl_settings.rs:892
+#: shell/src/ctl_settings.rs:813 shell/src/ctl_settings.rs:893
 msgid "Processor"
 msgstr "المعالج"
 
-#: shell/src/ctl_settings.rs:813
+#: shell/src/ctl_settings.rs:814
 msgid "Cores"
 msgstr "الأنوية"
 
-#: shell/src/ctl_settings.rs:814
+#: shell/src/ctl_settings.rs:815
 msgid "Graphics"
 msgstr "الرسوميات"
 
-#: shell/src/ctl_settings.rs:822
+#: shell/src/ctl_settings.rs:823
 msgid "Graphics overclock"
 msgstr "رفع تردد الرسوميات"
 
-#: shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:825
+#: shell/src/ctl_settings.rs:823 shell/src/ctl_settings.rs:823 shell/src/ctl_settings.rs:826
 msgid "Not safe on this phone yet: it could stop it from starting"
 msgstr "غير آمن على هذا الجهاز بعد: قد يمنعه من التشغيل"
 
-#: shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:827
+#: shell/src/ctl_settings.rs:823 shell/src/ctl_settings.rs:823 shell/src/ctl_settings.rs:828
 msgid "Not available on this phone yet"
 msgstr "غير متاح على هذا الجهاز بعد"
 
-#: shell/src/ctl_settings.rs:825 shell/src/ctl_settings.rs:827 shell/src/ctl_settings.rs:829
+#: shell/src/ctl_settings.rs:826 shell/src/ctl_settings.rs:828 shell/src/ctl_settings.rs:830
 msgid "Deep sleep"
 msgstr "النوم العميق"
 
-#: shell/src/ctl_settings.rs:834
+#: shell/src/ctl_settings.rs:835
 msgid "Sleep with the screen off"
 msgstr "النوم والشاشة مطفأة"
 
-#: shell/src/ctl_settings.rs:834
+#: shell/src/ctl_settings.rs:835
 msgid "Much longer battery. Messages and notifications arrive when the phone wakes up"
 msgstr "بطارية أطول بكثير. الرسائل والإشعارات تصل عندما يستيقظ الجهاز"
 
-#: shell/src/ctl_settings.rs:837
+#: shell/src/ctl_settings.rs:838
 msgid "More"
 msgstr "المزيد"
 
-#: shell/src/ctl_settings.rs:838 shell/src/ctl_settings.rs:871
+#: shell/src/ctl_settings.rs:839 shell/src/ctl_settings.rs:872
 msgid "Reset options"
 msgstr "خيارات إعادة الضبط"
 
-#: shell/src/ctl_settings.rs:842 shell/src/ctl_settings.rs:876
+#: shell/src/ctl_settings.rs:843 shell/src/ctl_settings.rs:877
 msgid "Developer options"
 msgstr "خيارات المطور"
 
-#: shell/src/ctl_settings.rs:842
+#: shell/src/ctl_settings.rs:843
 msgid "Frame rate, test updates"
 msgstr "معدل الإطارات، تحديثات تجريبية"
 
-#: shell/src/ctl_settings.rs:846 shell/src/system.rs:1702
+#: shell/src/ctl_settings.rs:847 shell/src/system.rs:1732
 msgid "Restart into Windows Phone"
 msgstr "إعادة التشغيل إلى Windows Phone"
 
-#: shell/src/ctl_settings.rs:846
+#: shell/src/ctl_settings.rs:847
 msgid "Tap again to restart now"
 msgstr "اضغط مرة أخرى لإعادة التشغيل الآن"
 
-#: shell/src/ctl_settings.rs:846
+#: shell/src/ctl_settings.rs:847
 msgid "Windows starts first after this"
 msgstr "يبدأ Windows أولًا بعد هذا"
 
-#: shell/src/ctl_settings.rs:855
+#: shell/src/ctl_settings.rs:856
 msgid "Quick actions"
 msgstr "إجراءات سريعة"
 
-#: shell/src/ctl_settings.rs:862
+#: shell/src/ctl_settings.rs:863
 msgid "Set time automatically"
 msgstr "ضبط الوقت تلقائيًا"
 
-#: shell/src/ctl_settings.rs:862
+#: shell/src/ctl_settings.rs:863
 msgid "From the internet, when there is a connection"
 msgstr "من الإنترنت، عند وجود اتصال"
 
-#: shell/src/ctl_settings.rs:865
+#: shell/src/ctl_settings.rs:866
 msgid "Set date and time"
 msgstr "ضبط التاريخ والوقت"
 
-#: shell/src/ctl_settings.rs:868
+#: shell/src/ctl_settings.rs:869
 msgid "Use 24-hour format"
 msgstr "استخدام نظام 24 ساعة"
 
-#: shell/src/ctl_settings.rs:872
+#: shell/src/ctl_settings.rs:873
 msgid "Reset Wi-Fi, mobile & Bluetooth"
 msgstr "إعادة ضبط Wi-Fi والجوال والبلوتوث"
 
-#: shell/src/ctl_settings.rs:872
+#: shell/src/ctl_settings.rs:873
 msgid "Forget saved networks and paired devices"
 msgstr "نسيان الشبكات المحفوظة والأجهزة المقترنة"
 
-#: shell/src/ctl_settings.rs:873
+#: shell/src/ctl_settings.rs:874
 msgid "Reset app preferences"
 msgstr "إعادة ضبط تفضيلات التطبيقات"
 
-#: shell/src/ctl_settings.rs:873
+#: shell/src/ctl_settings.rs:874
 msgid "Settings go back to their defaults, some after a restart. The screen lock stays"
 msgstr "تعود الإعدادات للافتراضي، بعضها بعد إعادة التشغيل. قفل الشاشة يبقى"
 
-#: shell/src/ctl_settings.rs:877
+#: shell/src/ctl_settings.rs:878
 msgid "Show frame rate"
 msgstr "عرض معدل الإطارات"
 
-#: shell/src/ctl_settings.rs:877
+#: shell/src/ctl_settings.rs:878
 msgid "Frames per second and renderer, in a corner"
 msgstr "الإطارات في الثانية والمُعالِج الرسومي، في الزاوية"
 
-#: shell/src/ctl_settings.rs:878
+#: shell/src/ctl_settings.rs:879
 msgid "Test updates"
 msgstr "تحديثات تجريبية"
 
-#: shell/src/ctl_settings.rs:878
+#: shell/src/ctl_settings.rs:879
 msgid "New builds first, may have bugs"
 msgstr "الإصدارات الجديدة أولًا، قد تحتوي أخطاء"
 
-#: shell/src/ctl_settings.rs:879
+#: shell/src/ctl_settings.rs:880
 msgid "USB repair access"
 msgstr "وصول الإصلاح عبر USB"
 
-#: shell/src/ctl_settings.rs:879
+#: shell/src/ctl_settings.rs:880
 msgid "Lets the Cheip OS developer connect over the USB cable with his key, to fix this phone. From the next start"
 msgstr "يسمح لمطور Cheip OS بالاتصال عبر كابل USB بمفتاحه، لإصلاح هذا الجهاز. من التشغيل القادم"
 
-#: shell/src/ctl_settings.rs:889
+#: shell/src/ctl_settings.rs:890
 msgid "This device"
 msgstr "هذا الجهاز"
 
-#: shell/src/ctl_settings.rs:890 shell/src/ctl_settings.rs:1464
+#: shell/src/ctl_settings.rs:891 shell/src/ctl_settings.rs:1466
 msgid "Device name"
 msgstr "اسم الجهاز"
 
-#: shell/src/ctl_settings.rs:891
+#: shell/src/ctl_settings.rs:892
 msgid "Model"
 msgstr "الطراز"
 
-#: shell/src/ctl_settings.rs:892
+#: shell/src/ctl_settings.rs:893
 msgid "Not reported"
 msgstr "غير معروف"
 
-#: shell/src/ctl_settings.rs:895
+#: shell/src/ctl_settings.rs:896
 msgid "Screen"
 msgstr "الشاشة"
 
-#: shell/src/ctl_settings.rs:896
+#: shell/src/ctl_settings.rs:897
 msgid "Software"
 msgstr "البرمجيات"
 
-#: shell/src/ctl_settings.rs:897
+#: shell/src/ctl_settings.rs:898
 msgid "Cheip OS version"
 msgstr "إصدار Cheip OS"
 
-#: shell/src/ctl_settings.rs:899
+#: shell/src/ctl_settings.rs:900
 msgid "Kernel"
 msgstr "النواة"
 
-#: shell/src/ctl_settings.rs:900
+#: shell/src/ctl_settings.rs:901
 msgid "Build number"
 msgstr "رقم الإصدار"
 
-#: shell/src/ctl_settings.rs:1191
+#: shell/src/ctl_settings.rs:1192
 msgid "Start Android (open any Android app) to see and change what this app may use"
 msgstr "شغّل أندرويد (افتح أي تطبيق أندرويد) لترى وتغيّر ما يمكن لهذا التطبيق استخدامه"
 
-#: shell/src/ctl_settings.rs:1194
+#: shell/src/ctl_settings.rs:1195
 msgid "Reading from Android…"
 msgstr "جارٍ القراءة من أندرويد…"
 
-#: shell/src/ctl_settings.rs:1207
+#: shell/src/ctl_settings.rs:1208
 msgid "Android did not answer. Open the app once and come back"
 msgstr "لم يرد أندرويد. افتح التطبيق مرة ثم ارجع"
 
-#: shell/src/ctl_settings.rs:1484
+#: shell/src/ctl_settings.rs:1486
 msgid "Wi-Fi did not come back: restart the phone"
 msgstr "لم يعد Wi-Fi: أعد تشغيل الجهاز"
 
-#: shell/src/ctl_settings.rs:604
+#: shell/src/ctl_settings.rs:605
 msgid "Screen lock: swipe"
 msgstr "قفل الشاشة: سحب"
 
-#: shell/src/ctl_settings.rs:1259
+#: shell/src/ctl_settings.rs:1261
 msgid "Android did not change it"
 msgstr "لم يغيّره أندرويد"
 
-#: shell/src/ctl_settings.rs:1275
+#: shell/src/ctl_settings.rs:1277
 msgid "Letters and numbers only"
 msgstr "أحرف وأرقام فقط"
 
-#: shell/src/ctl_settings.rs:1473
+#: shell/src/ctl_settings.rs:1475
 msgid "Developer options are already on"
 msgstr "خيارات المطور مفعّلة بالفعل"
 
-#: shell/src/ctl_settings.rs:1477
+#: shell/src/ctl_settings.rs:1479
 msgid "Developer options are on, in Settings > System"
 msgstr "خيارات المطور مفعّلة، في الإعدادات > النظام"
 
-#: shell/src/ctl_settings.rs:1564
+#: shell/src/ctl_settings.rs:1566
 msgid "Saved Wi-Fi networks and paired devices forgotten"
 msgstr "تم نسيان شبكات Wi-Fi المحفوظة والأجهزة المقترنة"
 
-#: shell/src/ctl_settings.rs:1578
+#: shell/src/ctl_settings.rs:1580
 msgid "App preferences reset, some apply after a restart"
 msgstr "أُعيد ضبط تفضيلات التطبيقات، بعضها يُطبَّق بعد إعادة التشغيل"
 
-#: shell/src/ctl_settings.rs:1592
+#: shell/src/ctl_settings.rs:1594
 msgid "All data erased"
 msgstr "مُسحت كل البيانات"
 
-#: shell/src/ctl_settings.rs:888 shell/src/system.rs:1700 shell/src/system.rs:1706
+#: shell/src/ctl_settings.rs:889 shell/src/system.rs:1730 shell/src/system.rs:1736
 msgid "About phone"
 msgstr "حول الجهاز"
 
-#: shell/src/ctl_settings.rs:1223
+#: shell/src/ctl_settings.rs:1224
 msgid "Cheip phone"
 msgstr "جهاز Cheip"
 
-#: shell/src/ctl_settings.rs:749
+#: shell/src/ctl_settings.rs:750
 msgid "Security & privacy"
 msgstr "الأمان والخصوصية"
 
@@ -4459,23 +4458,23 @@ msgstr "Sesto Calende"
 msgid "Mostly sunny"
 msgstr "مشمس غالبًا"
 
-#: shell/src/system.rs:768
+#: shell/src/system.rs:798
 msgid "Tablet"
 msgstr "الجهاز اللوحي"
 
-#: shell/src/system.rs:1316
+#: shell/src/system.rs:1346
 msgid "%1 of %2 cores, up to %3"
 msgstr "%1 من %2 أنوية، حتى %3"
 
-#: shell/src/system.rs:1701
+#: shell/src/system.rs:1731
 msgid "restart the phone"
 msgstr "أعد تشغيل الجهاز"
 
-#: shell/src/system.rs:1703
+#: shell/src/system.rs:1733
 msgid "headphones and a phone number"
 msgstr "السماعات ورقم الهاتف"
 
-#: shell/src/system.rs:1704
+#: shell/src/system.rs:1734
 msgid "This phone has a 32-bit processor"
 msgstr "هذا الجهاز به معالج 32-بت"
 
