@@ -62,5 +62,9 @@ pub fn tr(s: &str) -> String {
     if s.is_empty() {
         return String::new();
     }
-    CUR.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|(_, m)| m.get(s).cloned()).unwrap_or_else(|| s.to_string())
+    // a text turned to say "tablet" (system::dev_text) is found under the
+    // "phone" text the translations hold
+    CUR.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
+        .and_then(|(_, m)| m.get(s).cloned().or_else(|| if s.contains("tablet") { m.get(&s.replace("tablet", "phone")).cloned() } else { None }))
+        .unwrap_or_else(|| s.to_string())
 }

@@ -67,6 +67,10 @@ export global Sys {
     // a tablet (600 px or more on the shorter side): texts say "tablet", and
     // previews of the device are drawn sideways
     in property <bool> tablet: false;
+    // The screen is big enough for the tablet layout (shown in Settings >
+    // Display as a switch), and whether that layout is switched off
+    in property <bool> tablet-able: false;
+    in property <bool> tablet-off: false;
     in property <string> dev: "phone";
     // Test switches for frame timing runs, read once at start:
     // CHEIP_ICON_CACHE=0 draws icons straight instead of from a cached
@@ -112,6 +116,9 @@ export global Sys {
     callback standby-pick(string);
     // System navigation: true = Back/Home/Recents buttons, false = gestures
     in-out property <bool> nav-buttons: false;
+    // Device buttons only (a tablet or phone with its own Back, Home and
+    // Recent keys): no on-screen buttons and no edge or bottom swipes
+    in-out property <bool> nav-none: false;
     // Home widget: which tiles it shows (Settings > Wallpaper & style)
     in-out property <bool> w-show: false;
     // the big home widget: clock and up to three things chosen
