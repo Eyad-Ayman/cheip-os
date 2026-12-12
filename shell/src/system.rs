@@ -707,12 +707,42 @@ pub fn set_key_lights(on: bool) {
     }
 }
 
+/// Writing the backlight can wait for the panel (about 16 ms a write on the
+/// SM-T585's DSI panel, 12/12): done on a thread of its own, the latest value
+/// only, so the brightness slider and the animations around it stay smooth
 pub fn set_brightness(v: f32) {
-    if let Some(d) = backlight_dir() {
-        if let Some(max) = read_trim(d.join("max_brightness")).and_then(|m| m.parse::<f32>().ok()) {
-            let val = ((v.clamp(0.02, 1.0)) * max).round() as i64;
-            let _ = fs::write(d.join("brightness"), val.to_string());
-        }
+    use std::sync::{Condvar, Mutex, OnceLock};
+    static BL: OnceLock<Option<(PathBuf, f32, std::sync::Arc<(Mutex<Option<i64>>, Condvar)>)>> = OnceLock::new();
+    let bl = BL.get_or_init(|| {
+        let d = backlight_dir()?;
+        let max = read_trim(d.join("max_brightness")).and_then(|m| m.parse::<f32>().ok())?;
+        let q = std::sync::Arc::new((Mutex::new(None::<i64>), Condvar::new()));
+        let (q2, path) = (q.clone(), d.join("brightness"));
+        let spawned = std::thread::Builder::new().name("backlight".into()).spawn(move || {
+            let mut last = read_trim(&path).and_then(|c| c.parse::<i64>().ok());
+            loop {
+                let val = {
+                    let mut g = q2.0.lock().unwrap_or_else(|e| e.into_inner());
+                    loop {
+                        if let Some(v) = g.take() {
+                            break v;
+                        }
+                        g = q2.1.wait(g).unwrap_or_else(|e| e.into_inner());
+                    }
+                };
+                if last != Some(val) {
+                    let _ = fs::write(&path, val.to_string());
+                    last = Some(val);
+                }
+            }
+        });
+        spawned.ok()?;
+        Some((d, max, q))
+    });
+    if let Some((_, max, q)) = bl {
+        let val = ((v.clamp(0.02, 1.0)) * max).round() as i64;
+        *q.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(val);
+        q.1.notify_one();
     }
 }
 
