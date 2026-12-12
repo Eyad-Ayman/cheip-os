@@ -1,0 +1,4481 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+"Project-Id-Version: cheip-shell\n"
+
+#: shell/ui/appopts.slint:86 shell/ui/settings.slint:364
+msgid "Version "
+msgstr "الإصدار "
+
+#: shell/ui/appopts.slint:90 shell/ui/files.slint:720 shell/ui/screens.slint:2322
+msgid "Install"
+msgstr "تثبيت"
+
+#: shell/ui/appopts.slint:91 shell/ui/files.slint:720 shell/ui/store.slint:35
+msgid "Update"
+msgstr "تحديث"
+
+#: shell/ui/appopts.slint:92
+msgid "Store page"
+msgstr "صفحة المتجر"
+
+#: shell/ui/appopts.slint:93 shell/ui/screens.slint:1656
+msgid "Remove"
+msgstr "إزالة"
+
+#: shell/ui/appopts.slint:95
+msgid "Options"
+msgstr "خيارات"
+
+#: shell/ui/appopts.slint:98 shell/src/ctl_settings.rs:369
+msgid "Credits"
+msgstr "الشكر"
+
+#: shell/ui/appopts.slint:103
+msgid "Made with the help of {} on GitHub. Thank you!"
+msgstr "صُنع بمساعدة {} على GitHub. شكرًا لكم!"
+
+#: shell/ui/apps.slint:77 apps/novagram/src/tg.rs:326 shell/src/ctl_weather.rs:153
+msgid "Today"
+msgstr "اليوم"
+
+#: shell/ui/apps.slint:84 shell/ui/clock.slint:52 shell/ui/setup.slint:170
+msgctxt "Monday"
+msgid "M"
+msgstr "ن"
+
+#: shell/ui/apps.slint:84 shell/ui/clock.slint:52 shell/ui/setup.slint:170
+msgctxt "Tuesday"
+msgid "T"
+msgstr "ث"
+
+#: shell/ui/apps.slint:84 shell/ui/clock.slint:52 shell/ui/setup.slint:170
+msgctxt "Wednesday"
+msgid "W"
+msgstr "ر"
+
+#: shell/ui/apps.slint:84 shell/ui/clock.slint:52 shell/ui/setup.slint:170
+msgctxt "Thursday"
+msgid "T"
+msgstr "خ"
+
+#: shell/ui/apps.slint:84 shell/ui/clock.slint:52 shell/ui/setup.slint:170
+msgctxt "Friday"
+msgid "F"
+msgstr "ج"
+
+#: shell/ui/apps.slint:84 shell/ui/clock.slint:52 shell/ui/setup.slint:170
+msgctxt "Saturday"
+msgid "S"
+msgstr "س"
+
+#: shell/ui/apps.slint:84 shell/ui/clock.slint:52 shell/ui/setup.slint:170
+msgctxt "Sunday"
+msgid "S"
+msgstr "ح"
+
+#: shell/ui/apps.slint:131
+msgid " event"
+msgstr " حدث"
+
+#: shell/ui/apps.slint:131
+msgid " events"
+msgstr " أحداث"
+
+#: shell/ui/apps.slint:141
+msgid "Nothing planned. Tap + to add an event"
+msgstr "لا شيء مخطط. اضغط + لإضافة حدث"
+
+#: shell/ui/apps.slint:145
+msgid "Coming up"
+msgstr "القادم"
+
+#: shell/ui/apps.slint:168
+msgid "New event"
+msgstr "حدث جديد"
+
+#: shell/ui/apps.slint:168
+msgid "Edit event"
+msgstr "تعديل الحدث"
+
+#: shell/ui/apps.slint:174 shell/ui/apps.slint:429 shell/ui/apps.slint:451
+msgid "Title"
+msgstr "العنوان"
+
+#: shell/ui/apps.slint:179 shell/ui/setup.slint:204
+msgid "Time"
+msgstr "الوقت"
+
+#: shell/ui/apps.slint:190
+msgid "Reminder"
+msgstr "تذكير"
+
+#: shell/ui/apps.slint:200 shell/ui/clock.slint:165 shell/ui/files.slint:92
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: shell/ui/apps.slint:202 shell/ui/phone.slint:410 shell/ui/remote.slint:116
+msgid "Save"
+msgstr "حفظ"
+
+#: shell/ui/apps.slint:319 shell/ui/screens.slint:707 shell/ui/screens.slint:1524
+msgid "Notes"
+msgstr "الملاحظات"
+
+#: shell/ui/apps.slint:327 shell/ui/mail.slint:319 apps/code/ui/app.slint:544
+msgid "All"
+msgstr "الكل"
+
+#: shell/ui/apps.slint:328
+msgid "Pinned"
+msgstr "المثبتة"
+
+#: shell/ui/apps.slint:361 shell/ui/phone.slint:217 shell/ui/store.slint:323
+msgid " more"
+msgstr " أخرى"
+
+#: shell/ui/apps.slint:362
+msgid "Empty list"
+msgstr "قائمة فارغة"
+
+#: shell/ui/apps.slint:370
+msgid "No notes yet"
+msgstr "لا توجد ملاحظات بعد"
+
+#: shell/ui/apps.slint:370
+msgid "Tap New to write a note or a checklist"
+msgstr "اضغط جديد لكتابة ملاحظة أو قائمة مهام"
+
+#: shell/ui/apps.slint:378
+msgid "Checklist"
+msgstr "قائمة مهام"
+
+#: shell/ui/apps.slint:378
+msgid "Text"
+msgstr "نص"
+
+#: shell/ui/apps.slint:405
+msgid "New"
+msgstr "جديد"
+
+#: shell/ui/apps.slint:439
+msgid "Note"
+msgstr "ملاحظة"
+
+#: shell/ui/apps.slint:473
+msgid "Add item"
+msgstr "إضافة عنصر"
+
+#: shell/ui/apps.slint:491
+msgid "1 ticked item"
+msgstr "عنصر واحد مُنجز"
+
+#: shell/ui/apps.slint:491
+msgid " ticked items"
+msgstr " عناصر مُنجزة"
+
+#: shell/ui/apps.slint:592
+msgid "Starting camera…"
+msgstr "جارٍ تشغيل الكاميرا…"
+
+#: shell/ui/audio.slint:42 apps/novagram/ui/app.slint:1313 apps/novagram/ui/app.slint:1391
+msgid "Connecting…"
+msgstr "جارٍ الاتصال…"
+
+#: shell/ui/audio.slint:100
+msgid "LIVE"
+msgstr "مباشر"
+
+#: shell/ui/audio.slint:123 shell/ui/screens.slint:705 apps/novagram/src/tg.rs:348
+msgid "Music"
+msgstr "الموسيقى"
+
+#: shell/ui/audio.slint:125
+msgid "Looking for your songs…"
+msgstr "جارٍ البحث عن أغانيك…"
+
+#: shell/ui/audio.slint:131
+msgid "Shuffle"
+msgstr "عشوائي"
+
+#: shell/ui/audio.slint:157
+msgid "Your music lives here"
+msgstr "موسيقاك هنا"
+
+#: shell/ui/audio.slint:158
+msgid "Put songs in the Music folder: from a computer over the cable, or download them."
+msgstr "ضع الأغاني في مجلد Music: من الكمبيوتر عبر الكابل، أو نزّلها."
+
+#: shell/ui/audio.slint:165
+msgid "Look again"
+msgstr "ابحث مرة أخرى"
+
+#: shell/ui/audio.slint:199 shell/ui/audio.slint:203
+msgid "Radio"
+msgstr "الراديو"
+
+#: shell/ui/audio.slint:199 shell/src/controller.rs:154
+msgid "Radio & Podcasts"
+msgstr "الراديو والبودكاست"
+
+#: shell/ui/audio.slint:204 shell/ui/audio.slint:207
+msgid "Podcasts"
+msgstr "البودكاست"
+
+#: shell/ui/audio.slint:206
+msgid "Radio stations"
+msgstr "محطات الراديو"
+
+#: shell/ui/audio.slint:210
+msgid "Search stations"
+msgstr "ابحث عن محطات"
+
+#: shell/ui/audio.slint:210
+msgid "Search podcasts"
+msgstr "ابحث عن بودكاست"
+
+#: shell/ui/browser.slint:25 shell/ui/browser.slint:121
+msgid "Search or type a URL"
+msgstr "ابحث أو اكتب عنوانًا"
+
+#: shell/ui/browser.slint:114
+msgid "Browse the web"
+msgstr "تصفح الويب"
+
+#: shell/ui/browser.slint:125 shell/src/ctl_settings.rs:761
+msgid "Shortcuts"
+msgstr "اختصارات"
+
+#: shell/ui/browser.slint:162
+msgid " tab"
+msgstr " تبويب"
+
+#: shell/ui/browser.slint:162 shell/ui/webchrome.slint:183
+msgid " tabs"
+msgstr " تبويبات"
+
+#: shell/ui/browser.slint:176 shell/ui/webchrome.slint:75 shell/ui/webchrome.slint:216
+msgid "New tab"
+msgstr "تبويب جديد"
+
+#: shell/ui/clock.slint:30 shell/ui/clock.slint:491 shell/ui/clock.slint:515
+msgid "Alarm"
+msgstr "المنبه"
+
+#: shell/ui/clock.slint:81
+msgid "Select time"
+msgstr "اختر الوقت"
+
+#: shell/ui/clock.slint:166 apps/novagram/ui/app.slint:1237 apps/code/ui/app.slint:586
+msgid "OK"
+msgstr "موافق"
+
+#: shell/ui/clock.slint:179
+msgid "No alarms"
+msgstr "لا توجد منبهات"
+
+#: shell/ui/clock.slint:295 shell/ui/clock.slint:448
+msgid "Add a city"
+msgstr "إضافة مدينة"
+
+#: shell/ui/clock.slint:448 shell/ui/setup.slint:111 shell/src/ctl_settings.rs:867
+msgid "Time zone"
+msgstr "المنطقة الزمنية"
+
+#: shell/ui/clock.slint:453
+msgid "Search a city or a zone"
+msgstr "ابحث عن مدينة أو منطقة"
+
+#: shell/ui/clock.slint:453
+msgid "Search cities"
+msgstr "ابحث عن مدن"
+
+#: shell/ui/clock.slint:475
+msgid "No city with that name"
+msgstr "لا توجد مدينة بهذا الاسم"
+
+#: shell/ui/clock.slint:491 shell/ui/clock.slint:516 shell/ui/detox.slint:210
+msgid "Clock"
+msgstr "الساعة"
+
+#: shell/ui/clock.slint:491 shell/ui/clock.slint:517 shell/ui/screens.slint:2271
+msgid "Timer"
+msgstr "المؤقت"
+
+#: shell/ui/clock.slint:491 shell/ui/clock.slint:518
+msgid "Stopwatch"
+msgstr "ساعة الإيقاف"
+
+#: shell/ui/clock.slint:552
+msgid "Stop"
+msgstr "إيقاف"
+
+#: shell/ui/clock.slint:557
+msgid "Snooze"
+msgstr "غفوة"
+
+#: shell/ui/data.slint:894 shell/ui/files.slint:142 apps/code/ui/app.slint:282
+msgid "Files"
+msgstr "الملفات"
+
+#: shell/ui/data.slint:1025 shell/ui/settings.slint:281 shell/ui/webchrome.slint:277
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: shell/ui/detox.slint:194 shell/ui/detox.slint:389 shell/src/controller.rs:319
+msgid "Detox"
+msgstr "ديتوكس"
+
+#: shell/ui/detox.slint:198
+msgid "A quiet "
+msgstr "وضع هادئ لـ "
+
+#: shell/ui/detox.slint:198
+msgid ". One big clock, the apps you choose, calls and messages. Nothing else."
+msgstr ". ساعة كبيرة والتطبيقات التي تختارها والمكالمات والرسائل. لا شيء غير ذلك."
+
+#: shell/ui/detox.slint:232 shell/ui/settings.slint:318 shell/src/ctl_settings.rs:700
+msgid "Apps"
+msgstr "التطبيقات"
+
+#: shell/ui/detox.slint:233 shell/ui/detox.slint:323
+msgid " of 3"
+msgstr " من 3"
+
+#: shell/ui/detox.slint:236
+msgid "Phone and Messages are always there. Add up to three more apps."
+msgstr "الهاتف والرسائل موجودان دائمًا. أضف حتى ثلاثة تطبيقات أخرى."
+
+#: shell/ui/detox.slint:265
+msgid "Choose apps"
+msgstr "اختر التطبيقات"
+
+#: shell/ui/detox.slint:278
+msgid "Night clock"
+msgstr "ساعة ليلية"
+
+#: shell/ui/detox.slint:279
+msgid "Dim and moving on black, after a minute untouched"
+msgstr "خافتة ومتحركة على خلفية سوداء، بعد دقيقة دون لمس"
+
+#: shell/ui/detox.slint:292
+msgid "Bedside clock"
+msgstr "ساعة بجانب السرير"
+
+#: shell/ui/detox.slint:293
+msgid "The night clock sideways, for the "
+msgstr "الساعة الليلية بالعرض، لـ "
+
+#: shell/ui/detox.slint:293
+msgid " lying on its charger"
+msgstr " الموضوع على الشاحن"
+
+#: shell/ui/detox.slint:306
+msgid "Start Detox"
+msgstr "ابدأ ديتوكس"
+
+#: shell/ui/detox.slint:322
+msgid "Apps in Detox"
+msgstr "التطبيقات في ديتوكس"
+
+#: shell/ui/detox.slint:352 shell/ui/files.slint:714 shell/ui/screens.slint:1006
+msgid "Done"
+msgstr "تم"
+
+#: shell/ui/detox.slint:439
+msgid "Keep holding to leave"
+msgstr "استمر في الضغط للخروج"
+
+#: shell/ui/detox.slint:439
+msgid "Tap for the night clock, hold to leave"
+msgstr "اضغط للساعة الليلية، واضغط مطولًا للخروج"
+
+#: shell/ui/files.slint:87 shell/ui/phone.slint:426 shell/ui/settings.slint:1176
+msgid "Name"
+msgstr "الاسم"
+
+#: shell/ui/files.slint:151
+msgid "Internal storage"
+msgstr "الذاكرة الداخلية"
+
+#: shell/ui/files.slint:159
+msgid "Categories"
+msgstr "الفئات"
+
+#: shell/ui/files.slint:176
+msgid "Indexing files…"
+msgstr "جارٍ فهرسة الملفات…"
+
+#: shell/ui/files.slint:187
+msgid "Pick a category"
+msgstr "اختر فئة"
+
+#: shell/ui/files.slint:188
+msgid "Or open Internal storage to browse the folders"
+msgstr "أو افتح الذاكرة الداخلية لتصفح المجلدات"
+
+#: shell/ui/files.slint:219 shell/ui/messages.slint:115 shell/ui/messages.slint:226
+msgid " selected"
+msgstr " محدد"
+
+#: shell/ui/files.slint:224 shell/ui/keyboard.slint:214 shell/ui/messages.slint:120
+msgid "Select all"
+msgstr "تحديد الكل"
+
+#: shell/ui/files.slint:297
+msgid "Empty folder. Paste here, or open another one"
+msgstr "مجلد فارغ. الصق هنا، أو افتح مجلدًا آخر"
+
+#: shell/ui/files.slint:297 shell/ui/mail.slint:249
+msgid "Nothing here"
+msgstr "لا شيء هنا"
+
+#: shell/ui/files.slint:331 shell/ui/keyboard.slint:215 shell/ui/messages.slint:441
+msgid "Copy"
+msgstr "نسخ"
+
+#: shell/ui/files.slint:332
+msgid "Move"
+msgstr "نقل"
+
+#: shell/ui/files.slint:333 shell/ui/files.slint:423 apps/code/ui/app.slint:557
+msgid "Rename"
+msgstr "إعادة تسمية"
+
+#: shell/ui/files.slint:334 shell/ui/files.slint:413 shell/ui/messages.slint:176
+msgid "Delete"
+msgstr "حذف"
+
+#: shell/ui/files.slint:365
+msgid "Move "
+msgstr "نقل "
+
+#: shell/ui/files.slint:365
+msgid "Copy "
+msgstr "نسخ "
+
+#: shell/ui/files.slint:365
+msgid " item"
+msgstr " عنصر"
+
+#: shell/ui/files.slint:365
+msgid " items"
+msgstr " عناصر"
+
+#: shell/ui/files.slint:370
+msgid "Pick a folder"
+msgstr "اختر مجلدًا"
+
+#: shell/ui/files.slint:370
+msgid "Open a folder first"
+msgstr "افتح مجلدًا أولًا"
+
+#: shell/ui/files.slint:384
+msgid "Paste here"
+msgstr "الصق هنا"
+
+#: shell/ui/files.slint:402 shell/ui/files.slint:402 shell/ui/messages.slint:502
+msgid "Delete "
+msgstr "حذف "
+
+#: shell/ui/files.slint:402
+msgid " items?"
+msgstr " عناصر؟"
+
+#: shell/ui/files.slint:408 shell/ui/messages.slint:508
+msgid "This can't be undone"
+msgstr "لا يمكن التراجع عن هذا"
+
+#: shell/ui/files.slint:418 apps/code/ui/app.slint:448 apps/code/ui/app.slint:582
+msgid "New folder"
+msgstr "مجلد جديد"
+
+#: shell/ui/files.slint:554
+msgid "No preview for this file type"
+msgstr "لا توجد معاينة لهذا النوع من الملفات"
+
+#: shell/ui/files.slint:717 shell/ui/settings.slint:859 shell/ui/store.slint:35
+msgid "Open"
+msgstr "فتح"
+
+#: shell/ui/files.slint:720
+msgid "Updating…"
+msgstr "جارٍ التحديث…"
+
+#: shell/ui/files.slint:720
+msgid "Installing…"
+msgstr "جارٍ التثبيت…"
+
+#: shell/ui/files.slint:720
+msgid "Try again"
+msgstr "حاول مرة أخرى"
+
+#: shell/ui/games.slint:121
+msgid "New game"
+msgstr "لعبة جديدة"
+
+#: shell/ui/games.slint:127
+msgid "2048! Keep going"
+msgstr "2048! استمر"
+
+#: shell/ui/games.slint:129
+msgid "No moves left"
+msgstr "لا توجد حركات متبقية"
+
+#: shell/ui/games.slint:129
+msgid "Score "
+msgstr "النتيجة "
+
+#: shell/ui/games.slint:129
+msgid ", your best!"
+msgstr "، أفضل نتيجة لك!"
+
+#: shell/ui/games.slint:187
+msgid "Perfect x"
+msgstr "ممتاز x"
+
+#: shell/ui/games.slint:191 shell/src/controller.rs:151
+msgid "Tower"
+msgstr "البرج"
+
+#: shell/ui/games.slint:192
+msgid "Best "
+msgstr "الأفضل "
+
+#: shell/ui/games.slint:194
+msgid "Tap to drop the block"
+msgstr "اضغط لإسقاط القطعة"
+
+#: shell/ui/games.slint:197
+msgid "New best!"
+msgstr "رقم قياسي جديد!"
+
+#: shell/ui/games.slint:197
+msgid "The tower fell"
+msgstr "سقط البرج"
+
+#: shell/ui/games.slint:198
+msgid "Height "
+msgstr "الارتفاع "
+
+#: shell/ui/games.slint:198
+msgid "  ·  Best "
+msgstr "  ·  الأفضل "
+
+#: shell/ui/keyboard.slint:216
+msgid "Cut"
+msgstr "قص"
+
+#: shell/ui/keyboard.slint:217
+msgid "Paste"
+msgstr "لصق"
+
+#: shell/ui/keyboard.slint:219
+msgid "Clipboard"
+msgstr "الحافظة"
+
+#: shell/ui/keyboard.slint:262
+msgid "ABC"
+msgstr "أبج"
+
+#: shell/ui/keyboard.slint:264
+msgid "space"
+msgstr "مسافة"
+
+#: shell/ui/mail.slint:35 shell/ui/mail.slint:280
+msgid "(no subject)"
+msgstr "(بدون موضوع)"
+
+#: shell/ui/mail.slint:76 shell/src/controller.rs:155
+msgid "Mail"
+msgstr "البريد"
+
+#: shell/ui/mail.slint:78
+msgid "Gmail, iCloud, Libero, Yahoo, Aruba and any mailbox with IMAP."
+msgstr "Gmail وiCloud وLibero وYahoo وAruba وأي بريد يدعم IMAP."
+
+#: shell/ui/mail.slint:83
+msgid "Email address"
+msgstr "البريد الإلكتروني"
+
+#: shell/ui/mail.slint:87 shell/ui/settings.slint:434
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: shell/ui/mail.slint:99
+msgid "Your name (shown to who you write to)"
+msgstr "اسمك (يظهر لمن تراسله)"
+
+#: shell/ui/mail.slint:105
+msgid "Hide server settings"
+msgstr "إخفاء إعدادات الخادم"
+
+#: shell/ui/mail.slint:105
+msgid "Server settings"
+msgstr "إعدادات الخادم"
+
+#: shell/ui/mail.slint:111
+msgid "Incoming (IMAP) server:993"
+msgstr "خادم الوارد (IMAP):993"
+
+#: shell/ui/mail.slint:115
+msgid "Outgoing (SMTP) server:465"
+msgstr "خادم الصادر (SMTP):465"
+
+#: shell/ui/mail.slint:125
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+#: shell/ui/mail.slint:131
+msgid "The password stays on this "
+msgstr "تبقى كلمة المرور على هذا "
+
+#: shell/ui/mail.slint:131
+msgid ". Mail talks only to your mail server, and only while the app is open."
+msgstr ". البريد يتصل بخادم بريدك فقط، وفقط أثناء فتح التطبيق."
+
+#: shell/ui/mail.slint:160
+msgid "New mail"
+msgstr "رسالة جديدة"
+
+#: shell/ui/mail.slint:164 shell/ui/picker.slint:89
+msgid "Send"
+msgstr "إرسال"
+
+#: shell/ui/mail.slint:168
+msgid "To"
+msgstr "إلى"
+
+#: shell/ui/mail.slint:172 shell/ui/mail.slint:176
+msgid "Cc"
+msgstr "نسخة"
+
+#: shell/ui/mail.slint:177
+msgid "Bcc (hidden copy)"
+msgstr "نسخة مخفية"
+
+#: shell/ui/mail.slint:178
+msgid "Subject"
+msgstr "الموضوع"
+
+#: shell/ui/mail.slint:181
+msgid "Write here"
+msgstr "اكتب هنا"
+
+#: shell/ui/mail.slint:218
+msgid "Search in "
+msgstr "بحث في "
+
+#: shell/ui/mail.slint:241
+msgid "Loading..."
+msgstr "جارٍ التحميل..."
+
+#: shell/ui/mail.slint:241
+msgid "Older mail"
+msgstr "رسائل أقدم"
+
+#: shell/ui/mail.slint:249
+msgid "Search this folder"
+msgstr "ابحث في هذا المجلد"
+
+#: shell/ui/mail.slint:249
+msgid "No mail found"
+msgstr "لا توجد رسائل"
+
+#: shell/ui/mail.slint:250
+msgid "Write a name, an address or some words, then Enter"
+msgstr "اكتب اسمًا أو عنوانًا أو كلمات، ثم Enter"
+
+#: shell/ui/mail.slint:250
+msgid "Nothing with “"
+msgstr "لا شيء يحتوي “"
+
+#: shell/ui/mail.slint:250
+msgid "” in "
+msgstr "” في "
+
+#: shell/ui/mail.slint:250
+msgid "New mail shows up here"
+msgstr "الرسائل الجديدة تظهر هنا"
+
+#: shell/ui/mail.slint:254
+msgid "Write"
+msgstr "كتابة"
+
+#: shell/ui/mail.slint:288
+msgid "  to "
+msgstr "  إلى "
+
+#: shell/ui/mail.slint:309
+msgid "Show as web page"
+msgstr "عرض كصفحة ويب"
+
+#: shell/ui/mail.slint:318 shell/ui/screens.slint:139 apps/novagram/src/ui.rs:207
+msgid "Reply"
+msgstr "رد"
+
+#: shell/ui/mail.slint:320
+msgid "Forward"
+msgstr "إعادة توجيه"
+
+#: shell/ui/mail.slint:335
+msgid "      Move to"
+msgstr "      نقل إلى"
+
+#: shell/ui/mail.slint:359
+msgid "Sign out of "
+msgstr "تسجيل الخروج من "
+
+#: shell/ui/main.slint:45
+msgid "Log"
+msgstr "السجل"
+
+#: shell/ui/main.slint:46
+msgid "What the "
+msgstr "ماذا يفعل "
+
+#: shell/ui/main.slint:46
+msgid " is doing, updated every few seconds"
+msgstr " ، يتحدث كل بضع ثوانٍ"
+
+#: shell/ui/main.slint:124 shell/ui/settings.slint:360 shell/ui/splash.slint:74
+msgid "Cheip OS"
+msgstr "Cheip OS"
+
+#: shell/ui/main.slint:738
+msgid "Write an answer"
+msgstr "اكتب ردًا"
+
+#: shell/ui/main.slint:946
+msgid "Power off"
+msgstr "إيقاف التشغيل"
+
+#: shell/ui/main.slint:947 shell/ui/screens.slint:2322
+msgid "Restart"
+msgstr "إعادة التشغيل"
+
+#: shell/ui/main.slint:948
+msgid "Lock"
+msgstr "قفل"
+
+#: shell/ui/main.slint:975
+msgid "Restarting"
+msgstr "جارٍ إعادة التشغيل"
+
+#: shell/ui/main.slint:975
+msgid "Powering off"
+msgstr "جارٍ إيقاف التشغيل"
+
+#: shell/ui/main.slint:994 shell/ui/screens.slint:2312 shell/ui/settings.slint:333
+msgid "Cheip OS "
+msgstr "Cheip OS "
+
+#: shell/ui/main.slint:994
+msgid " is ready"
+msgstr " جاهز"
+
+#: shell/ui/main.slint:999
+msgid "Restart the "
+msgstr "أعد تشغيل "
+
+#: shell/ui/main.slint:999
+msgid " to finish the update. Your apps and data stay as they are."
+msgstr " لإكمال التحديث. تطبيقاتك وبياناتك تبقى كما هي."
+
+#: shell/ui/main.slint:1004
+msgid "Later"
+msgstr "لاحقًا"
+
+#: shell/ui/main.slint:1005 shell/ui/settings.slint:821
+msgid "Restart now"
+msgstr "إعادة التشغيل الآن"
+
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:964
+msgid "Charging · "
+msgstr "جارٍ الشحن · "
+
+#: shell/ui/main.slint:1027 shell/ui/screens.slint:703 shell/ui/screens.slint:964
+msgid "Charging"
+msgstr "جارٍ الشحن"
+
+#: shell/ui/messages.slint:88
+msgid "Pick a conversation"
+msgstr "اختر محادثة"
+
+#: shell/ui/messages.slint:101 shell/src/controller.rs:139
+msgid "Messages"
+msgstr "الرسائل"
+
+#: shell/ui/messages.slint:131
+msgid "Search conversations"
+msgstr "ابحث في المحادثات"
+
+#: shell/ui/messages.slint:158 shell/ui/messages.slint:204
+msgid "Start chat"
+msgstr "بدء محادثة"
+
+#: shell/ui/messages.slint:163
+msgid "No conversations yet"
+msgstr "لا توجد محادثات بعد"
+
+#: shell/ui/messages.slint:163
+msgid "Tap Start chat to write a message"
+msgstr "اضغط بدء محادثة لكتابة رسالة"
+
+#: shell/ui/messages.slint:174
+msgid "Read"
+msgstr "مقروءة"
+
+#: shell/ui/messages.slint:175
+msgid "Unread"
+msgstr "غير مقروءة"
+
+#: shell/ui/messages.slint:197
+msgid "Search your messages"
+msgstr "ابحث في رسائلك"
+
+#: shell/ui/messages.slint:197
+msgid "No results"
+msgstr "لا توجد نتائج"
+
+#: shell/ui/messages.slint:197
+msgid "Names, numbers and words in texts"
+msgstr "أسماء وأرقام وكلمات في الرسائل"
+
+#: shell/ui/messages.slint:197
+msgid "Nothing matches "
+msgstr "لا شيء يطابق "
+
+#: shell/ui/messages.slint:255
+msgid "To: name or number"
+msgstr "إلى: اسم أو رقم"
+
+#: shell/ui/messages.slint:338
+msgid "No messages yet. Say hello"
+msgstr "لا توجد رسائل بعد. قل مرحبًا"
+
+#: shell/ui/messages.slint:355
+msgid "Send to "
+msgstr "إرسال إلى "
+
+#: shell/ui/messages.slint:375 shell/ui/phone.slint:321
+msgid "No contacts yet"
+msgstr "لا توجد جهات اتصال بعد"
+
+#: shell/ui/messages.slint:375
+msgid "Type a number in To"
+msgstr "اكتب رقمًا في إلى"
+
+#: shell/ui/messages.slint:402 shell/ui/phone.slint:364 apps/novagram/ui/app.slint:861
+msgid "Message"
+msgstr "رسالة"
+
+#: shell/ui/messages.slint:473 shell/ui/messages.slint:503
+msgid "Delete the conversation with "
+msgstr "حذف المحادثة مع "
+
+#: shell/ui/messages.slint:478
+msgid "All its messages go. This can't be undone"
+msgstr "ستُحذف كل رسائلها. لا يمكن التراجع عن هذا"
+
+#: shell/ui/messages.slint:502 apps/novagram/ui/app.slint:1012
+msgid "Delete this message?"
+msgstr "حذف هذه الرسالة؟"
+
+#: shell/ui/messages.slint:502 apps/novagram/ui/app.slint:1012
+msgid " messages?"
+msgstr " رسائل؟"
+
+#: shell/ui/messages.slint:503
+msgid " conversations?"
+msgstr " محادثات؟"
+
+#: shell/ui/messages.slint:508
+msgid "All their messages go. This can't be undone"
+msgstr "ستُحذف كل رسائلها. لا يمكن التراجع عن هذا"
+
+#: shell/ui/phone.slint:141 shell/src/controller.rs:138 shell/src/system.rs:768
+msgid "Phone"
+msgstr "الهاتف"
+
+#: shell/ui/phone.slint:141 shell/ui/phone.slint:339
+msgid "Recents"
+msgstr "الأخيرة"
+
+#: shell/ui/phone.slint:141 shell/ui/phone.slint:340 apps/novagram/ui/app.slint:1064
+msgid "Contacts"
+msgstr "جهات الاتصال"
+
+#: shell/ui/phone.slint:176
+msgid "Enter a number"
+msgstr "أدخل رقمًا"
+
+#: shell/ui/phone.slint:245 shell/ui/phone.slint:363
+msgid "Call"
+msgstr "اتصال"
+
+#: shell/ui/phone.slint:285
+msgid "No calls yet"
+msgstr "لا توجد مكالمات بعد"
+
+#: shell/ui/phone.slint:285
+msgid "Calls you make and receive show up here"
+msgstr "المكالمات التي تجريها وتستقبلها تظهر هنا"
+
+#: shell/ui/phone.slint:321
+msgid "Tap Contact to add one"
+msgstr "اضغط جهة اتصال لإضافة واحدة"
+
+#: shell/ui/phone.slint:325 apps/novagram/src/tg.rs:360
+msgid "Contact"
+msgstr "جهة اتصال"
+
+#: shell/ui/phone.slint:338 shell/ui/phone.slint:609
+msgid "Keypad"
+msgstr "لوحة الأرقام"
+
+#: shell/ui/phone.slint:358
+msgid "Not in your contacts"
+msgstr "ليس في جهات اتصالك"
+
+#: shell/ui/phone.slint:366
+msgid "Favorite"
+msgstr "مفضلة"
+
+#: shell/ui/phone.slint:369
+msgid "Edit"
+msgstr "تعديل"
+
+#: shell/ui/phone.slint:370
+msgid "Add contact"
+msgstr "إضافة جهة اتصال"
+
+#: shell/ui/phone.slint:379
+msgid "Delete contact"
+msgstr "حذف جهة الاتصال"
+
+#: shell/ui/phone.slint:387
+msgid "Keep"
+msgstr "إبقاء"
+
+#: shell/ui/phone.slint:406
+msgid "New contact"
+msgstr "جهة اتصال جديدة"
+
+#: shell/ui/phone.slint:406
+msgid "Edit contact"
+msgstr "تعديل جهة الاتصال"
+
+#: shell/ui/phone.slint:439
+msgid "Number"
+msgstr "الرقم"
+
+#: shell/ui/phone.slint:442
+msgid "Numbers starting with + or 00 keep their own country code"
+msgstr "الأرقام التي تبدأ بـ + أو 00 تحتفظ برمز دولتها"
+
+#: shell/ui/phone.slint:450
+msgid "Country code"
+msgstr "رمز الدولة"
+
+#: shell/ui/phone.slint:453
+msgid "Search country or code"
+msgstr "ابحث عن دولة أو رمز"
+
+#: shell/ui/phone.slint:532
+msgid "Incoming call, silent"
+msgstr "مكالمة واردة، صامتة"
+
+#: shell/ui/phone.slint:532
+msgid "Incoming call"
+msgstr "مكالمة واردة"
+
+#: shell/ui/phone.slint:533
+msgid "On hold"
+msgstr "في الانتظار"
+
+#: shell/ui/phone.slint:548 shell/ui/phone.slint:554 apps/novagram/ui/app.slint:1334
+msgid "Decline"
+msgstr "رفض"
+
+#: shell/ui/phone.slint:567 shell/ui/phone.slint:573 apps/novagram/ui/app.slint:1335
+msgid "Answer"
+msgstr "رد"
+
+#: shell/ui/phone.slint:608
+msgid "Unmute"
+msgstr "إلغاء الكتم"
+
+#: shell/ui/phone.slint:608 shell/ui/remote.slint:25 apps/novagram/ui/app.slint:1353
+msgid "Mute"
+msgstr "كتم"
+
+#: shell/ui/phone.slint:610 apps/novagram/ui/app.slint:1354
+msgid "Speaker"
+msgstr "مكبر الصوت"
+
+#: shell/ui/phone.slint:611
+msgid "Resume"
+msgstr "استئناف"
+
+#: shell/ui/phone.slint:611
+msgid "Hold"
+msgstr "انتظار"
+
+#: shell/ui/phone.slint:621
+msgid "End call"
+msgstr "إنهاء المكالمة"
+
+#: shell/ui/phone.slint:629
+msgid "Hide keypad"
+msgstr "إخفاء لوحة الأرقام"
+
+#: shell/ui/picker.slint:73
+msgid "No folders in here"
+msgstr "لا توجد مجلدات هنا"
+
+#: shell/ui/picker.slint:73
+msgid "Nothing in this folder"
+msgstr "لا شيء في هذا المجلد"
+
+#: shell/ui/picker.slint:89
+msgid "Save here"
+msgstr "حفظ هنا"
+
+#: shell/ui/picker.slint:89
+msgid "Send "
+msgstr "إرسال "
+
+#: shell/ui/remote.slint:25
+msgid "Power"
+msgstr "التشغيل"
+
+#: shell/ui/remote.slint:25
+msgid "Volume +"
+msgstr "الصوت +"
+
+#: shell/ui/remote.slint:25
+msgid "Volume −"
+msgstr "الصوت −"
+
+#: shell/ui/remote.slint:25
+msgid "Channel +"
+msgstr "القناة +"
+
+#: shell/ui/remote.slint:25
+msgid "Channel −"
+msgstr "القناة −"
+
+#: shell/ui/remote.slint:36
+msgid "Find my TV"
+msgstr "ابحث عن تلفزيوني"
+
+#: shell/ui/remote.slint:45
+msgid "Which brand is your TV? The codes of that brand are tried first."
+msgstr "ما ماركة تلفزيونك؟ تُجرَّب أكواد هذه الماركة أولًا."
+
+#: shell/ui/remote.slint:53
+msgid "I don't know"
+msgstr "لا أعرف"
+
+#: shell/ui/remote.slint:53
+msgid "Try the most common codes first"
+msgstr "جرّب الأكواد الأكثر شيوعًا أولًا"
+
+#: shell/ui/remote.slint:67
+msgid "Step {} of 6"
+msgstr "الخطوة {} من 6"
+
+#: shell/ui/remote.slint:78
+msgid "Point the top of the phone at the TV. The phone has just sent a code. Did the TV turn on or off?\n\nIf it turned off, turn it on again with its own remote before you answer."
+msgstr "وجّه أعلى الجهاز نحو التلفزيون. أرسل الجهاز كودًا الآن. هل اشتغل التلفزيون أو انطفأ؟\n\nإذا انطفأ، شغّله مرة أخرى بريموته قبل أن تجيب."
+
+#: shell/ui/remote.slint:79
+msgid "The phone has just sent this key. Did the TV react (volume, mute or channel)?"
+msgstr "أرسل الجهاز هذا الزر الآن. هل استجاب التلفزيون (الصوت أو الكتم أو القناة)؟"
+
+#: shell/ui/remote.slint:84
+msgid "Code {} of {}"
+msgstr "الكود {} من {}"
+
+#: shell/ui/remote.slint:92
+msgid "Yes, it worked"
+msgstr "نعم، اشتغل"
+
+#: shell/ui/remote.slint:94
+msgid "No, try the next code"
+msgstr "لا، جرّب الكود التالي"
+
+#: shell/ui/remote.slint:94
+msgid "No, skip this key"
+msgstr "لا، تخطَّ هذا الزر"
+
+#: shell/ui/remote.slint:95
+msgid "Send it again"
+msgstr "أرسله مرة أخرى"
+
+#: shell/ui/remote.slint:103
+msgid "Found it"
+msgstr "تم العثور عليه"
+
+#: shell/ui/remote.slint:107
+msgid "These keys work: {}.\nGive your TV a name to keep it."
+msgstr "هذه الأزرار تعمل: {}.\nسمِّ تلفزيونك لحفظه."
+
+#: shell/ui/remote.slint:110
+msgid "Name of the TV (Living room)"
+msgstr "اسم التلفزيون (غرفة المعيشة)"
+
+#: shell/ui/remote.slint:124
+msgid "No code worked"
+msgstr "لم يعمل أي كود"
+
+#: shell/ui/remote.slint:128
+msgid "All the codes we know were tried. Check that the phone points at the TV (the infrared window is on its top edge), that the TV is on, and try again from the brand list."
+msgstr "جُرّبت كل الأكواد التي نعرفها. تأكد أن الجهاز موجّه نحو التلفزيون (نافذة الأشعة تحت الحمراء في حافته العليا)، وأن التلفزيون يعمل، ثم حاول مرة أخرى من قائمة الماركات."
+
+#: shell/ui/remote.slint:131
+msgid "Start again"
+msgstr "ابدأ من جديد"
+
+#: shell/ui/remote.slint:203
+msgid "TV remote"
+msgstr "ريموت التلفزيون"
+
+#: shell/ui/remote.slint:237
+msgid "Delete this TV"
+msgstr "حذف هذا التلفزيون"
+
+#: shell/ui/remote.slint:266
+msgid "Volume"
+msgstr "الصوت"
+
+#: shell/ui/remote.slint:277 apps/novagram/src/tg.rs:1999
+msgid "Channel"
+msgstr "القناة"
+
+#: shell/ui/remote.slint:284
+msgid "Choose your TV"
+msgstr "اختر تلفزيونك"
+
+#: shell/ui/screens.slint:147
+msgid "Play"
+msgstr "تشغيل"
+
+#: shell/ui/screens.slint:272
+msgid "They don't match, try again"
+msgstr "غير متطابقين، حاول مرة أخرى"
+
+#: shell/ui/screens.slint:272
+msgid "Wrong PIN"
+msgstr "رمز PIN خاطئ"
+
+#: shell/ui/screens.slint:272
+msgid "Wrong pattern"
+msgstr "نمط خاطئ"
+
+#: shell/ui/screens.slint:273
+msgid "Choose a PIN (4 to 8 digits)"
+msgstr "اختر رمز PIN (من 4 إلى 8 أرقام)"
+
+#: shell/ui/screens.slint:273
+msgid "Draw a pattern (4 dots or more)"
+msgstr "ارسم نمطًا (4 نقاط أو أكثر)"
+
+#: shell/ui/screens.slint:273
+msgid "Type it again"
+msgstr "اكتبه مرة أخرى"
+
+#: shell/ui/screens.slint:273
+msgid "Draw it again"
+msgstr "ارسمه مرة أخرى"
+
+#: shell/ui/screens.slint:274
+msgid "Enter your PIN"
+msgstr "أدخل رمز PIN"
+
+#: shell/ui/screens.slint:274
+msgid "Draw your pattern"
+msgstr "ارسم نمطك"
+
+#: shell/ui/screens.slint:453
+msgid "Detox on"
+msgstr "ديتوكس مفعّل"
+
+#: shell/ui/screens.slint:470
+msgid "Unlock to see it"
+msgstr "افتح القفل لرؤيته"
+
+#: shell/ui/screens.slint:504
+msgid "Unlock to open it"
+msgstr "افتح القفل لفتحه"
+
+#: shell/ui/screens.slint:504
+msgid "Swipe up to unlock"
+msgstr "اسحب لأعلى لفتح القفل"
+
+#: shell/ui/screens.slint:567 shell/ui/screens.slint:713
+msgid "No events"
+msgstr "لا توجد أحداث"
+
+#: shell/ui/screens.slint:568 shell/ui/screens.slint:712
+msgid "Nothing playing"
+msgstr "لا شيء قيد التشغيل"
+
+#: shell/ui/screens.slint:569
+msgid "of "
+msgstr "من "
+
+#: shell/ui/screens.slint:569
+msgid " MB, Android "
+msgstr " ميجابايت، أندرويد "
+
+#: shell/ui/screens.slint:703 shell/ui/screens.slint:1526 shell/ui/screens.slint:1587
+msgid "Memory"
+msgstr "الذاكرة"
+
+#: shell/ui/screens.slint:703 shell/ui/screens.slint:1525 shell/ui/screens.slint:1588
+msgid "Battery"
+msgstr "البطارية"
+
+#: shell/ui/screens.slint:704 shell/ui/screens.slint:1527 shell/ui/settings.slint:321
+msgid "Storage"
+msgstr "التخزين"
+
+#: shell/ui/screens.slint:704 shell/ui/screens.slint:1520 shell/ui/screens.slint:1585
+msgid "Weather"
+msgstr "الطقس"
+
+#: shell/ui/screens.slint:705
+msgid "Playing"
+msgstr "قيد التشغيل"
+
+#: shell/ui/screens.slint:705
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+#: shell/ui/screens.slint:706 shell/src/controller.rs:143
+msgid "Calendar"
+msgstr "التقويم"
+
+#: shell/ui/screens.slint:714
+msgid "None set"
+msgstr "غير محدد"
+
+#: shell/ui/screens.slint:715
+msgid "No notes"
+msgstr "لا توجد ملاحظات"
+
+#: shell/ui/screens.slint:717
+msgid "System "
+msgstr "النظام "
+
+#: shell/ui/screens.slint:964
+msgid "Alarm "
+msgstr "المنبه "
+
+#: shell/ui/screens.slint:964
+msgid "Battery level not available"
+msgstr "مستوى البطارية غير متاح"
+
+#: shell/ui/screens.slint:964
+msgid "% battery"
+msgstr "% بطارية"
+
+#: shell/ui/screens.slint:999
+msgid "Widget"
+msgstr "أداة"
+
+#: shell/ui/screens.slint:1012
+msgid "Hold and drag to rearrange"
+msgstr "اضغط مطولًا واسحب لإعادة الترتيب"
+
+#: shell/ui/screens.slint:1521 shell/ui/screens.slint:1590
+msgid "Now playing"
+msgstr "يُشغَّل الآن"
+
+#: shell/ui/screens.slint:1522 shell/ui/screens.slint:1589
+msgid "Next event"
+msgstr "الحدث التالي"
+
+#: shell/ui/screens.slint:1536
+msgid "Widgets"
+msgstr "الأدوات"
+
+#: shell/ui/screens.slint:1539
+msgid "Four at most: remove one first"
+msgstr "أربعة على الأكثر: أزل واحدة أولًا"
+
+#: shell/ui/screens.slint:1539
+msgid "Tap + to add, hold to move"
+msgstr "اضغط + للإضافة، واضغط مطولًا للتحريك"
+
+#: shell/ui/screens.slint:1551
+msgid "Big clock"
+msgstr "ساعة كبيرة"
+
+#: shell/ui/screens.slint:1552
+msgid "Clock and three readings"
+msgstr "ساعة وثلاث قراءات"
+
+#: shell/ui/screens.slint:1556 shell/ui/screens.slint:1568
+msgid "On home"
+msgstr "على الشاشة الرئيسية"
+
+#: shell/ui/screens.slint:1556 shell/ui/webchrome.slint:317
+msgid "Add"
+msgstr "إضافة"
+
+#: shell/ui/screens.slint:1586
+msgid "Next alarm"
+msgstr "المنبه التالي"
+
+#: shell/ui/screens.slint:1597
+msgid "Customize big clock"
+msgstr "تخصيص الساعة الكبيرة"
+
+#: shell/ui/screens.slint:1608 shell/ui/screens.slint:1696
+msgid "Background"
+msgstr "الخلفية"
+
+#: shell/ui/screens.slint:1609 shell/ui/screens.slint:1697
+msgid "Glass"
+msgstr "زجاج"
+
+#: shell/ui/screens.slint:1610 shell/ui/screens.slint:1698
+msgid "Solid"
+msgstr "لون ثابت"
+
+#: shell/ui/screens.slint:1617 shell/ui/screens.slint:1705
+msgid "Colour"
+msgstr "اللون"
+
+#: shell/ui/screens.slint:1629
+msgid "Clock size"
+msgstr "حجم الساعة"
+
+#: shell/ui/screens.slint:1636
+msgid "Shows (up to three)"
+msgstr "تعرض (حتى ثلاثة)"
+
+#: shell/ui/screens.slint:1669
+msgid "Show the description"
+msgstr "عرض الوصف"
+
+#: shell/ui/screens.slint:1670
+msgid "Show the time of the event"
+msgstr "عرض وقت الحدث"
+
+#: shell/ui/screens.slint:1671
+msgid "Show the artist"
+msgstr "عرض الفنان"
+
+#: shell/ui/screens.slint:1672
+msgid "Show system, Android and swap"
+msgstr "عرض النظام وأندرويد والتبديل"
+
+#: shell/ui/screens.slint:1672 shell/ui/screens.slint:1673 shell/ui/screens.slint:1674
+msgid "Show the bar"
+msgstr "عرض الشريط"
+
+#: shell/ui/screens.slint:1685
+msgid "Customize "
+msgstr "تخصيص "
+
+#: shell/ui/screens.slint:1716 apps/code/ui/app.slint:560
+msgid "Text size"
+msgstr "حجم النص"
+
+#: shell/ui/screens.slint:1723
+msgid "Shows"
+msgstr "تعرض"
+
+#: shell/ui/screens.slint:1774 shell/ui/screens.slint:1790
+msgid "Edit home screen"
+msgstr "تعديل الشاشة الرئيسية"
+
+#: shell/ui/screens.slint:1778
+msgid "Delete folder"
+msgstr "حذف المجلد"
+
+#: shell/ui/screens.slint:1782
+msgid "Dock is full"
+msgstr "الشريط السفلي ممتلئ"
+
+#: shell/ui/screens.slint:1782
+msgid "Add to dock"
+msgstr "إضافة إلى الشريط السفلي"
+
+#: shell/ui/screens.slint:1786
+msgid "Remove from dock"
+msgstr "إزالة من الشريط السفلي"
+
+#: shell/ui/screens.slint:1794 shell/ui/settings.slint:845
+msgid "App info"
+msgstr "معلومات التطبيق"
+
+#: shell/ui/screens.slint:1798 shell/ui/screens.slint:1836 shell/ui/settings.slint:860
+msgid "Uninstall"
+msgstr "إلغاء التثبيت"
+
+#: shell/ui/screens.slint:1825
+msgid "Uninstall "
+msgstr "إلغاء تثبيت "
+
+#: shell/ui/screens.slint:1826
+msgid "The app and all its data are removed from the "
+msgstr "يُحذف التطبيق وكل بياناته من "
+
+#: shell/ui/screens.slint:1826
+msgid ". You can install it again from the Store."
+msgstr ". يمكنك تثبيته مرة أخرى من المتجر."
+
+#: shell/ui/screens.slint:1971
+msgid "Let go to put it on the home"
+msgstr "اترُكه لوضعه على الشاشة الرئيسية"
+
+#: shell/ui/screens.slint:1971
+msgid "Hold an app and drag it out"
+msgstr "اضغط مطولًا على تطبيق واسحبه للخارج"
+
+#: shell/ui/screens.slint:2004
+msgid "On"
+msgstr "تشغيل"
+
+#: shell/ui/screens.slint:2004 shell/src/ctl_settings.rs:787
+msgid "Off"
+msgstr "إيقاف"
+
+#: shell/ui/screens.slint:2025
+msgid "Edit tiles"
+msgstr "تعديل المربعات"
+
+#: shell/ui/screens.slint:2027
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+#: shell/ui/screens.slint:2036
+msgid "Hold and drag to move · tap − to remove"
+msgstr "اضغط مطولًا واسحب للتحريك · اضغط − للإزالة"
+
+#: shell/ui/screens.slint:2086
+msgid "Add tiles"
+msgstr "إضافة مربعات"
+
+#: shell/ui/screens.slint:2089
+msgid "Every tile is in use"
+msgstr "كل المربعات مستخدمة"
+
+#: shell/ui/screens.slint:2258
+msgid "No notifications"
+msgstr "لا توجد إشعارات"
+
+#: shell/ui/screens.slint:2258 shell/ui/settings.slint:319 shell/src/ctl_settings.rs:764
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: shell/ui/screens.slint:2261 shell/ui/screens.slint:2697
+msgid "Clear all"
+msgstr "مسح الكل"
+
+#: shell/ui/screens.slint:2271
+msgid "Timer paused"
+msgstr "المؤقت متوقف"
+
+#: shell/ui/screens.slint:2284
+msgid "Stopwatch  "
+msgstr "ساعة الإيقاف  "
+
+#: shell/ui/screens.slint:2289
+msgid "Next alarm  "
+msgstr "المنبه التالي  "
+
+#: shell/ui/screens.slint:2322
+msgid "Check"
+msgstr "فحص"
+
+#: shell/ui/screens.slint:2431 shell/ui/screens.slint:2691
+msgid " MB"
+msgstr " ميجابايت"
+
+#: shell/ui/screens.slint:2431
+msgid "Killed"
+msgstr "أُغلق"
+
+#: shell/ui/screens.slint:2431
+msgid "Built in"
+msgstr "مدمج"
+
+#: shell/ui/screens.slint:2627
+msgid "No recent apps"
+msgstr "لا توجد تطبيقات حديثة"
+
+#: shell/ui/screens.slint:2644
+msgid " MB freed"
+msgstr " ميجابايت تم تحريرها"
+
+#: shell/ui/screens.slint:2644
+msgid " MB used"
+msgstr " ميجابايت مستخدمة"
+
+#: shell/ui/screens.slint:2691
+msgid "Swap "
+msgstr "التبديل "
+
+#: shell/ui/settings.slint:264
+msgid "Pick a setting on the left"
+msgstr "اختر إعدادًا من اليسار"
+
+#: shell/ui/settings.slint:289
+msgid "Search settings"
+msgstr "ابحث في الإعدادات"
+
+#: shell/ui/settings.slint:307
+msgid "No settings match \""
+msgstr "لا توجد إعدادات تطابق \""
+
+#: shell/ui/settings.slint:315
+msgid "Network & internet"
+msgstr "الشبكة والإنترنت"
+
+#: shell/ui/settings.slint:315
+msgid "No Wi-Fi hardware found"
+msgstr "لا يوجد جهاز Wi-Fi"
+
+#: shell/ui/settings.slint:315
+msgid "Wi-Fi, mobile data"
+msgstr "Wi-Fi، بيانات الجوال"
+
+#: shell/ui/settings.slint:315 shell/src/ctl_settings.rs:621
+msgid "Wi-Fi off"
+msgstr "Wi-Fi متوقف"
+
+#: shell/ui/settings.slint:316
+msgid "Connected devices"
+msgstr "الأجهزة المتصلة"
+
+#: shell/ui/settings.slint:316
+msgid "Bluetooth, USB file transfer"
+msgstr "بلوتوث، نقل الملفات عبر USB"
+
+#: shell/ui/settings.slint:318
+msgid "Recent apps, all apps, Android"
+msgstr "التطبيقات الحديثة، كل التطبيقات، أندرويد"
+
+#: shell/ui/settings.slint:319 shell/src/controller.rs:311 shell/src/ctl_settings.rs:700
+msgid "Do Not Disturb"
+msgstr "عدم الإزعاج"
+
+#: shell/ui/settings.slint:320
+msgid "Level not available"
+msgstr "المستوى غير متاح"
+
+#: shell/ui/settings.slint:320
+msgid " · Charging"
+msgstr " · جارٍ الشحن"
+
+#: shell/ui/settings.slint:321
+msgid " used of "
+msgstr " مستخدم من "
+
+#: shell/ui/settings.slint:323 shell/ui/settings.slint:449
+msgid "Sound & vibration"
+msgstr "الصوت والاهتزاز"
+
+#: shell/ui/settings.slint:323
+msgid "Ring"
+msgstr "رنين"
+
+#: shell/ui/settings.slint:323 shell/ui/settings.slint:474
+msgid "Vibrate"
+msgstr "اهتزاز"
+
+#: shell/ui/settings.slint:323 shell/ui/settings.slint:474
+msgid "Silent"
+msgstr "صامت"
+
+#: shell/ui/settings.slint:323
+msgid " · Volume "
+msgstr " · الصوت "
+
+#: shell/ui/settings.slint:324 shell/ui/settings.slint:533 shell/src/ctl_settings.rs:716
+msgid "Display & touch"
+msgstr "الشاشة واللمس"
+
+#: shell/ui/settings.slint:324
+msgid "Brightness, navigation, screen timeout"
+msgstr "السطوع، التنقل، مهلة الشاشة"
+
+#: shell/ui/settings.slint:325 shell/ui/settings.slint:896
+msgid "Wallpaper & home"
+msgstr "الخلفية والشاشة الرئيسية"
+
+#: shell/ui/settings.slint:325
+msgid "Style, app names, widget, icons"
+msgstr "النمط، أسماء التطبيقات، الأداة، الأيقونات"
+
+#: shell/ui/settings.slint:326 shell/src/ctl_settings.rs:746
+msgid "Accessibility"
+msgstr "إمكانية الوصول"
+
+#: shell/ui/settings.slint:326 shell/src/ctl_settings.rs:747
+msgid "Remove animations"
+msgstr "إزالة الحركات"
+
+#: shell/ui/settings.slint:328
+msgid "Security & lock screen"
+msgstr "الأمان وشاشة القفل"
+
+#: shell/ui/settings.slint:328
+msgid "PIN, pattern, lock screen shortcuts"
+msgstr "رمز PIN، النمط، اختصارات شاشة القفل"
+
+#: shell/ui/settings.slint:329 apps/novagram/src/tg.rs:362 shell/src/controller.rs:323
+msgid "Location"
+msgstr "الموقع"
+
+#: shell/ui/settings.slint:329
+msgid "GPS"
+msgstr "GPS"
+
+#: shell/ui/settings.slint:331 shell/ui/settings.slint:746 shell/ui/settings.slint:755
+msgid "Android apps"
+msgstr "تطبيقات أندرويد"
+
+#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+msgid "Downloading"
+msgstr "جارٍ التنزيل"
+
+#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+msgid "Setting up"
+msgstr "جارٍ الإعداد"
+
+#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+msgid "Starting"
+msgstr "جارٍ البدء"
+
+#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+msgid "Running"
+msgstr "يعمل"
+
+#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+msgid "Suspended"
+msgstr "معلّق"
+
+#: shell/ui/settings.slint:331 shell/ui/settings.slint:767
+msgid "Not set up"
+msgstr "غير مُعدّ"
+
+#: shell/ui/settings.slint:332 shell/src/ctl_settings.rs:898
+msgid "System"
+msgstr "النظام"
+
+#: shell/ui/settings.slint:332
+msgid "Languages, time, reset"
+msgstr "اللغات، الوقت، إعادة الضبط"
+
+#: shell/ui/settings.slint:333 shell/ui/settings.slint:805 shell/src/ctl_settings.rs:780
+msgid "System update"
+msgstr "تحديث النظام"
+
+#: shell/ui/settings.slint:333
+msgid "Update available: "
+msgstr "يتوفر تحديث: "
+
+#: shell/ui/settings.slint:334
+msgid "About "
+msgstr "حول "
+
+#: shell/ui/settings.slint:336
+msgid "   Try it (demo only)"
+msgstr "   جرّبه (عرض فقط)"
+
+#: shell/ui/settings.slint:337
+msgid "Simulate incoming call"
+msgstr "محاكاة مكالمة واردة"
+
+#: shell/ui/settings.slint:337
+msgid "Rings in 2 seconds"
+msgstr "يرن بعد ثانيتين"
+
+#: shell/ui/settings.slint:338
+msgid "Simulate new message"
+msgstr "محاكاة رسالة جديدة"
+
+#: shell/ui/settings.slint:338
+msgid "Arrives in 2 seconds"
+msgstr "تصل بعد ثانيتين"
+
+#: shell/ui/settings.slint:339
+msgid "Show volume panel"
+msgstr "عرض لوحة الصوت"
+
+#: shell/ui/settings.slint:339
+msgid "Like pressing a volume key"
+msgstr "مثل الضغط على زر الصوت"
+
+#: shell/ui/settings.slint:387 shell/src/controller.rs:309 shell/src/ctl_settings.rs:621
+msgid "Internet"
+msgstr "الإنترنت"
+
+#: shell/ui/settings.slint:391
+msgid "Use Wi-Fi"
+msgstr "استخدام Wi-Fi"
+
+#: shell/ui/settings.slint:399
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi متوقف"
+
+#: shell/ui/settings.slint:399
+msgid "Looking for networks"
+msgstr "جارٍ البحث عن شبكات"
+
+#: shell/ui/settings.slint:400
+msgid "Available networks"
+msgstr "الشبكات المتاحة"
+
+#: shell/ui/settings.slint:421
+msgid "Connected"
+msgstr "متصل"
+
+#: shell/ui/settings.slint:437
+msgid "Connect"
+msgstr "اتصال"
+
+#: shell/ui/settings.slint:470
+msgid "   Volume"
+msgstr "   الصوت"
+
+#: shell/ui/settings.slint:473
+msgid "Ring and notifications"
+msgstr "الرنين والإشعارات"
+
+#: shell/ui/settings.slint:479
+msgid "Music, videos and apps"
+msgstr "الموسيقى والفيديو والتطبيقات"
+
+#: shell/ui/settings.slint:485
+msgid "Alarms and timers"
+msgstr "المنبهات والمؤقتات"
+
+#: shell/ui/settings.slint:489
+msgid "   Alarm sound"
+msgstr "   صوت المنبه"
+
+#: shell/ui/settings.slint:495
+msgid "   Phone ringtone"
+msgstr "   نغمة الهاتف"
+
+#: shell/ui/settings.slint:501
+msgid "   Notification sound"
+msgstr "   صوت الإشعارات"
+
+#: shell/ui/settings.slint:508
+msgid "Vibrate when ringing"
+msgstr "الاهتزاز عند الرنين"
+
+#: shell/ui/settings.slint:508
+msgid "Also vibrate for calls"
+msgstr "الاهتزاز أيضًا مع المكالمات"
+
+#: shell/ui/settings.slint:509
+msgid "Charging sound"
+msgstr "صوت الشحن"
+
+#: shell/ui/settings.slint:509
+msgid "When you plug in the charger"
+msgstr "عند توصيل الشاحن"
+
+#: shell/ui/settings.slint:510
+msgid "Low battery alert"
+msgstr "تنبيه البطارية الضعيفة"
+
+#: shell/ui/settings.slint:510
+msgid "A sound with the low battery warning"
+msgstr "صوت مع تحذير البطارية الضعيفة"
+
+#: shell/ui/settings.slint:511
+msgid "Screen lock sound"
+msgstr "صوت قفل الشاشة"
+
+#: shell/ui/settings.slint:511
+msgid "Power key on and off"
+msgstr "زر التشغيل للفتح والإغلاق"
+
+#: shell/ui/settings.slint:512
+msgid "Touch vibration"
+msgstr "اهتزاز اللمس"
+
+#: shell/ui/settings.slint:512
+msgid "A light buzz on buttons and switches"
+msgstr "اهتزاز خفيف على الأزرار والمفاتيح"
+
+#: shell/ui/settings.slint:521 shell/src/ctl_settings.rs:778
+msgid "Keyboard"
+msgstr "لوحة المفاتيح"
+
+#: shell/ui/settings.slint:522
+msgid "   Typing"
+msgstr "   الكتابة"
+
+#: shell/ui/settings.slint:523
+msgid "Vibrate on keypress"
+msgstr "الاهتزاز عند الضغط"
+
+#: shell/ui/settings.slint:523
+msgid "A light tick on every key"
+msgstr "نقرة خفيفة مع كل حرف"
+
+#: shell/ui/settings.slint:524
+msgid "Popup on keypress"
+msgstr "نافذة عند الضغط"
+
+#: shell/ui/settings.slint:524
+msgid "Show the letter above your finger"
+msgstr "عرض الحرف فوق إصبعك"
+
+#: shell/ui/settings.slint:534
+msgid "   Brightness"
+msgstr "   السطوع"
+
+#: shell/ui/settings.slint:539 shell/src/controller.rs:318 shell/src/ctl_settings.rs:718
+msgid "Adaptive brightness"
+msgstr "السطوع التلقائي"
+
+#: shell/ui/settings.slint:539 shell/src/ctl_settings.rs:718
+msgid "Follows the light around you"
+msgstr "يتبع الضوء من حولك"
+
+#: shell/ui/settings.slint:539 shell/src/ctl_settings.rs:718
+msgid "Bright by day, dim at night"
+msgstr "ساطع نهارًا، خافت ليلًا"
+
+#: shell/ui/settings.slint:540
+msgid "   Rotation"
+msgstr "   التدوير"
+
+#: shell/ui/settings.slint:542 shell/src/ctl_settings.rs:719 shell/src/ctl_settings.rs:719
+msgid "Auto-rotate screen"
+msgstr "التدوير التلقائي للشاشة"
+
+#: shell/ui/settings.slint:544
+msgid "Apps turn with the "
+msgstr "التطبيقات تدور مع "
+
+#: shell/ui/settings.slint:544
+msgid ", the home stays upright"
+msgstr "، والشاشة الرئيسية تبقى عمودية"
+
+#: shell/ui/settings.slint:544 shell/src/ctl_settings.rs:719
+msgid "Needs a sensor driver"
+msgstr "يحتاج تعريف المستشعر"
+
+#: shell/ui/settings.slint:547
+msgid "   Layout"
+msgstr "   التخطيط"
+
+#: shell/ui/settings.slint:549 shell/src/ctl_settings.rs:721
+msgid "Tablet layout"
+msgstr "تخطيط الجهاز اللوحي"
+
+#: shell/ui/settings.slint:550 shell/src/ctl_settings.rs:721
+msgid "Two panes and a fuller home. Off: the phone layout, larger"
+msgstr "لوحتان وشاشة رئيسية أوسع. عند الإيقاف: تخطيط الهاتف، أكبر"
+
+#: shell/ui/settings.slint:553
+msgid "   Night Light"
+msgstr "   الإضاءة الليلية"
+
+#: shell/ui/settings.slint:554 shell/src/controller.rs:316 shell/src/ctl_settings.rs:720
+msgid "Night Light"
+msgstr "الإضاءة الليلية"
+
+#: shell/ui/settings.slint:554
+msgid "Tints the screen amber, easier on the eyes"
+msgstr "تلوّن الشاشة بالكهرماني، أريح للعين"
+
+#: shell/ui/settings.slint:555
+msgid "Night Light settings"
+msgstr "إعدادات الإضاءة الليلية"
+
+#: shell/ui/settings.slint:555
+msgid "Intensity and schedule"
+msgstr "الشدة والجدول"
+
+#: shell/ui/settings.slint:556
+msgid "   System navigation"
+msgstr "   التنقل في النظام"
+
+#: shell/ui/settings.slint:557 shell/src/ctl_settings.rs:852
+msgid "3-button navigation"
+msgstr "التنقل بثلاثة أزرار"
+
+#: shell/ui/settings.slint:558 shell/src/ctl_settings.rs:853
+msgid "Gesture navigation"
+msgstr "التنقل بالإيماءات"
+
+#: shell/ui/settings.slint:559 shell/src/ctl_settings.rs:854
+msgid "Device buttons only"
+msgstr "أزرار الجهاز فقط"
+
+#: shell/ui/settings.slint:560 shell/src/ctl_settings.rs:723 shell/src/ctl_settings.rs:777
+msgid "Gestures"
+msgstr "الإيماءات"
+
+#: shell/ui/settings.slint:560 shell/src/ctl_settings.rs:723
+msgid "What pressing power twice opens"
+msgstr "ماذا يفتح الضغط على زر التشغيل مرتين"
+
+#: shell/ui/settings.slint:561
+msgid "   Display size"
+msgstr "   حجم العرض"
+
+#: shell/ui/settings.slint:568
+msgid "   Screen timeout"
+msgstr "   مهلة الشاشة"
+
+#: shell/ui/settings.slint:574
+msgid "   Frame rate"
+msgstr "   معدل الإطارات"
+
+#: shell/ui/settings.slint:604 shell/src/ctl_settings.rs:795
+msgid "Battery Saver on"
+msgstr "توفير البطارية مفعّل"
+
+#: shell/ui/settings.slint:604
+msgid "On battery"
+msgstr "على البطارية"
+
+#: shell/ui/settings.slint:616
+msgid "   Since last charge"
+msgstr "   منذ آخر شحن"
+
+#: shell/ui/settings.slint:625
+msgid "Use the "
+msgstr "استخدم "
+
+#: shell/ui/settings.slint:625
+msgid " on battery for a while to see the apps here"
+msgstr " على البطارية لفترة لترى التطبيقات هنا"
+
+#: shell/ui/settings.slint:642
+msgid "   Battery Saver"
+msgstr "   توفير البطارية"
+
+#: shell/ui/settings.slint:644 shell/src/controller.rs:315
+msgid "Battery Saver"
+msgstr "توفير البطارية"
+
+#: shell/ui/settings.slint:645
+msgid "slower graphics"
+msgstr "رسوميات أبطأ"
+
+#: shell/ui/settings.slint:650
+msgid "Turn on automatically"
+msgstr "التشغيل تلقائيًا"
+
+#: shell/ui/settings.slint:653
+msgid "Never"
+msgstr "أبدًا"
+
+#: shell/ui/settings.slint:653
+msgid "At "
+msgstr "عند "
+
+#: shell/ui/settings.slint:653
+msgid "%, off again on the charger"
+msgstr "%، ويتوقف عند الشحن"
+
+#: shell/ui/settings.slint:662
+msgid "   Alerts"
+msgstr "   التنبيهات"
+
+#: shell/ui/settings.slint:665
+msgid "Low battery warning"
+msgstr "تحذير البطارية الضعيفة"
+
+#: shell/ui/settings.slint:668
+msgid "A notification at "
+msgstr "إشعار عند "
+
+#: shell/ui/settings.slint:677
+msgid "   Standby"
+msgstr "   الاستعداد"
+
+#: shell/ui/settings.slint:679
+msgid "Close apps in standby"
+msgstr "إغلاق التطبيقات في وضع الاستعداد"
+
+#: shell/ui/settings.slint:680
+msgid "A minute after the screen goes off"
+msgstr "بعد دقيقة من انطفاء الشاشة"
+
+#: shell/ui/settings.slint:685
+msgid "Keep running"
+msgstr "تبقى تعمل"
+
+#: shell/ui/settings.slint:693
+msgid "   Battery health"
+msgstr "   صحة البطارية"
+
+#: shell/ui/settings.slint:694
+msgid "Health"
+msgstr "الصحة"
+
+#: shell/ui/settings.slint:695
+msgid "Charge cycles"
+msgstr "دورات الشحن"
+
+#: shell/ui/settings.slint:714
+msgid "used of "
+msgstr "مستخدم من "
+
+#: shell/ui/settings.slint:731
+msgid "   What uses the space"
+msgstr "   ما الذي يستخدم المساحة"
+
+#: shell/ui/settings.slint:737
+msgid "Measuring apps and files"
+msgstr "جارٍ قياس التطبيقات والملفات"
+
+#: shell/ui/settings.slint:744
+msgid "   Memory"
+msgstr "   الذاكرة"
+
+#: shell/ui/settings.slint:745
+msgid "Memory (RAM)"
+msgstr "الذاكرة (RAM)"
+
+#: shell/ui/settings.slint:767
+msgid "Suspending"
+msgstr "جارٍ التعليق"
+
+#: shell/ui/settings.slint:767
+msgid "Set up failed"
+msgstr "فشل الإعداد"
+
+#: shell/ui/settings.slint:784
+msgid "Please wait…"
+msgstr "يرجى الانتظار…"
+
+#: shell/ui/settings.slint:784
+msgid "Set up"
+msgstr "إعداد"
+
+#: shell/ui/settings.slint:784
+msgid "Suspend"
+msgstr "تعليق"
+
+#: shell/ui/settings.slint:784 apps/maps/ui/app.slint:444
+msgid "Start"
+msgstr "بدء"
+
+#: shell/ui/settings.slint:792
+msgid "Ready at start"
+msgstr "جاهز عند البدء"
+
+#: shell/ui/settings.slint:793
+msgid "Android starts by itself after the "
+msgstr "يبدأ أندرويد وحده بعد تشغيل "
+
+#: shell/ui/settings.slint:793
+msgid " turns on, then sleeps. The first Android app opens in seconds instead of about a minute, but Android keeps memory busy"
+msgstr " ، ثم ينام. أول تطبيق أندرويد يفتح في ثوانٍ بدل دقيقة تقريبًا، لكن أندرويد يشغل الذاكرة"
+
+#: shell/ui/settings.slint:821
+msgid "Download and install"
+msgstr "تنزيل وتثبيت"
+
+#: shell/ui/settings.slint:821
+msgid "Check for update"
+msgstr "البحث عن تحديث"
+
+#: shell/ui/settings.slint:863
+msgid "Version"
+msgstr "الإصدار"
+
+#: shell/ui/settings.slint:866
+msgid "      Permissions"
+msgstr "      الأذونات"
+
+#: shell/ui/settings.slint:1018
+msgid "   Home screen"
+msgstr "   الشاشة الرئيسية"
+
+#: shell/ui/settings.slint:1019
+msgid "App names"
+msgstr "أسماء التطبيقات"
+
+#: shell/ui/settings.slint:1019
+msgid "Show the name under each app"
+msgstr "عرض الاسم تحت كل تطبيق"
+
+#: shell/ui/settings.slint:1020
+msgid "Home widgets"
+msgstr "أدوات الشاشة الرئيسية"
+
+#: shell/ui/settings.slint:1020
+msgid "Hold an empty spot on the home to add or move them"
+msgstr "اضغط مطولًا على مكان فارغ في الشاشة الرئيسية لإضافتها أو تحريكها"
+
+#: shell/ui/settings.slint:1023 shell/ui/settings.slint:1024 shell/src/ctl_settings.rs:731
+msgid "Home grid"
+msgstr "شبكة الشاشة الرئيسية"
+
+#: shell/ui/settings.slint:1025 shell/src/ctl_settings.rs:732
+msgid "Icon size"
+msgstr "حجم الأيقونات"
+
+#: shell/ui/settings.slint:1026
+msgid "   Wallpaper"
+msgstr "   الخلفية"
+
+#: shell/ui/settings.slint:1039
+msgid "   Color palette"
+msgstr "   لوحة الألوان"
+
+#: shell/ui/settings.slint:1060
+msgid "   Color style"
+msgstr "   نمط الألوان"
+
+#: shell/ui/settings.slint:1066
+msgid "AMOLED black"
+msgstr "أسود AMOLED"
+
+#: shell/ui/settings.slint:1066
+msgid "Black everywhere, wallpaper included, with Lumia colours"
+msgstr "أسود في كل مكان، والخلفية أيضًا، بألوان Lumia"
+
+#: shell/ui/settings.slint:1070
+msgid "   Theme"
+msgstr "   السمة"
+
+#: shell/ui/settings.slint:1072
+msgid "   Icon shape"
+msgstr "   شكل الأيقونات"
+
+#: shell/ui/settings.slint:1088
+msgid "   Icon pack"
+msgstr "   حزمة الأيقونات"
+
+#: shell/ui/settings.slint:1126
+msgid "Keep running in standby"
+msgstr "تبقى تعمل في الاستعداد"
+
+#: shell/ui/settings.slint:1127
+msgid "The others close a minute after the screen goes off"
+msgstr "البقية تُغلق بعد دقيقة من انطفاء الشاشة"
+
+#: shell/ui/settings.slint:1140
+msgid "  ·  always"
+msgstr "  ·  دائمًا"
+
+#: shell/ui/settings.slint:1225
+msgid "Changing language…"
+msgstr "جارٍ تغيير اللغة…"
+
+#: shell/ui/setup.slint:96
+msgid "Welcome to Cheip OS"
+msgstr "أهلًا بك في Cheip OS"
+
+#: shell/ui/setup.slint:102
+msgid "Let's set your time zone, the date and the time. It takes ten seconds."
+msgstr "لنضبط المنطقة الزمنية والتاريخ والوقت. يأخذ ذلك عشر ثوانٍ."
+
+#: shell/ui/setup.slint:106
+msgid "Get started"
+msgstr "ابدأ"
+
+#: shell/ui/setup.slint:114
+msgid "The clock follows it, summer time included."
+msgstr "الساعة تتبعها، بما في ذلك التوقيت الصيفي."
+
+#: shell/ui/setup.slint:129 shell/ui/setup.slint:198 shell/ui/setup.slint:213
+msgid "Back"
+msgstr "رجوع"
+
+#: shell/ui/setup.slint:130 shell/ui/setup.slint:199 apps/novagram/ui/app.slint:367
+msgid "Next"
+msgstr "التالي"
+
+#: shell/ui/setup.slint:137
+msgid "Date"
+msgstr "التاريخ"
+
+#: shell/ui/setup.slint:237
+msgid "Getting things ready"
+msgstr "جارٍ تجهيز الأشياء"
+
+#: shell/ui/setup.slint:242
+msgid "Your home is almost here"
+msgstr "شاشتك الرئيسية على وشك الوصول"
+
+#: shell/ui/share.slint:20 shell/ui/webchrome.slint:273 apps/maps/ui/app.slint:417
+msgid "Share"
+msgstr "مشاركة"
+
+#: shell/ui/sim.slint:24
+msgid "Enter SIM PIN"
+msgstr "أدخل رمز PIN للشريحة"
+
+#: shell/ui/sim.slint:24
+msgid "Enter the PUK"
+msgstr "أدخل رمز PUK"
+
+#: shell/ui/sim.slint:24
+msgid "Choose a new SIM PIN"
+msgstr "اختر رمز PIN جديدًا للشريحة"
+
+#: shell/ui/sim.slint:29
+msgid "Checking..."
+msgstr "جارٍ التحقق..."
+
+#: shell/ui/sim.slint:30
+msgid "Wrong code, "
+msgstr "رمز خاطئ، "
+
+#: shell/ui/sim.slint:30 shell/ui/sim.slint:31
+msgid " try left"
+msgstr " محاولة متبقية"
+
+#: shell/ui/sim.slint:30 shell/ui/sim.slint:31
+msgid " tries left"
+msgstr " محاولات متبقية"
+
+#: shell/ui/sim.slint:30
+msgid "Wrong code"
+msgstr "رمز خاطئ"
+
+#: shell/ui/sim.slint:32
+msgid "The SIM is locked. The PUK is on the card it came in"
+msgstr "الشريحة مقفلة. رمز PUK موجود على البطاقة التي جاءت فيها"
+
+#: shell/ui/sim.slint:75
+msgid "Skip"
+msgstr "تخطٍّ"
+
+#: shell/ui/store.slint:138
+msgid "Permissions"
+msgstr "الأذونات"
+
+#: shell/ui/store.slint:142 shell/src/controller.rs:141
+msgid "Camera"
+msgstr "الكاميرا"
+
+#: shell/ui/store.slint:145
+msgid "Microphone"
+msgstr "الميكروفون"
+
+#: shell/ui/store.slint:148
+msgid "Off until you allow them. A change counts the next time the app starts"
+msgstr "متوقفة حتى تسمح بها. التغيير يُطبَّق في المرة القادمة التي يبدأ فيها التطبيق"
+
+#: shell/ui/store.slint:149
+msgid "About this app"
+msgstr "حول هذا التطبيق"
+
+#: shell/ui/store.slint:166 shell/ui/store.slint:215
+msgid "Updates"
+msgstr "التحديثات"
+
+#: shell/ui/store.slint:169
+msgid "All your apps are up to date"
+msgstr "كل تطبيقاتك محدّثة"
+
+#: shell/ui/store.slint:169
+msgid "1 app can be updated"
+msgstr "يمكن تحديث تطبيق واحد"
+
+#: shell/ui/store.slint:169
+msgid " apps can be updated"
+msgstr " تطبيقات يمكن تحديثها"
+
+#: shell/ui/store.slint:173
+msgid "Update all"
+msgstr "تحديث الكل"
+
+#: shell/ui/store.slint:179
+msgid "Up to date"
+msgstr "محدّث"
+
+#: shell/ui/store.slint:180
+msgid "Cheip OS checks for app updates every few hours"
+msgstr "يبحث Cheip OS عن تحديثات التطبيقات كل بضع ساعات"
+
+#: shell/ui/store.slint:198 shell/src/controller.rs:148
+msgid "Store"
+msgstr "المتجر"
+
+#: shell/ui/store.slint:215
+msgid "Updates ("
+msgstr "التحديثات ("
+
+#: shell/ui/store.slint:241
+msgid "Search apps"
+msgstr "ابحث عن تطبيقات"
+
+#: shell/ui/store.slint:277
+msgid "No apps yet"
+msgstr "لا توجد تطبيقات بعد"
+
+#: shell/ui/store.slint:278
+msgid "Connect to Wi-Fi and open the Store again"
+msgstr "اتصل بـ Wi-Fi وافتح المتجر مرة أخرى"
+
+#: shell/ui/store.slint:287
+msgid "Nothing found"
+msgstr "لم يُعثر على شيء"
+
+#: shell/ui/store.slint:288
+msgid "Try another name or a category"
+msgstr "جرّب اسمًا آخر أو فئة"
+
+#: shell/ui/store.slint:318
+msgid "1 update available"
+msgstr "يتوفر تحديث واحد"
+
+#: shell/ui/store.slint:318
+msgid " updates available"
+msgstr " تحديثات متاحة"
+
+#: shell/ui/store.slint:323
+msgid " and "
+msgstr " و "
+
+#: shell/ui/weather.slint:78
+msgid "Humidity"
+msgstr "الرطوبة"
+
+#: shell/ui/weather.slint:78
+msgid "Wind"
+msgstr "الرياح"
+
+#: shell/ui/weather.slint:78
+msgid "Sun"
+msgstr "الشمس"
+
+#: shell/ui/weather.slint:87
+msgid "Next hours"
+msgstr "الساعات القادمة"
+
+#: shell/ui/weather.slint:105
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+#: shell/ui/weather.slint:126
+msgid "Data: open-meteo.com"
+msgstr "البيانات: open-meteo.com"
+
+#: shell/ui/weather.slint:142
+msgid "City or town"
+msgstr "مدينة أو بلدة"
+
+#: shell/ui/weather.slint:152
+msgid "Finding where you are…"
+msgstr "جارٍ تحديد مكانك…"
+
+#: shell/ui/weather.slint:152
+msgid "Use my location"
+msgstr "استخدم موقعي"
+
+#: shell/ui/weather.slint:153
+msgid "Outside or near a window it takes less"
+msgstr "في الخارج أو قرب نافذة يكون أسرع"
+
+#: shell/ui/weather.slint:153
+msgid "With the GPS"
+msgstr "باستخدام GPS"
+
+#: shell/ui/weather.slint:162
+msgid "   Your places"
+msgstr "   أماكنك"
+
+#: shell/ui/weather.slint:192 apps/maps/ui/app.slint:542
+msgid "Turn on location?"
+msgstr "تشغيل الموقع؟"
+
+#: shell/ui/weather.slint:193
+msgid "Weather uses the GPS to find where you are. You can turn it off again from the quick settings."
+msgstr "يستخدم الطقس GPS لمعرفة مكانك. يمكنك إيقافه مرة أخرى من الإعدادات السريعة."
+
+#: shell/ui/weather.slint:194 apps/maps/ui/app.slint:544
+msgid "Turn on"
+msgstr "تشغيل"
+
+#: shell/ui/webchrome.slint:38 shell/ui/webchrome.slint:107
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#: shell/ui/webchrome.slint:38 shell/ui/webchrome.slint:107 shell/ui/webchrome.slint:136
+msgid "Search or type an address"
+msgstr "ابحث أو اكتب عنوانًا"
+
+#: shell/ui/webchrome.slint:183
+msgid "1 tab"
+msgstr "تبويب واحد"
+
+#: shell/ui/webchrome.slint:267
+msgid "Lite"
+msgstr "خفيف"
+
+#: shell/ui/webchrome.slint:268
+msgid "No ads, no trackers, faster pages"
+msgstr "بلا إعلانات ولا تتبع، صفحات أسرع"
+
+#: shell/ui/webchrome.slint:272
+msgid "Remove bookmark"
+msgstr "إزالة الإشارة المرجعية"
+
+#: shell/ui/webchrome.slint:272
+msgid "Add to bookmarks"
+msgstr "إضافة إلى الإشارات المرجعية"
+
+#: shell/ui/webchrome.slint:274 shell/ui/webchrome.slint:294
+msgid "Add to home screen"
+msgstr "إضافة إلى الشاشة الرئيسية"
+
+#: shell/ui/webchrome.slint:275
+msgid "Start page"
+msgstr "صفحة البداية"
+
+#: shell/ui/webchrome.slint:276
+msgid "Tabs"
+msgstr "التبويبات"
+
+#: shell/ui/webchrome.slint:296
+msgid "Icon"
+msgstr "الأيقونة"
+
+#: shell/ui/webchrome.slint:304
+msgid "Site"
+msgstr "الموقع"
+
+#: apps/novagram/ui/app.slint:345 apps/novagram/ui/app.slint:1281 shell/src/controller.rs:156
+msgid "Novagram"
+msgstr "Novagram"
+
+#: apps/novagram/ui/app.slint:347
+msgid "To get started you need API credentials. Go to my.telegram.org, sign in, create an application and paste your api_id and api_hash here."
+msgstr "للبدء تحتاج بيانات API. اذهب إلى my.telegram.org، وسجّل الدخول، وأنشئ تطبيقًا، والصق api_id وapi_hash هنا."
+
+#: apps/novagram/ui/app.slint:348
+msgid "Enter your phone number to receive the code."
+msgstr "أدخل رقم هاتفك لاستلام الكود."
+
+#: apps/novagram/ui/app.slint:349
+msgid "Check the Telegram app or your SMS. Sent to "
+msgstr "تحقق من تطبيق تيليجرام أو الرسائل. أُرسل إلى "
+
+#: apps/novagram/ui/app.slint:350
+msgid "Enter your 2FA password."
+msgstr "أدخل كلمة مرور التحقق بخطوتين."
+
+#: apps/novagram/ui/app.slint:350
+msgid " Hint: "
+msgstr " تلميح: "
+
+#: apps/novagram/ui/app.slint:351
+msgid "Connecting."
+msgstr "جارٍ الاتصال."
+
+#: apps/novagram/ui/app.slint:356
+msgid "API ID"
+msgstr "API ID"
+
+#: apps/novagram/ui/app.slint:356
+msgid "Phone number (with country code)"
+msgstr "رقم الهاتف (مع رمز الدولة)"
+
+#: apps/novagram/ui/app.slint:356
+msgid "Code received"
+msgstr "الكود المستلم"
+
+#: apps/novagram/ui/app.slint:356
+msgid "2FA password"
+msgstr "كلمة مرور التحقق بخطوتين"
+
+#: apps/novagram/ui/app.slint:361
+msgid "API Hash"
+msgstr "API Hash"
+
+#: apps/novagram/ui/app.slint:364
+msgid "Change number"
+msgstr "تغيير الرقم"
+
+#: apps/novagram/ui/app.slint:364
+msgid "Start over"
+msgstr "البدء من جديد"
+
+#: apps/novagram/ui/app.slint:367
+msgid "Continue"
+msgstr "متابعة"
+
+#: apps/novagram/ui/app.slint:367
+msgid "Sending…"
+msgstr "جارٍ الإرسال…"
+
+#: apps/novagram/ui/app.slint:367
+msgid "Send code"
+msgstr "إرسال الكود"
+
+#: apps/novagram/ui/app.slint:367
+msgid "Verifying…"
+msgstr "جارٍ التحقق…"
+
+#: apps/novagram/ui/app.slint:374
+msgid "Novagram talks only to Telegram's servers. The account key stays on this device."
+msgstr "Novagram يتصل بخوادم تيليجرام فقط. مفتاح الحساب يبقى على هذا الجهاز."
+
+#: apps/novagram/ui/app.slint:401
+msgid "You: "
+msgstr "أنت: "
+
+#: apps/novagram/ui/app.slint:446
+msgid "Chats"
+msgstr "المحادثات"
+
+#: apps/novagram/ui/app.slint:446
+msgid "Groups"
+msgstr "المجموعات"
+
+#: apps/novagram/ui/app.slint:446
+msgid "Channels"
+msgstr "القنوات"
+
+#: apps/novagram/ui/app.slint:465 apps/novagram/ui/app.slint:1026
+msgid "Search chats"
+msgstr "ابحث في المحادثات"
+
+#: apps/novagram/ui/app.slint:500
+msgid "No results for “"
+msgstr "لا نتائج لـ “"
+
+#: apps/novagram/ui/app.slint:500
+msgid "No chats yet."
+msgstr "لا توجد محادثات بعد."
+
+#: apps/novagram/ui/app.slint:500
+msgid "No groups."
+msgstr "لا توجد مجموعات."
+
+#: apps/novagram/ui/app.slint:500
+msgid "No channels."
+msgstr "لا توجد قنوات."
+
+#: apps/novagram/ui/app.slint:707
+msgid "edited "
+msgstr "عُدّلت "
+
+#: apps/novagram/ui/app.slint:792
+msgid "Earlier messages"
+msgstr "رسائل سابقة"
+
+#: apps/novagram/ui/app.slint:805
+msgid "No messages here yet"
+msgstr "لا توجد رسائل هنا بعد"
+
+#: apps/novagram/ui/app.slint:845
+msgid "Only admins can write here"
+msgstr "المشرفون فقط يمكنهم الكتابة هنا"
+
+#: apps/novagram/ui/app.slint:881
+msgid "‹  Slide to cancel"
+msgstr "‹  اسحب للإلغاء"
+
+#: apps/novagram/ui/app.slint:960
+msgid "Turn notifications on"
+msgstr "تشغيل الإشعارات"
+
+#: apps/novagram/ui/app.slint:960
+msgid "Mute notifications"
+msgstr "كتم الإشعارات"
+
+#: apps/novagram/ui/app.slint:966
+msgid "View profile"
+msgstr "عرض الملف الشخصي"
+
+#: apps/novagram/ui/app.slint:966
+msgid "Info"
+msgstr "معلومات"
+
+#: apps/novagram/ui/app.slint:972
+msgid "Unblock"
+msgstr "إلغاء الحظر"
+
+#: apps/novagram/ui/app.slint:972
+msgid "Block"
+msgstr "حظر"
+
+#: apps/novagram/ui/app.slint:978
+msgid "Clear chat"
+msgstr "مسح المحادثة"
+
+#: apps/novagram/ui/app.slint:984
+msgid "Leave group"
+msgstr "مغادرة المجموعة"
+
+#: apps/novagram/ui/app.slint:984
+msgid "Leave channel"
+msgstr "مغادرة القناة"
+
+#: apps/novagram/ui/app.slint:984
+msgid "Delete chat"
+msgstr "حذف المحادثة"
+
+#: apps/novagram/ui/app.slint:998
+msgid "Clear all the messages of this chat? Only for you, the others keep them."
+msgstr "مسح كل رسائل هذه المحادثة؟ لك فقط، والآخرون يحتفظون بها."
+
+#: apps/novagram/ui/app.slint:999
+msgid "Leave this group?"
+msgstr "مغادرة هذه المجموعة؟"
+
+#: apps/novagram/ui/app.slint:999
+msgid "Leave this channel?"
+msgstr "مغادرة هذه القناة؟"
+
+#: apps/novagram/ui/app.slint:999
+msgid "Delete this chat? Only for you."
+msgstr "حذف هذه المحادثة؟ لك فقط."
+
+#: apps/novagram/ui/app.slint:1001 shell/src/calendar.rs
+msgid "Clear"
+msgstr "مسح"
+
+#: apps/novagram/ui/app.slint:1001
+msgid "Leave"
+msgstr "مغادرة"
+
+#: apps/novagram/ui/app.slint:1013
+msgid "They go away for everyone in the chat."
+msgstr "تُحذف لكل من في المحادثة."
+
+#: apps/novagram/ui/app.slint:1013
+msgid "Your own go away for everyone; the others only here, where Telegram allows it."
+msgstr "رسائلك تُحذف للجميع؛ ورسائل الآخرين هنا فقط، حيث يسمح تيليجرام بذلك."
+
+#: apps/novagram/ui/app.slint:1025
+msgid "Forward to"
+msgstr "إعادة توجيه إلى"
+
+#: apps/novagram/ui/app.slint:1025
+msgid "Send to"
+msgstr "إرسال إلى"
+
+#: apps/novagram/ui/app.slint:1049
+msgid "New message"
+msgstr "رسالة جديدة"
+
+#: apps/novagram/ui/app.slint:1051
+msgid "Name or @username"
+msgstr "الاسم أو ‎@اسم المستخدم"
+
+#: apps/novagram/ui/app.slint:1060
+msgid "Look for @"
+msgstr "ابحث عن @"
+
+#: apps/novagram/ui/app.slint:1060
+msgid " on Telegram"
+msgstr " على تيليجرام"
+
+#: apps/novagram/ui/app.slint:1079
+msgid "No contact with this name. Look for the @name above."
+msgstr "لا توجد جهة اتصال بهذا الاسم. ابحث عن ‎@الاسم في الأعلى."
+
+#: apps/novagram/ui/app.slint:1079
+msgid "No contacts in this account yet."
+msgstr "لا توجد جهات اتصال في هذا الحساب بعد."
+
+#: apps/novagram/ui/app.slint:1175
+msgid "Pick a chat"
+msgstr "اختر محادثة"
+
+#: apps/novagram/ui/app.slint:1209
+msgid "Bio"
+msgstr "النبذة"
+
+#: apps/novagram/ui/app.slint:1216
+msgid "Change profile photo"
+msgstr "تغيير صورة الملف الشخصي"
+
+#: apps/novagram/ui/app.slint:1258
+msgid "Signed in on this device"
+msgstr "مسجّل الدخول على هذا الجهاز"
+
+#: apps/novagram/ui/app.slint:1262
+msgid "My profile and photo"
+msgstr "ملفي الشخصي وصورتي"
+
+#: apps/novagram/ui/app.slint:1267
+msgid "Refresh chats"
+msgstr "تحديث المحادثات"
+
+#: apps/novagram/ui/app.slint:1272
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#: apps/novagram/ui/app.slint:1312
+msgid "Telegram call"
+msgstr "مكالمة تيليجرام"
+
+#: apps/novagram/ui/app.slint:1312
+msgid "Ringing…"
+msgstr "جارٍ الرنين…"
+
+#: apps/novagram/ui/app.slint:1312
+msgid "Exchanging keys…"
+msgstr "جارٍ تبادل المفاتيح…"
+
+#: apps/novagram/ui/app.slint:1313
+msgid "Reconnecting…"
+msgstr "جارٍ إعادة الاتصال…"
+
+#: apps/novagram/ui/app.slint:1317
+msgid "End-to-end encrypted"
+msgstr "مشفّرة من طرف إلى طرف"
+
+#: apps/novagram/ui/app.slint:1371
+msgid "Novagram call"
+msgstr "مكالمة Novagram"
+
+#: apps/maps/ui/app.slint:312
+msgid "Restaurants"
+msgstr "مطاعم"
+
+#: apps/maps/ui/app.slint:313
+msgid "Cafés"
+msgstr "مقاهٍ"
+
+#: apps/maps/ui/app.slint:314
+msgid "Supermarkets"
+msgstr "سوبر ماركت"
+
+#: apps/maps/ui/app.slint:315
+msgid "Fuel"
+msgstr "وقود"
+
+#: apps/maps/ui/app.slint:316
+msgid "Pharmacies"
+msgstr "صيدليات"
+
+#: apps/maps/ui/app.slint:317
+msgid "Parking"
+msgstr "مواقف"
+
+#: apps/maps/ui/app.slint:318
+msgid "Hotels"
+msgstr "فنادق"
+
+#: apps/maps/ui/app.slint:364
+msgid "Search here"
+msgstr "ابحث هنا"
+
+#: apps/maps/ui/app.slint:401
+msgid "© OpenStreetMap · OpenFreeMap"
+msgstr "© OpenStreetMap · OpenFreeMap"
+
+#: apps/maps/ui/app.slint:405
+msgid "The map needs the network the first time. The places you see stay on the phone for later."
+msgstr "الخريطة تحتاج الشبكة أول مرة. الأماكن التي تراها تبقى على الجهاز لاحقًا."
+
+#: apps/maps/ui/app.slint:416 apps/maps/ui/app.slint:433
+msgid "Finding the way…"
+msgstr "جارٍ إيجاد الطريق…"
+
+#: apps/maps/ui/app.slint:416
+msgid "Directions"
+msgstr "الاتجاهات"
+
+#: apps/maps/ui/app.slint:439
+msgid "arrival "
+msgstr "الوصول "
+
+#: apps/maps/ui/app.slint:445
+msgid "Hide steps"
+msgstr "إخفاء الخطوات"
+
+#: apps/maps/ui/app.slint:445
+msgid "Steps"
+msgstr "الخطوات"
+
+#: apps/maps/ui/app.slint:468
+msgid "Then: "
+msgstr "ثم: "
+
+#: apps/maps/ui/app.slint:502
+msgid "Places, addresses, streets"
+msgstr "أماكن، عناوين، شوارع"
+
+#: apps/maps/ui/app.slint:519
+msgid "Nothing found. Try with the town too"
+msgstr "لم يُعثر على شيء. جرّب مع اسم المدينة أيضًا"
+
+#: apps/maps/ui/app.slint:543
+msgid "Maps shows where you are and guides you from there. The position stays on the phone."
+msgstr "الخرائط تعرض مكانك وترشدك من هناك. الموقع يبقى على الجهاز."
+
+#: apps/maps/ui/app.slint:545
+msgid "Not now"
+msgstr "ليس الآن"
+
+#: apps/code/ui/app.slint:280
+msgid "Open a file from the folder, or make a new one"
+msgstr "افتح ملفًا من المجلد، أو أنشئ ملفًا جديدًا"
+
+#: apps/code/ui/app.slint:283 apps/code/ui/app.slint:447 apps/code/ui/app.slint:582
+msgid "New file"
+msgstr "ملف جديد"
+
+#: apps/code/ui/app.slint:284
+msgid "Terminal"
+msgstr "الطرفية"
+
+#: apps/code/ui/app.slint:428
+msgid "error"
+msgstr "خطأ"
+
+#: apps/code/ui/app.slint:428
+msgid "errors"
+msgstr "أخطاء"
+
+#: apps/code/ui/app.slint:428
+msgid "warning"
+msgstr "تحذير"
+
+#: apps/code/ui/app.slint:428
+msgid "warnings"
+msgstr "تحذيرات"
+
+#: apps/code/ui/app.slint:449
+msgid "Open folder"
+msgstr "فتح مجلد"
+
+#: apps/code/ui/app.slint:463
+msgid "Problems"
+msgstr "المشاكل"
+
+#: apps/code/ui/app.slint:466
+msgid "Check again"
+msgstr "افحص مرة أخرى"
+
+#: apps/code/ui/app.slint:467
+msgid "Fix with the assistant"
+msgstr "أصلح بالمساعد"
+
+#: apps/code/ui/app.slint:469
+msgid "No problems found"
+msgstr "لم تُعثر على مشاكل"
+
+#: apps/code/ui/app.slint:476
+msgid "Line "
+msgstr "السطر "
+
+#: apps/code/ui/app.slint:483 apps/code/ui/app.slint:566
+msgid "Assistant"
+msgstr "المساعد"
+
+#: apps/code/ui/app.slint:487
+msgid "The assistant uses your own key of an AI service (Anthropic, or one that speaks the OpenAI API). It stays on this phone and goes only to that service, only when you ask."
+msgstr "يستخدم المساعد مفتاحك الخاص لخدمة ذكاء اصطناعي (Anthropic، أو خدمة تدعم OpenAI API). يبقى على هذا الجهاز ولا يذهب إلا إلى تلك الخدمة، وفقط عندما تطلب."
+
+#: apps/code/ui/app.slint:488
+msgid "Add my key"
+msgstr "أضف مفتاحي"
+
+#: apps/code/ui/app.slint:496
+msgid "Fix the problems"
+msgstr "أصلح المشاكل"
+
+#: apps/code/ui/app.slint:497
+msgid "Explain"
+msgstr "اشرح"
+
+#: apps/code/ui/app.slint:498
+msgid "Improve"
+msgstr "حسّن"
+
+#: apps/code/ui/app.slint:499
+msgid "Write tests"
+msgstr "اكتب اختبارات"
+
+#: apps/code/ui/app.slint:502
+msgid "Ask about this file"
+msgstr "اسأل عن هذا الملف"
+
+#: apps/code/ui/app.slint:509
+msgid "Thinking…"
+msgstr "جارٍ التفكير…"
+
+#: apps/code/ui/app.slint:529
+msgid "Replace the selection"
+msgstr "استبدل التحديد"
+
+#: apps/code/ui/app.slint:529
+msgid "Put it at the cursor"
+msgstr "ضعه عند المؤشر"
+
+#: apps/code/ui/app.slint:530
+msgid "New file with it"
+msgstr "ملف جديد به"
+
+#: apps/code/ui/app.slint:535
+msgid "Find and replace"
+msgstr "بحث واستبدال"
+
+#: apps/code/ui/app.slint:537
+msgid "Find"
+msgstr "بحث"
+
+#: apps/code/ui/app.slint:541
+msgid "Replace with"
+msgstr "استبدل بـ"
+
+#: apps/code/ui/app.slint:543
+msgid "Replace"
+msgstr "استبدال"
+
+#: apps/code/ui/app.slint:548 shell/src/controller.rs:158
+msgid "Code"
+msgstr "الكود"
+
+#: apps/code/ui/app.slint:556 apps/code/ui/app.slint:582
+msgid "Save as"
+msgstr "حفظ باسم"
+
+#: apps/code/ui/app.slint:567
+msgid "Service: write anthropic, or the address of a service with the OpenAI API (https://…/v1)."
+msgstr "الخدمة: اكتب anthropic، أو عنوان خدمة تدعم OpenAI API ‏(https://…/v1)."
+
+#: apps/code/ui/app.slint:569
+msgid "Model (empty: the service's default)"
+msgstr "النموذج (فارغ: الافتراضي للخدمة)"
+
+#: apps/code/ui/app.slint:570
+msgid "Your API key"
+msgstr "مفتاح API الخاص بك"
+
+#: apps/code/ui/app.slint:597
+msgid "This file has changes that are not saved."
+msgstr "هذا الملف به تغييرات غير محفوظة."
+
+#: apps/code/ui/app.slint:599
+msgid "Discard"
+msgstr "تجاهل"
+
+#: shell/src/calendar.rs
+msgid "January"
+msgstr "يناير"
+
+#: shell/src/calendar.rs
+msgid "February"
+msgstr "فبراير"
+
+#: shell/src/calendar.rs
+msgid "March"
+msgstr "مارس"
+
+#: shell/src/calendar.rs
+msgid "April"
+msgstr "أبريل"
+
+#: shell/src/calendar.rs
+msgid "May"
+msgstr "مايو"
+
+#: shell/src/calendar.rs
+msgid "June"
+msgstr "يونيو"
+
+#: shell/src/calendar.rs
+msgid "July"
+msgstr "يوليو"
+
+#: shell/src/calendar.rs
+msgid "August"
+msgstr "أغسطس"
+
+#: shell/src/calendar.rs
+msgid "September"
+msgstr "سبتمبر"
+
+#: shell/src/calendar.rs
+msgid "October"
+msgstr "أكتوبر"
+
+#: shell/src/calendar.rs
+msgid "November"
+msgstr "نوفمبر"
+
+#: shell/src/calendar.rs
+msgid "December"
+msgstr "ديسمبر"
+
+#: shell/src/calendar.rs
+msgid "Monday"
+msgstr "الإثنين"
+
+#: shell/src/calendar.rs
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+#: shell/src/calendar.rs
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+#: shell/src/calendar.rs
+msgid "Thursday"
+msgstr "الخميس"
+
+#: shell/src/calendar.rs
+msgid "Friday"
+msgstr "الجمعة"
+
+#: shell/src/calendar.rs
+msgid "Saturday"
+msgstr "السبت"
+
+#: shell/src/calendar.rs
+msgid "Sunday"
+msgstr "الأحد"
+
+#: shell/src/calendar.rs apps/maps/src/ui.rs:748 shell/src/ctl_clock.rs:201
+msgid "In"
+msgstr "خلال"
+
+#: shell/src/calendar.rs
+msgid "nothing"
+msgstr "لا شيء"
+
+#: shell/src/calendar.rs shell/src/ctl_clock.rs:153
+msgid "Once"
+msgstr "مرة واحدة"
+
+#: shell/src/calendar.rs shell/src/ctl_clock.rs:154
+msgid "Every day"
+msgstr "كل يوم"
+
+#: shell/src/calendar.rs shell/src/ctl_clock.rs:155
+msgid "Weekdays"
+msgstr "أيام العمل"
+
+#: shell/src/calendar.rs shell/src/ctl_clock.rs:156
+msgid "Weekends"
+msgstr "عطلة نهاية الأسبوع"
+
+#: shell/src/calendar.rs
+msgid "Mostly clear"
+msgstr "صافٍ غالبًا"
+
+#: shell/src/calendar.rs
+msgid "Partly cloudy"
+msgstr "غائم جزئيًا"
+
+#: shell/src/calendar.rs
+msgid "Cloudy"
+msgstr "غائم"
+
+#: shell/src/calendar.rs
+msgid "Fog"
+msgstr "ضباب"
+
+#: shell/src/calendar.rs
+msgid "Drizzle"
+msgstr "رذاذ"
+
+#: shell/src/calendar.rs
+msgid "Rain"
+msgstr "مطر"
+
+#: shell/src/calendar.rs
+msgid "Heavy rain"
+msgstr "مطر غزير"
+
+#: shell/src/calendar.rs
+msgid "Snow"
+msgstr "ثلج"
+
+#: shell/src/calendar.rs
+msgid "Showers"
+msgstr "زخات"
+
+#: shell/src/calendar.rs
+msgid "Heavy showers"
+msgstr "زخات غزيرة"
+
+#: shell/src/calendar.rs
+msgid "Snow showers"
+msgstr "زخات ثلجية"
+
+#: shell/src/calendar.rs
+msgid "Thunderstorm"
+msgstr "عاصفة رعدية"
+
+#: apps/code/src/ui.rs:257
+msgid "This file is too big to edit here"
+msgstr "هذا الملف كبير جدًا لتعديله هنا"
+
+#: apps/code/src/ui.rs:262
+msgid "This is not a text file"
+msgstr "هذا ليس ملفًا نصيًا"
+
+#: apps/code/src/ui.rs:297
+msgid "Could not save"
+msgstr "تعذّر الحفظ"
+
+#: apps/code/src/ui.rs:608
+msgid "The terminal could not start"
+msgstr "تعذّر تشغيل الطرفية"
+
+#: apps/code/src/ui.rs:657
+msgid "Add your API key first"
+msgstr "أضف مفتاح API أولًا"
+
+#: apps/code/src/ui.rs:660
+msgid "Code is not allowed to use the network (Settings, Apps)"
+msgstr "Code غير مسموح له باستخدام الشبكة (الإعدادات، التطبيقات)"
+
+#: apps/code/src/ui.rs:668
+msgid "Open a file first"
+msgstr "افتح ملفًا أولًا"
+
+#: apps/code/src/ui.rs:711
+msgid "The assistant did not answer."
+msgstr "لم يرد المساعد."
+
+#: apps/code/src/ui.rs:864
+msgid "A file with this name is already there"
+msgstr "يوجد ملف بهذا الاسم بالفعل"
+
+#: apps/code/src/ui.rs:887
+msgid "Could not rename it"
+msgstr "تعذّرت إعادة التسمية"
+
+#: apps/code/src/ui.rs:904 apps/code/src/ui.rs:910
+msgid "Saved"
+msgstr "تم الحفظ"
+
+#: apps/code/src/ui.rs:929
+msgid "A copy is in Downloads"
+msgstr "توجد نسخة في Downloads"
+
+#: apps/code/src/ui.rs:943
+msgid "Checking…"
+msgstr "جارٍ الفحص…"
+
+#: apps/maps/src/ui.rs:582
+msgid "Waiting for your position: turn on the location and step outside"
+msgstr "في انتظار موقعك: شغّل الموقع واخرج للخارج"
+
+#: apps/maps/src/ui.rs:628
+msgid "No way found between these two points"
+msgstr "لا يوجد طريق بين هاتين النقطتين"
+
+#: apps/maps/src/ui.rs:628
+msgid "Directions are not available now. Check the connection"
+msgstr "الاتجاهات غير متاحة الآن. تحقق من الاتصال"
+
+#: apps/maps/src/ui.rs:689
+msgid "Finding a new way…"
+msgstr "جارٍ إيجاد طريق جديد…"
+
+#: apps/maps/src/ui.rs:692
+msgid "Recalculating"
+msgstr "جارٍ إعادة الحساب"
+
+#: apps/maps/src/ui.rs:718 apps/maps/src/ui.rs:723 apps/maps/src/ui.rs:727
+msgid "You have arrived"
+msgstr "لقد وصلت"
+
+#: apps/maps/src/ui.rs:873
+msgid "Network is turned off for Maps in Settings > Apps"
+msgstr "الشبكة متوقفة للخرائط في الإعدادات > التطبيقات"
+
+#: apps/maps/src/ui.rs:941
+msgid "Finding your position. Outdoors it takes less"
+msgstr "جارٍ تحديد موقعك. في الخارج يكون أسرع"
+
+#: apps/maps/src/ui.rs:989 apps/maps/src/ui.rs:1073
+msgid "Search is not available now. Check the connection"
+msgstr "البحث غير متاح الآن. تحقق من الاتصال"
+
+#: apps/maps/src/ui.rs:1069
+msgid "Nothing of this kind nearby"
+msgstr "لا شيء من هذا النوع قريب"
+
+#: apps/maps/src/ui.rs:1123
+msgid "Dropped pin"
+msgstr "دبوس"
+
+#: apps/novagram/src/tg.rs:328
+msgid "Yesterday"
+msgstr "أمس"
+
+#: apps/novagram/src/tg.rs:340
+msgid "Photo"
+msgstr "صورة"
+
+#: apps/novagram/src/tg.rs:341
+msgid "Sticker"
+msgstr "ملصق"
+
+#: apps/novagram/src/tg.rs:345
+msgid "Voice message"
+msgstr "رسالة صوتية"
+
+#: apps/novagram/src/tg.rs:353
+msgid "GIF"
+msgstr "GIF"
+
+#: apps/novagram/src/tg.rs:355
+msgid "Video"
+msgstr "فيديو"
+
+#: apps/novagram/src/tg.rs:357
+msgid "File"
+msgstr "ملف"
+
+#: apps/novagram/src/tg.rs:361
+msgid "Poll"
+msgstr "استطلاع"
+
+#: apps/novagram/src/tg.rs:363
+msgid "Place"
+msgstr "مكان"
+
+#: apps/novagram/src/tg.rs:364
+msgid "Dice"
+msgstr "نرد"
+
+#: apps/novagram/src/tg.rs:366
+msgid "Attachment"
+msgstr "مرفق"
+
+#: apps/novagram/src/tg.rs:372 apps/novagram/src/tg.rs:1192
+msgid "Someone"
+msgstr "شخص ما"
+
+#: apps/novagram/src/tg.rs:374
+msgid "%1 created the group “%2”"
+msgstr "أنشأ %1 المجموعة “%2”"
+
+#: apps/novagram/src/tg.rs:375
+msgid "Channel created"
+msgstr "أُنشئت القناة"
+
+#: apps/novagram/src/tg.rs:376
+msgid "%1 changed the name to “%2”"
+msgstr "غيّر %1 الاسم إلى “%2”"
+
+#: apps/novagram/src/tg.rs:377
+msgid "%1 changed the picture"
+msgstr "غيّر %1 الصورة"
+
+#: apps/novagram/src/tg.rs:378
+msgid "%1 removed the picture"
+msgstr "أزال %1 الصورة"
+
+#: apps/novagram/src/tg.rs:379
+msgid "%1 added someone"
+msgstr "أضاف %1 شخصًا"
+
+#: apps/novagram/src/tg.rs:380
+msgid "%1 left"
+msgstr "غادر %1"
+
+#: apps/novagram/src/tg.rs:381
+msgid "%1 joined"
+msgstr "انضم %1"
+
+#: apps/novagram/src/tg.rs:382
+msgid "%1 pinned a message"
+msgstr "ثبّت %1 رسالة"
+
+#: apps/novagram/src/tg.rs:383
+msgid "Video call"
+msgstr "مكالمة فيديو"
+
+#: apps/novagram/src/tg.rs:383
+msgid "Voice call"
+msgstr "مكالمة صوتية"
+
+#: apps/novagram/src/tg.rs:384
+msgid "%1 joined Telegram"
+msgstr "انضم %1 إلى تيليجرام"
+
+#: apps/novagram/src/tg.rs:385 shell/src/ctl_appopts.rs:292
+msgid "History cleared"
+msgstr "مُسح السجل"
+
+#: apps/novagram/src/tg.rs:386
+msgid "Service message"
+msgstr "رسالة خدمة"
+
+#: apps/novagram/src/tg.rs:645
+msgid "Forwarded from %1"
+msgstr "مُعاد توجيهها من %1"
+
+#: apps/novagram/src/tg.rs:646
+msgid "Forwarded"
+msgstr "مُعاد توجيهها"
+
+#: apps/novagram/src/tg.rs:728
+msgid "Saved Messages"
+msgstr "الرسائل المحفوظة"
+
+#: apps/novagram/src/tg.rs:728 apps/novagram/src/tg.rs:1591
+msgid "Deleted account"
+msgstr "حساب محذوف"
+
+#: apps/novagram/src/tg.rs:746
+msgid "That phone number is not valid. Write it with the country code, like +39 333 1234567"
+msgstr "رقم الهاتف غير صالح. اكتبه مع رمز الدولة، مثل ‎+20 100 1234567"
+
+#: apps/novagram/src/tg.rs:748
+msgid "Telegram has blocked this number"
+msgstr "حظر تيليجرام هذا الرقم"
+
+#: apps/novagram/src/tg.rs:750 apps/novagram/src/tg.rs:1709
+msgid "The code is not right"
+msgstr "الكود غير صحيح"
+
+#: apps/novagram/src/tg.rs:752
+msgid "The code expired. Go back and ask for a new one"
+msgstr "انتهت صلاحية الكود. ارجع واطلب كودًا جديدًا"
+
+#: apps/novagram/src/tg.rs:754 apps/novagram/src/tg.rs:1711 apps/novagram/src/tg.rs:1725
+msgid "The password is not right"
+msgstr "كلمة المرور غير صحيحة"
+
+#: apps/novagram/src/tg.rs:757
+msgid "Too many tries. Telegram asks to wait %1 minutes"
+msgstr "محاولات كثيرة. يطلب تيليجرام الانتظار %1 دقيقة"
+
+#: apps/novagram/src/tg.rs:757
+msgid "Too many tries. Wait %1 seconds"
+msgstr "محاولات كثيرة. انتظر %1 ثانية"
+
+#: apps/novagram/src/tg.rs:759
+msgid "Telegram refused this app's key (api_id and api_hash)"
+msgstr "رفض تيليجرام مفتاح هذا التطبيق (api_id وapi_hash)"
+
+#: apps/novagram/src/tg.rs:761
+msgid "This device was signed out of the account. Sign in again"
+msgstr "سُجّل خروج هذا الجهاز من الحساب. سجّل الدخول مرة أخرى"
+
+#: apps/novagram/src/tg.rs:763
+msgid "You cannot write in this chat"
+msgstr "لا يمكنك الكتابة في هذه المحادثة"
+
+#: apps/novagram/src/tg.rs:765
+msgid "This message cannot be deleted"
+msgstr "لا يمكن حذف هذه الرسالة"
+
+#: apps/novagram/src/tg.rs:767
+msgid "No connection to Telegram. Check Wi-Fi or data"
+msgstr "لا يوجد اتصال بتيليجرام. تحقق من Wi-Fi أو البيانات"
+
+#: apps/novagram/src/tg.rs:1071
+msgid "You are already in a call"
+msgstr "أنت في مكالمة بالفعل"
+
+#: apps/novagram/src/tg.rs:1075 apps/novagram/src/tg.rs:1083
+msgid "Could not start the call"
+msgstr "تعذّر بدء المكالمة"
+
+#: apps/novagram/src/tg.rs:1079 apps/novagram/src/tg.rs:1133 apps/novagram/src/tg.rs:1170
+msgid "Calls need the call engine: it comes with the next update"
+msgstr "المكالمات تحتاج محرك المكالمات: يأتي مع التحديث القادم"
+
+#: apps/novagram/src/tg.rs:1116
+msgid "This person does not take calls"
+msgstr "هذا الشخص لا يستقبل مكالمات"
+
+#: apps/novagram/src/tg.rs:1118
+msgid "Their Telegram app is too old for calls"
+msgstr "تطبيق تيليجرام لديه قديم جدًا للمكالمات"
+
+#: apps/novagram/src/tg.rs:1208 apps/novagram/src/tg.rs:1243
+msgid "The call could not be secured"
+msgstr "تعذّر تأمين المكالمة"
+
+#: apps/novagram/src/tg.rs:1258
+msgid "Busy"
+msgstr "مشغول"
+
+#: apps/novagram/src/tg.rs:1259 apps/novagram/src/tg.rs:2090
+msgid "No answer"
+msgstr "لا رد"
+
+#: apps/novagram/src/tg.rs:1260 apps/novagram/src/tg.rs:1304 apps/novagram/src/tg.rs:1812
+msgid "Call ended"
+msgstr "انتهت المكالمة"
+
+#: apps/novagram/src/tg.rs:1264
+msgid "Missed Telegram call"
+msgstr "مكالمة تيليجرام فائتة"
+
+#: apps/novagram/src/tg.rs:1295
+msgid "The connection was lost"
+msgstr "انقطع الاتصال"
+
+#: apps/novagram/src/tg.rs:1304
+msgid "The call engine stopped"
+msgstr "توقف محرك المكالمات"
+
+#: apps/novagram/src/tg.rs:1390
+msgid "%1 subscribers"
+msgstr "%1 مشترك"
+
+#: apps/novagram/src/tg.rs:1390 apps/novagram/src/tg.rs:1400
+msgid "%1 members"
+msgstr "%1 عضو"
+
+#: apps/novagram/src/tg.rs:1436
+msgid "Changing the profile photo"
+msgstr "جارٍ تغيير صورة الملف الشخصي"
+
+#: apps/novagram/src/tg.rs:1441 apps/novagram/src/tg.rs:1760
+msgid "Could not read %1: %2"
+msgstr "تعذّرت قراءة %1: %2"
+
+#: apps/novagram/src/tg.rs:1452
+msgid "Profile photo changed"
+msgstr "تم تغيير صورة الملف الشخصي"
+
+#: apps/novagram/src/tg.rs:1485
+msgid "This button needs the account password: use the official app"
+msgstr "هذا الزر يحتاج كلمة مرور الحساب: استخدم التطبيق الرسمي"
+
+#: apps/novagram/src/tg.rs:1511 apps/novagram/src/ui.rs:1141 shell/src/ctl_browser.rs:377
+msgid "Copied"
+msgstr "تم النسخ"
+
+#: apps/novagram/src/tg.rs:1513 apps/novagram/src/tg.rs:1525
+msgid "This button works only in the official app for now"
+msgstr "هذا الزر يعمل في التطبيق الرسمي فقط حاليًا"
+
+#: apps/novagram/src/tg.rs:1547
+msgid "Saving %1"
+msgstr "جارٍ حفظ %1"
+
+#: apps/novagram/src/tg.rs:1554
+msgid "Nothing to save in this message"
+msgstr "لا شيء للحفظ في هذه الرسالة"
+
+#: apps/novagram/src/tg.rs:1557
+msgid "Could not save it: %1"
+msgstr "تعذّر الحفظ: %1"
+
+#: apps/novagram/src/tg.rs:1574 apps/novagram/src/tg.rs:1950
+msgid "Could not load the voice message"
+msgstr "تعذّر تحميل الرسالة الصوتية"
+
+#: apps/novagram/src/tg.rs:1627
+msgid "Write at least 4 letters of the @name"
+msgstr "اكتب 4 أحرف على الأقل من ‎@الاسم"
+
+#: apps/novagram/src/tg.rs:1630
+msgid "Looking for @%1"
+msgstr "جارٍ البحث عن ‎@%1"
+
+#: apps/novagram/src/tg.rs:1631
+msgid "Nobody is called @%1 on Telegram"
+msgstr "لا أحد باسم ‎@%1 على تيليجرام"
+
+#: apps/novagram/src/tg.rs:1647
+msgid "@%1 cannot be opened"
+msgstr "لا يمكن فتح ‎@%1"
+
+#: apps/novagram/src/tg.rs:1682
+msgid "Write your phone number with the country code, like +39 333 1234567"
+msgstr "اكتب رقم هاتفك مع رمز الدولة، مثل ‎+20 100 1234567"
+
+#: apps/novagram/src/tg.rs:1710
+msgid "This number has no Telegram account yet. Make one with the official app first"
+msgstr "هذا الرقم ليس له حساب تيليجرام بعد. أنشئ حسابًا بالتطبيق الرسمي أولًا"
+
+#: apps/novagram/src/tg.rs:1756
+msgid "Sending %1 of %2"
+msgstr "جارٍ إرسال %1 من %2"
+
+#: apps/novagram/src/tg.rs:1756 apps/novagram/src/tg.rs:1774
+msgid "Sending"
+msgstr "جارٍ الإرسال"
+
+#: apps/novagram/src/tg.rs:1780
+msgid "Could not read the recording: %1"
+msgstr "تعذّرت قراءة التسجيل: %1"
+
+#: apps/novagram/src/tg.rs:1798
+msgid "Forwarded to %1"
+msgstr "أُعيد توجيهها إلى %1"
+
+#: apps/novagram/src/tg.rs:1846
+msgid "Loading the music"
+msgstr "جارٍ تحميل الموسيقى"
+
+#: apps/novagram/src/tg.rs:1846
+msgid "Loading the video"
+msgstr "جارٍ تحميل الفيديو"
+
+#: apps/novagram/src/tg.rs:1852
+msgid "Could not load it"
+msgstr "تعذّر التحميل"
+
+#: apps/novagram/src/tg.rs:1874
+msgid "Notifications off for this chat"
+msgstr "الإشعارات متوقفة لهذه المحادثة"
+
+#: apps/novagram/src/tg.rs:1874
+msgid "Notifications on for this chat"
+msgstr "الإشعارات مفعّلة لهذه المحادثة"
+
+#: apps/novagram/src/tg.rs:1888
+msgid "Blocked"
+msgstr "محظور"
+
+#: apps/novagram/src/tg.rs:1888
+msgid "Unblocked"
+msgstr "أُلغي الحظر"
+
+#: apps/novagram/src/tg.rs:1902
+msgid "Chat cleared"
+msgstr "مُسحت المحادثة"
+
+#: apps/novagram/src/tg.rs:1931 shell/src/ctl_mail.rs:646
+msgid "Sent"
+msgstr "أُرسلت"
+
+#: apps/novagram/src/tg.rs:1998
+msgid "Group"
+msgstr "مجموعة"
+
+#: apps/novagram/src/tg.rs:2000
+msgid "Bot"
+msgstr "بوت"
+
+#: apps/novagram/src/tg.rs:2001
+msgid "your own notes and files"
+msgstr "ملاحظاتك وملفاتك الخاصة"
+
+#: apps/novagram/src/tg.rs:2019
+msgid "Both come from my.telegram.org: a number and a long code"
+msgstr "كلاهما من my.telegram.org: رقم وكود طويل"
+
+#: apps/novagram/src/tg.rs:2114
+msgid "Could not start: %1"
+msgstr "تعذّر البدء: %1"
+
+#: apps/novagram/src/ui.rs:203
+msgid "You"
+msgstr "أنت"
+
+#: apps/novagram/src/ui.rs:207
+msgid "An earlier message"
+msgstr "رسالة سابقة"
+
+#: apps/novagram/src/ui.rs:376
+msgid "Playing is not available here"
+msgstr "التشغيل غير متاح هنا"
+
+#: apps/novagram/src/ui.rs:395
+msgid "This video cannot be played"
+msgstr "لا يمكن تشغيل هذا الفيديو"
+
+#: apps/novagram/src/ui.rs:417
+msgid "This file cannot be played"
+msgstr "لا يمكن تشغيل هذا الملف"
+
+#: apps/novagram/src/ui.rs:505
+msgid "%1 files"
+msgstr "%1 ملفات"
+
+#: apps/novagram/src/ui.rs:744
+msgid "Saved in Downloads: %1"
+msgstr "حُفظ في Downloads: %1"
+
+#: apps/novagram/src/ui.rs:813
+msgid "Could not play it"
+msgstr "تعذّر التشغيل"
+
+#: apps/novagram/src/ui.rs:978
+msgid "Network is turned off for Novagram in Settings > Apps"
+msgstr "الشبكة متوقفة لـ Novagram في الإعدادات > التطبيقات"
+
+#: apps/novagram/src/ui.rs:1200
+msgid "Looking for the message"
+msgstr "جارٍ البحث عن الرسالة"
+
+#: apps/novagram/src/ui.rs:1203
+msgid "That message is no longer here"
+msgstr "هذه الرسالة لم تعد موجودة"
+
+#: apps/novagram/src/ui.rs:1244
+msgid "Choosing a photo is not available here"
+msgstr "اختيار صورة غير متاح هنا"
+
+#: apps/novagram/src/ui.rs:1260
+msgid "Pick a JPG or PNG picture"
+msgstr "اختر صورة JPG أو PNG"
+
+#: apps/novagram/src/ui.rs:1385
+msgid "Voice messages play in Novagram on Cheip OS"
+msgstr "الرسائل الصوتية تعمل في Novagram على Cheip OS"
+
+#: apps/novagram/src/ui.rs:1451
+msgid "The microphone recorded nothing"
+msgstr "لم يسجّل الميكروفون شيئًا"
+
+#: apps/novagram/src/ui.rs:1461
+msgid "Hold the microphone to record, let go to send"
+msgstr "اضغط مطولًا على الميكروفون للتسجيل، واتركه للإرسال"
+
+#: shell/src/controller.rs:716
+msgid "Couldn't take a screenshot"
+msgstr "تعذّر أخذ لقطة الشاشة"
+
+#: shell/src/controller.rs:744
+msgid "Couldn't save the screenshot"
+msgstr "تعذّر حفظ لقطة الشاشة"
+
+#: shell/src/controller.rs:1730
+msgid "Charging: Battery Saver off"
+msgstr "جارٍ الشحن: توفير البطارية متوقف"
+
+#: shell/src/controller.rs:2691
+msgid "Apps updated. The screen comes back in a moment"
+msgstr "تم تحديث التطبيقات. ستعود الشاشة بعد لحظة"
+
+#: shell/src/controller.rs:2847
+msgid "The screen comes back in a moment with the new layout"
+msgstr "ستعود الشاشة بعد لحظة بالتخطيط الجديد"
+
+#: shell/src/controller.rs:2869
+msgid "The screen comes back in a moment with the new size"
+msgstr "ستعود الشاشة بعد لحظة بالحجم الجديد"
+
+#: shell/src/controller.rs:3349
+msgid "Could not change it"
+msgstr "تعذّر التغيير"
+
+#: shell/src/controller.rs:3357
+msgid "Android is not part of this system image"
+msgstr "أندرويد ليس جزءًا من نسخة النظام هذه"
+
+#: shell/src/controller.rs:3362
+msgid "Android is busy, wait a moment"
+msgstr "أندرويد مشغول، انتظر لحظة"
+
+#: shell/src/controller.rs:3367
+msgid "Downloading Android, about 600 MB. Follow it in the notifications"
+msgstr "جارٍ تنزيل أندرويد، حوالي 600 ميجابايت. تابعه في الإشعارات"
+
+#: shell/src/controller.rs:3377
+msgid "Starting Android"
+msgstr "جارٍ تشغيل أندرويد"
+
+#: shell/src/controller.rs:3646
+msgid "Three at most: take one off first"
+msgstr "ثلاثة على الأكثر: أزل واحدًا أولًا"
+
+#: shell/src/controller.rs:3698
+msgid "Add the app from the Store first"
+msgstr "أضف التطبيق من المتجر أولًا"
+
+#: shell/src/controller.rs:4016
+msgid "Give the event a title"
+msgstr "أعطِ الحدث عنوانًا"
+
+#: shell/src/controller.rs:4036
+msgid "Event deleted"
+msgstr "حُذف الحدث"
+
+#: shell/src/controller.rs:310 shell/src/ctl_settings.rs:639
+msgid "Bluetooth"
+msgstr "بلوتوث"
+
+#: shell/src/controller.rs:312
+msgid "Dark theme"
+msgstr "السمة الداكنة"
+
+#: shell/src/controller.rs:313
+msgid "Flashlight"
+msgstr "الكشاف"
+
+#: shell/src/controller.rs:314 shell/src/ctl_settings.rs:629 shell/src/ctl_settings.rs:629
+msgid "Mobile data"
+msgstr "بيانات الجوال"
+
+#: shell/src/controller.rs:317
+msgid "Auto-rotate"
+msgstr "التدوير التلقائي"
+
+#: shell/src/controller.rs:320 shell/src/ctl_settings.rs:630
+msgid "Airplane mode"
+msgstr "وضع الطيران"
+
+#: shell/src/controller.rs:322
+msgid "Android"
+msgstr "أندرويد"
+
+#: shell/src/controller.rs:140
+msgid "Browser"
+msgstr "المتصفح"
+
+#: shell/src/controller.rs:146
+msgid "Calculator"
+msgstr "الآلة الحاسبة"
+
+#: shell/src/controller.rs:157
+msgid "Maps"
+msgstr "الخرائط"
+
+#: shell/src/controller.rs:159
+msgid "Remote"
+msgstr "الريموت"
+
+#: shell/src/ctl_appopts.rs:109
+msgid "of map kept on the phone for when there is no network"
+msgstr "من الخريطة محفوظة على الجهاز لوقت عدم وجود شبكة"
+
+#: shell/src/ctl_appopts.rs:190 shell/src/ctl_appopts.rs:201
+msgid "Applied the next time the browser opens"
+msgstr "يُطبَّق في المرة القادمة التي يُفتح فيها المتصفح"
+
+#: shell/src/ctl_appopts.rs:226
+msgid "Applied when the phone starts again"
+msgstr "يُطبَّق عند تشغيل الجهاز مرة أخرى"
+
+#: shell/src/ctl_appopts.rs:282
+msgid "Saved map deleted"
+msgstr "حُذفت الخريطة المحفوظة"
+
+#: shell/src/ctl_appopts.rs:296
+msgid "Best score reset"
+msgstr "أُعيد ضبط أفضل نتيجة"
+
+#: shell/src/ctl_appopts.rs:300
+msgid "Best height reset"
+msgstr "أُعيد ضبط أفضل ارتفاع"
+
+#: shell/src/ctl_appopts.rs:304
+msgid "Looking for songs"
+msgstr "جارٍ البحث عن الأغاني"
+
+#: shell/src/ctl_appopts.rs:309
+msgid "Checking for updates"
+msgstr "جارٍ البحث عن تحديثات"
+
+#: shell/src/ctl_appopts.rs:352
+msgid "Updating with Cheip OS"
+msgstr "جارٍ التحديث مع Cheip OS"
+
+#: shell/src/ctl_audio.rs:397
+msgid "No stations found. Check the connection"
+msgstr "لم يُعثر على محطات. تحقق من الاتصال"
+
+#: shell/src/ctl_audio.rs:462
+msgid "No podcasts found. Check the connection"
+msgstr "لم يُعثر على بودكاست. تحقق من الاتصال"
+
+#: shell/src/ctl_audio.rs:507
+msgid "This podcast has no episodes to play"
+msgstr "هذا البودكاست ليس به حلقات للتشغيل"
+
+#: shell/src/ctl_audio.rs:137
+msgid "Can't play this. The sound system is not ready"
+msgstr "لا يمكن تشغيل هذا. نظام الصوت غير جاهز"
+
+#: shell/src/ctl_browser.rs:348
+msgid "Removed from bookmarks"
+msgstr "أُزيل من الإشارات المرجعية"
+
+#: shell/src/ctl_browser.rs:351
+msgid "Added to bookmarks"
+msgstr "أُضيف إلى الإشارات المرجعية"
+
+#: shell/src/ctl_camera.rs:102
+msgid "The camera is turned off for this app in Settings > Apps"
+msgstr "الكاميرا متوقفة لهذا التطبيق في الإعدادات > التطبيقات"
+
+#: shell/src/ctl_camera.rs:152
+msgid "Video recording is not available"
+msgstr "تسجيل الفيديو غير متاح"
+
+#: shell/src/ctl_camera.rs:218
+msgid "The photo could not be taken"
+msgstr "تعذّر التقاط الصورة"
+
+#: shell/src/ctl_camera.rs:321
+msgid "Camera stopped"
+msgstr "توقفت الكاميرا"
+
+#: shell/src/ctl_code.rs:23
+msgid "Open a folder"
+msgstr "افتح مجلدًا"
+
+#: shell/src/ctl_comm.rs:588
+msgid "Modem not available, message not sent"
+msgstr "المودم غير متاح، لم تُرسل الرسالة"
+
+#: shell/src/ctl_comm.rs:610
+msgid "Sending failed"
+msgstr "فشل الإرسال"
+
+#: shell/src/ctl_comm.rs:710
+msgid "Message copied"
+msgstr "نُسخت الرسالة"
+
+#: shell/src/ctl_comm.rs:710
+msgid "Messages copied"
+msgstr "نُسخت الرسائل"
+
+#: shell/src/ctl_comm.rs:730
+msgid "SIM unlocked"
+msgstr "فُتح قفل الشريحة"
+
+#: shell/src/ctl_detox.rs:233
+msgid "Up to 3 apps: remove one first"
+msgstr "حتى 3 تطبيقات: أزل واحدًا أولًا"
+
+#: shell/src/ctl_detox.rs:252
+msgid "Detox on. To leave, hold the button at the bottom"
+msgstr "ديتوكس مفعّل. للخروج، اضغط مطولًا على الزر في الأسفل"
+
+#: shell/src/ctl_files.rs:663
+msgid "That name can't be used"
+msgstr "لا يمكن استخدام هذا الاسم"
+
+#: shell/src/ctl_mail.rs:599
+msgid "Write at least one address in To"
+msgstr "اكتب عنوانًا واحدًا على الأقل في إلى"
+
+#: shell/src/ctl_mail.rs:603
+msgid "Write a subject or some text first"
+msgstr "اكتب موضوعًا أو نصًا أولًا"
+
+#: shell/src/ctl_mail.rs:679
+msgid "Could not save the file"
+msgstr "تعذّر حفظ الملف"
+
+#: shell/src/ctl_mail.rs:905
+msgid "Draft kept: tap Write to go on"
+msgstr "حُفظت المسودة: اضغط كتابة للمتابعة"
+
+#: shell/src/ctl_novagram.rs:90
+msgid "Send photos and files"
+msgstr "إرسال صور وملفات"
+
+#: shell/src/ctl_novagram.rs:167
+msgid "The microphone is off for Novagram in Settings > Apps"
+msgstr "الميكروفون متوقف لـ Novagram في الإعدادات > التطبيقات"
+
+#: shell/src/ctl_novagram.rs:170
+msgid "Sound is not available"
+msgstr "الصوت غير متاح"
+
+#: shell/src/ctl_novagram.rs:211
+msgid "The microphone could not start"
+msgstr "تعذّر تشغيل الميكروفون"
+
+#: shell/src/ctl_settings.rs:369
+msgid "Cheip OS is made with people who port it to their phones, build apps, translate and test. Thank you!"
+msgstr "Cheip OS مصنوع مع أشخاص ينقلونه إلى هواتفهم، ويصنعون التطبيقات، ويترجمون ويختبرون. شكرًا لكم!"
+
+#: shell/src/ctl_settings.rs:621
+msgid "Wi-Fi on"
+msgstr "Wi-Fi مفعّل"
+
+#: shell/src/ctl_settings.rs:623
+msgid "Restart the Wi-Fi chip"
+msgstr "إعادة تشغيل شريحة Wi-Fi"
+
+#: shell/src/ctl_settings.rs:623
+msgid "It is not answering: no networks can be found"
+msgstr "لا تستجيب: لا يمكن العثور على شبكات"
+
+#: shell/src/ctl_settings.rs:629
+msgid "Use data over the mobile network"
+msgstr "استخدام البيانات عبر شبكة الجوال"
+
+#: shell/src/ctl_settings.rs:629
+msgid "Needs a modem driver"
+msgstr "يحتاج تعريف المودم"
+
+#: shell/src/ctl_settings.rs:630
+msgid "Turns off all radios"
+msgstr "يوقف كل الإشارات اللاسلكية"
+
+#: shell/src/ctl_settings.rs:631
+msgid "Hotspot"
+msgstr "نقطة اتصال"
+
+#: shell/src/ctl_settings.rs:631
+msgid "Needs mobile data and tethering support"
+msgstr "يحتاج بيانات الجوال ودعم المشاركة"
+
+#: shell/src/ctl_settings.rs:632
+msgid "SIM"
+msgstr "الشريحة"
+
+#: shell/src/ctl_settings.rs:633
+msgid "Carrier"
+msgstr "المشغّل"
+
+#: shell/src/ctl_settings.rs:633
+msgid "No SIM card found"
+msgstr "لم يُعثر على شريحة"
+
+#: shell/src/ctl_settings.rs:634
+msgid "Signal"
+msgstr "الإشارة"
+
+#: shell/src/ctl_settings.rs:634
+msgid "No signal"
+msgstr "لا توجد إشارة"
+
+#: shell/src/ctl_settings.rs:639
+msgid "Headphones, speakers and cars"
+msgstr "سماعات، مكبرات صوت وسيارات"
+
+#: shell/src/ctl_settings.rs:644
+msgid "Paired devices"
+msgstr "الأجهزة المقترنة"
+
+#: shell/src/ctl_settings.rs:646
+msgid "No paired devices"
+msgstr "لا توجد أجهزة مقترنة"
+
+#: shell/src/ctl_settings.rs:661
+msgid "Forget a device"
+msgstr "نسيان جهاز"
+
+#: shell/src/ctl_settings.rs:663
+msgid "Available devices"
+msgstr "الأجهزة المتاحة"
+
+#: shell/src/ctl_settings.rs:669
+msgid "Searching…"
+msgstr "جارٍ البحث…"
+
+#: shell/src/ctl_settings.rs:669
+msgid "Pair new device"
+msgstr "إقران جهاز جديد"
+
+#: shell/src/ctl_settings.rs:669
+msgid "Put the device in pairing mode first"
+msgstr "ضع الجهاز في وضع الإقران أولًا"
+
+#: shell/src/ctl_settings.rs:671
+msgid "USB"
+msgstr "USB"
+
+#: shell/src/ctl_settings.rs:672
+msgid "File transfer"
+msgstr "نقل الملفات"
+
+#: shell/src/ctl_settings.rs:672
+msgid "Your folders on the computer, over the cable"
+msgstr "مجلداتك على الكمبيوتر، عبر الكابل"
+
+#: shell/src/ctl_settings.rs:676
+msgid "Recently opened"
+msgstr "فُتحت مؤخرًا"
+
+#: shell/src/ctl_settings.rs:678
+msgid "Android app"
+msgstr "تطبيق أندرويد"
+
+#: shell/src/ctl_settings.rs:678
+msgid "System app"
+msgstr "تطبيق النظام"
+
+#: shell/src/ctl_settings.rs:681
+msgid "No apps opened yet"
+msgstr "لم يُفتح أي تطبيق بعد"
+
+#: shell/src/ctl_settings.rs:685
+msgid "Waydroid layer"
+msgstr "طبقة Waydroid"
+
+#: shell/src/ctl_settings.rs:700
+msgid "Silences calls and alerts"
+msgstr "يكتم المكالمات والتنبيهات"
+
+#: shell/src/ctl_settings.rs:717
+msgid "Brightness"
+msgstr "السطوع"
+
+#: shell/src/ctl_settings.rs:719 shell/src/ctl_settings.rs:719
+msgid "Apps turn with the phone, the home stays upright"
+msgstr "التطبيقات تدور مع الجهاز، والشاشة الرئيسية تبقى عمودية"
+
+#: shell/src/ctl_settings.rs:722 shell/src/ctl_settings.rs:851
+msgid "System navigation"
+msgstr "التنقل في النظام"
+
+#: shell/src/ctl_settings.rs:722
+msgid "3-button, gesture navigation or the device's own buttons"
+msgstr "ثلاثة أزرار، أو الإيماءات، أو أزرار الجهاز نفسه"
+
+#: shell/src/ctl_settings.rs:726
+msgid "Small"
+msgstr "صغير"
+
+#: shell/src/ctl_settings.rs:726
+msgid "Default"
+msgstr "افتراضي"
+
+#: shell/src/ctl_settings.rs:726
+msgid "Large"
+msgstr "كبير"
+
+#: shell/src/ctl_settings.rs:728
+msgid "Makes everything on the screen smaller or larger"
+msgstr "يجعل كل شيء على الشاشة أصغر أو أكبر"
+
+#: shell/src/ctl_settings.rs:729
+msgid "Screen timeout"
+msgstr "مهلة الشاشة"
+
+#: shell/src/ctl_settings.rs:729
+msgid "Turn the screen off after a while"
+msgstr "إطفاء الشاشة بعد فترة"
+
+#: shell/src/ctl_settings.rs:730
+msgid "Frame rate"
+msgstr "معدل الإطارات"
+
+#: shell/src/ctl_settings.rs:730
+msgid "Dynamic, 30 or 60 fps (more on faster screens)"
+msgstr "ديناميكي، 30 أو 60 إطارًا (أكثر على الشاشات الأسرع)"
+
+#: shell/src/ctl_settings.rs:736
+msgid "Use Night Light"
+msgstr "استخدام الإضاءة الليلية"
+
+#: shell/src/ctl_settings.rs:736
+msgid "Tints the screen amber, easier on the eyes at night"
+msgstr "تلوّن الشاشة بالكهرماني، أريح للعين ليلًا"
+
+#: shell/src/ctl_settings.rs:737
+msgid "Intensity"
+msgstr "الشدة"
+
+#: shell/src/ctl_settings.rs:738
+msgid "Schedule"
+msgstr "الجدول"
+
+#: shell/src/ctl_settings.rs:739
+msgid "Turn on by itself"
+msgstr "التشغيل تلقائيًا"
+
+#: shell/src/ctl_settings.rs:742
+msgid "Sunset and sunrise where the Weather app shows you"
+msgstr "الغروب والشروق حيث يعرضك تطبيق الطقس"
+
+#: shell/src/ctl_settings.rs:747 shell/src/ctl_settings.rs:747
+msgid "Instant transitions, smoother on this phone"
+msgstr "انتقالات فورية، أنعم على هذا الجهاز"
+
+#: shell/src/ctl_settings.rs:750
+msgid "Device unlock"
+msgstr "فتح قفل الجهاز"
+
+#: shell/src/ctl_settings.rs:751 shell/src/ctl_settings.rs:756
+msgid "Lock screen"
+msgstr "شاشة القفل"
+
+#: shell/src/ctl_settings.rs:752
+msgid "Saved passwords"
+msgstr "كلمات المرور المحفوظة"
+
+#: shell/src/ctl_settings.rs:752
+msgid "Kept encrypted, but with no PIN or pattern anyone holding the unlocked storage can open them. Set a screen lock to protect them"
+msgstr "مشفّرة، لكن بدون رمز PIN أو نمط يمكن لأي شخص معه الذاكرة مفتوحة أن يفتحها. اضبط قفل الشاشة لحمايتها"
+
+#: shell/src/ctl_settings.rs:752
+msgid "Encrypted, opened only by your PIN or pattern after a restart"
+msgstr "مشفّرة، ولا تُفتح إلا برمز PIN أو النمط بعد إعادة التشغيل"
+
+#: shell/src/ctl_settings.rs:753
+msgid "Privacy"
+msgstr "الخصوصية"
+
+#: shell/src/ctl_settings.rs:754 shell/src/ctl_settings.rs:754
+msgid "No account, no ads, no tracking: nothing about you leaves the phone"
+msgstr "لا حساب، لا إعلانات، لا تتبع: لا شيء عنك يغادر الجهاز"
+
+#: shell/src/ctl_settings.rs:757
+msgid "Screen lock"
+msgstr "قفل الشاشة"
+
+#: shell/src/ctl_settings.rs:758
+msgid "Swipe"
+msgstr "سحب"
+
+#: shell/src/ctl_settings.rs:759
+msgid "PIN"
+msgstr "رمز PIN"
+
+#: shell/src/ctl_settings.rs:760
+msgid "Pattern"
+msgstr "نمط"
+
+#: shell/src/ctl_settings.rs:762
+msgid "Left shortcut"
+msgstr "الاختصار الأيسر"
+
+#: shell/src/ctl_settings.rs:763
+msgid "Right shortcut"
+msgstr "الاختصار الأيمن"
+
+#: shell/src/ctl_settings.rs:765
+msgid "On the lock screen"
+msgstr "على شاشة القفل"
+
+#: shell/src/ctl_settings.rs:769
+msgid "Use location"
+msgstr "استخدام الموقع"
+
+#: shell/src/ctl_settings.rs:769
+msgid "GPS of the modem"
+msgstr "GPS المودم"
+
+#: shell/src/ctl_settings.rs:769
+msgid "Works once the modem starts"
+msgstr "يعمل عند بدء المودم"
+
+#: shell/src/ctl_settings.rs:770
+msgid "Weather finds places by name, without location"
+msgstr "الطقس يجد الأماكن بالاسم، بدون الموقع"
+
+#: shell/src/ctl_settings.rs:776
+msgid "Languages"
+msgstr "اللغات"
+
+#: shell/src/ctl_settings.rs:777 shell/src/ctl_settings.rs:777 shell/src/ctl_settings.rs:856
+msgid "Press power twice"
+msgstr "الضغط على زر التشغيل مرتين"
+
+#: shell/src/ctl_settings.rs:778
+msgid "Vibration, key popup"
+msgstr "الاهتزاز، نافذة الأحرف"
+
+#: shell/src/ctl_settings.rs:779
+msgid "Date & time"
+msgstr "التاريخ والوقت"
+
+#: shell/src/ctl_settings.rs:784
+msgid "More apps stay open: memory they are not using is compressed in RAM. Fast, nothing written to storage"
+msgstr "تبقى تطبيقات أكثر مفتوحة: الذاكرة التي لا تستخدمها تُضغط في RAM. سريع، ولا شيء يُكتب على التخزين"
+
+#: shell/src/ctl_settings.rs:785
+msgid "RAM"
+msgstr "RAM"
+
+#: shell/src/ctl_settings.rs:787
+msgid "RAM swap now"
+msgstr "تبديل RAM الآن"
+
+#: shell/src/ctl_settings.rs:787
+msgid " (compressed in RAM)"
+msgstr " (مضغوطة في RAM)"
+
+#: shell/src/ctl_settings.rs:787
+msgid "Not running: move the slider to start it"
+msgstr "لا يعمل: حرّك الشريط لتشغيله"
+
+#: shell/src/ctl_settings.rs:793
+msgid "Performance"
+msgstr "الأداء"
+
+#: shell/src/ctl_settings.rs:795 shell/src/ctl_settings.rs:795
+msgid "slower graphics, until you turn it off"
+msgstr "رسوميات أبطأ، حتى تُوقفه"
+
+#: shell/src/ctl_settings.rs:801
+msgid " (overclock)"
+msgstr " (رفع التردد)"
+
+#: shell/src/ctl_settings.rs:805 shell/src/ctl_settings.rs:807
+msgid "Overclock"
+msgstr "رفع التردد"
+
+#: shell/src/ctl_settings.rs:805 shell/src/ctl_settings.rs:805
+msgid "Turned off: the phone restarted while testing it"
+msgstr "متوقف: أُعيد تشغيل الجهاز أثناء اختباره"
+
+#: shell/src/ctl_settings.rs:805
+msgid "Faster top speeds for this processor. Warmer, more battery; turns itself off after a crash"
+msgstr "سرعات قصوى أعلى لهذا المعالج. حرارة وبطارية أكثر؛ يتوقف وحده بعد أي انهيار"
+
+#: shell/src/ctl_settings.rs:807
+msgid "Not available on this processor"
+msgstr "غير متاح على هذا المعالج"
+
+#: shell/src/ctl_settings.rs:812 shell/src/ctl_settings.rs:892
+msgid "Processor"
+msgstr "المعالج"
+
+#: shell/src/ctl_settings.rs:813
+msgid "Cores"
+msgstr "الأنوية"
+
+#: shell/src/ctl_settings.rs:814
+msgid "Graphics"
+msgstr "الرسوميات"
+
+#: shell/src/ctl_settings.rs:822
+msgid "Graphics overclock"
+msgstr "رفع تردد الرسوميات"
+
+#: shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:825
+msgid "Not safe on this phone yet: it could stop it from starting"
+msgstr "غير آمن على هذا الجهاز بعد: قد يمنعه من التشغيل"
+
+#: shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:822 shell/src/ctl_settings.rs:827
+msgid "Not available on this phone yet"
+msgstr "غير متاح على هذا الجهاز بعد"
+
+#: shell/src/ctl_settings.rs:825 shell/src/ctl_settings.rs:827 shell/src/ctl_settings.rs:829
+msgid "Deep sleep"
+msgstr "النوم العميق"
+
+#: shell/src/ctl_settings.rs:834
+msgid "Sleep with the screen off"
+msgstr "النوم والشاشة مطفأة"
+
+#: shell/src/ctl_settings.rs:834
+msgid "Much longer battery. Messages and notifications arrive when the phone wakes up"
+msgstr "بطارية أطول بكثير. الرسائل والإشعارات تصل عندما يستيقظ الجهاز"
+
+#: shell/src/ctl_settings.rs:837
+msgid "More"
+msgstr "المزيد"
+
+#: shell/src/ctl_settings.rs:838 shell/src/ctl_settings.rs:871
+msgid "Reset options"
+msgstr "خيارات إعادة الضبط"
+
+#: shell/src/ctl_settings.rs:842 shell/src/ctl_settings.rs:876
+msgid "Developer options"
+msgstr "خيارات المطور"
+
+#: shell/src/ctl_settings.rs:842
+msgid "Frame rate, test updates"
+msgstr "معدل الإطارات، تحديثات تجريبية"
+
+#: shell/src/ctl_settings.rs:846 shell/src/system.rs:1702
+msgid "Restart into Windows Phone"
+msgstr "إعادة التشغيل إلى Windows Phone"
+
+#: shell/src/ctl_settings.rs:846
+msgid "Tap again to restart now"
+msgstr "اضغط مرة أخرى لإعادة التشغيل الآن"
+
+#: shell/src/ctl_settings.rs:846
+msgid "Windows starts first after this"
+msgstr "يبدأ Windows أولًا بعد هذا"
+
+#: shell/src/ctl_settings.rs:855
+msgid "Quick actions"
+msgstr "إجراءات سريعة"
+
+#: shell/src/ctl_settings.rs:862
+msgid "Set time automatically"
+msgstr "ضبط الوقت تلقائيًا"
+
+#: shell/src/ctl_settings.rs:862
+msgid "From the internet, when there is a connection"
+msgstr "من الإنترنت، عند وجود اتصال"
+
+#: shell/src/ctl_settings.rs:865
+msgid "Set date and time"
+msgstr "ضبط التاريخ والوقت"
+
+#: shell/src/ctl_settings.rs:868
+msgid "Use 24-hour format"
+msgstr "استخدام نظام 24 ساعة"
+
+#: shell/src/ctl_settings.rs:872
+msgid "Reset Wi-Fi, mobile & Bluetooth"
+msgstr "إعادة ضبط Wi-Fi والجوال والبلوتوث"
+
+#: shell/src/ctl_settings.rs:872
+msgid "Forget saved networks and paired devices"
+msgstr "نسيان الشبكات المحفوظة والأجهزة المقترنة"
+
+#: shell/src/ctl_settings.rs:873
+msgid "Reset app preferences"
+msgstr "إعادة ضبط تفضيلات التطبيقات"
+
+#: shell/src/ctl_settings.rs:873
+msgid "Settings go back to their defaults, some after a restart. The screen lock stays"
+msgstr "تعود الإعدادات للافتراضي، بعضها بعد إعادة التشغيل. قفل الشاشة يبقى"
+
+#: shell/src/ctl_settings.rs:877
+msgid "Show frame rate"
+msgstr "عرض معدل الإطارات"
+
+#: shell/src/ctl_settings.rs:877
+msgid "Frames per second and renderer, in a corner"
+msgstr "الإطارات في الثانية والمُعالِج الرسومي، في الزاوية"
+
+#: shell/src/ctl_settings.rs:878
+msgid "Test updates"
+msgstr "تحديثات تجريبية"
+
+#: shell/src/ctl_settings.rs:878
+msgid "New builds first, may have bugs"
+msgstr "الإصدارات الجديدة أولًا، قد تحتوي أخطاء"
+
+#: shell/src/ctl_settings.rs:879
+msgid "USB repair access"
+msgstr "وصول الإصلاح عبر USB"
+
+#: shell/src/ctl_settings.rs:879
+msgid "Lets the Cheip OS developer connect over the USB cable with his key, to fix this phone. From the next start"
+msgstr "يسمح لمطور Cheip OS بالاتصال عبر كابل USB بمفتاحه، لإصلاح هذا الجهاز. من التشغيل القادم"
+
+#: shell/src/ctl_settings.rs:889
+msgid "This device"
+msgstr "هذا الجهاز"
+
+#: shell/src/ctl_settings.rs:890 shell/src/ctl_settings.rs:1464
+msgid "Device name"
+msgstr "اسم الجهاز"
+
+#: shell/src/ctl_settings.rs:891
+msgid "Model"
+msgstr "الطراز"
+
+#: shell/src/ctl_settings.rs:892
+msgid "Not reported"
+msgstr "غير معروف"
+
+#: shell/src/ctl_settings.rs:895
+msgid "Screen"
+msgstr "الشاشة"
+
+#: shell/src/ctl_settings.rs:896
+msgid "Software"
+msgstr "البرمجيات"
+
+#: shell/src/ctl_settings.rs:897
+msgid "Cheip OS version"
+msgstr "إصدار Cheip OS"
+
+#: shell/src/ctl_settings.rs:899
+msgid "Kernel"
+msgstr "النواة"
+
+#: shell/src/ctl_settings.rs:900
+msgid "Build number"
+msgstr "رقم الإصدار"
+
+#: shell/src/ctl_settings.rs:1191
+msgid "Start Android (open any Android app) to see and change what this app may use"
+msgstr "شغّل أندرويد (افتح أي تطبيق أندرويد) لترى وتغيّر ما يمكن لهذا التطبيق استخدامه"
+
+#: shell/src/ctl_settings.rs:1194
+msgid "Reading from Android…"
+msgstr "جارٍ القراءة من أندرويد…"
+
+#: shell/src/ctl_settings.rs:1207
+msgid "Android did not answer. Open the app once and come back"
+msgstr "لم يرد أندرويد. افتح التطبيق مرة ثم ارجع"
+
+#: shell/src/ctl_settings.rs:1484
+msgid "Wi-Fi did not come back: restart the phone"
+msgstr "لم يعد Wi-Fi: أعد تشغيل الجهاز"
+
+#: shell/src/ctl_settings.rs:604
+msgid "Screen lock: swipe"
+msgstr "قفل الشاشة: سحب"
+
+#: shell/src/ctl_settings.rs:1259
+msgid "Android did not change it"
+msgstr "لم يغيّره أندرويد"
+
+#: shell/src/ctl_settings.rs:1275
+msgid "Letters and numbers only"
+msgstr "أحرف وأرقام فقط"
+
+#: shell/src/ctl_settings.rs:1473
+msgid "Developer options are already on"
+msgstr "خيارات المطور مفعّلة بالفعل"
+
+#: shell/src/ctl_settings.rs:1477
+msgid "Developer options are on, in Settings > System"
+msgstr "خيارات المطور مفعّلة، في الإعدادات > النظام"
+
+#: shell/src/ctl_settings.rs:1564
+msgid "Saved Wi-Fi networks and paired devices forgotten"
+msgstr "تم نسيان شبكات Wi-Fi المحفوظة والأجهزة المقترنة"
+
+#: shell/src/ctl_settings.rs:1578
+msgid "App preferences reset, some apply after a restart"
+msgstr "أُعيد ضبط تفضيلات التطبيقات، بعضها يُطبَّق بعد إعادة التشغيل"
+
+#: shell/src/ctl_settings.rs:1592
+msgid "All data erased"
+msgstr "مُسحت كل البيانات"
+
+#: shell/src/ctl_settings.rs:888 shell/src/system.rs:1700 shell/src/system.rs:1706
+msgid "About phone"
+msgstr "حول الجهاز"
+
+#: shell/src/ctl_settings.rs:1223
+msgid "Cheip phone"
+msgstr "جهاز Cheip"
+
+#: shell/src/ctl_settings.rs:749
+msgid "Security & privacy"
+msgstr "الأمان والخصوصية"
+
+#: shell/src/ctl_share.rs:101
+msgid "This app did not take it. The text is copied: paste it there"
+msgstr "لم يقبله هذا التطبيق. النص منسوخ: الصقه هناك"
+
+#: shell/src/ctl_store.rs:849
+msgid "Downloading…"
+msgstr "جارٍ التنزيل…"
+
+#: shell/src/ctl_weather.rs:211
+msgid "No connection to the weather service. Showing the last forecast"
+msgstr "لا يوجد اتصال بخدمة الطقس. عرض آخر توقعات"
+
+#: shell/src/ctl_weather.rs:388
+msgid "No GPS signal yet. Try outside or near a window, then tap again"
+msgstr "لا توجد إشارة GPS بعد. جرّب في الخارج أو قرب نافذة، ثم اضغط مرة أخرى"
+
+#: shell/src/lib.rs:133
+msgid "Sesto Calende"
+msgstr "Sesto Calende"
+
+#: shell/src/lib.rs:134
+msgid "Mostly sunny"
+msgstr "مشمس غالبًا"
+
+#: shell/src/system.rs:768
+msgid "Tablet"
+msgstr "الجهاز اللوحي"
+
+#: shell/src/system.rs:1316
+msgid "%1 of %2 cores, up to %3"
+msgstr "%1 من %2 أنوية، حتى %3"
+
+#: shell/src/system.rs:1701
+msgid "restart the phone"
+msgstr "أعد تشغيل الجهاز"
+
+#: shell/src/system.rs:1703
+msgid "headphones and a phone number"
+msgstr "السماعات ورقم الهاتف"
+
+#: shell/src/system.rs:1704
+msgid "This phone has a 32-bit processor"
+msgstr "هذا الجهاز به معالج 32-بت"
+
