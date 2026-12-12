@@ -59,6 +59,9 @@ fn main() -> Result<(), slint::PlatformError> {
     if std::env::var_os("CHEIP_NO_WALLPAPER").is_some() {
         ui.global::<cheip_shell::Sys>().set_no_wallpaper(true);
     }
+    if std::env::var_os("CHEIP_BENCH").is_some() {
+        bench(&ui);
+    }
     // The whole shell stays locked in RAM, heap included. 0.6.26 unlocked the
     // heap after the start to save memory: it went to the swap (17 MB
     // resident, 05/12) and every touch and frame waited for it to come back
@@ -70,4 +73,52 @@ fn main() -> Result<(), slint::PlatformError> {
         let _ = slint::invoke_from_event_loop(move || controller::on_key(k));
     });
     ui.run()
+}
+
+/// CHEIP_BENCH=1: a speed test with no touch at all, the same every time.
+/// 15 s after the start (the shell opens on the lock screen): 8 s of the
+/// lock screen following a finger up and down (it moves and fades), then
+/// unlock, and 8 s of the controls panel pulled down and up over the home.
+/// "bench: ..." lines in the log mark each part (CHEIP_FRAME_STATS=1 gives
+/// the timings in between)
+fn bench(ui: &cheip_shell::AppWindow) {
+    use cheip_shell::Shell;
+    let weak = ui.as_weak();
+    let start = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let stage = std::cell::Cell::new(0u8);
+    let timer = Box::leak(Box::new(slint::Timer::default()));
+    timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(8), move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let now = std::time::Instant::now();
+        if now < start {
+            return;
+        }
+        let t = (now - start).as_secs_f32();
+        let wave = |t: f32| 0.5 * (1.0 - (t * std::f32::consts::TAU).cos());
+        let shell = ui.global::<Shell>();
+        let mark = |n: u8, text: &str| {
+            if stage.get() < n {
+                stage.set(n);
+                eprintln!("bench: {text}");
+            }
+        };
+        if t < 8.0 {
+            mark(1, "lock start");
+            shell.set_bench_drag(-210.0 * wave(t));
+        } else if t < 11.0 {
+            mark(2, "lock end");
+            shell.set_bench_drag(0.0);
+            if stage.get() == 2 {
+                stage.set(3);
+                shell.invoke_unlock();
+            }
+        } else if t < 19.0 {
+            mark(4, "home start");
+            shell.set_controls_drag(350.0 * wave(t - 11.0));
+        } else {
+            shell.set_controls_drag(0.0);
+            mark(5, "home end");
+            mark(6, "done");
+        }
+    });
 }

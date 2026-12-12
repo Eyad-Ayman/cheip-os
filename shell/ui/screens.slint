@@ -360,7 +360,7 @@ export component LockAuth inherits Rectangle {
 // player, then one icon per app with notifications. Tap an icon: its latest
 // notification shows above; tapping that does nothing until you unlock
 export component LockScreen inherits Rectangle {
-    property <length> drag: ta.pressed ? min(0px, ta.mouse-y - ta.pressed-y) : 0px;
+    property <length> drag: ta.pressed ? min(0px, ta.mouse-y - ta.pressed-y) : Shell.bench-drag;
     property <float> p: min(1, -root.drag / 300px);
     property <int> peek: -1;          // index in Sys.notif-apps of the opened icon
     property <bool> hint: false;

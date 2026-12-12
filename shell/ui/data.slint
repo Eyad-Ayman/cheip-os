@@ -370,6 +370,9 @@ export global Shell {
     callback demo-message();
     in-out property <length> close-drag: 0px;
     in-out property <length> controls-drag: 0px;
+    // CHEIP_BENCH=1 (a test run, src/main.rs): moves the lock screen as a
+    // finger would, with no touch at all
+    in-out property <length> bench-drag: 0px;
     in property <bool> dock-full: false;
     callback move-app(int, int);
     // folders: app dropped on app (grid indices), open, rename, take an app out
