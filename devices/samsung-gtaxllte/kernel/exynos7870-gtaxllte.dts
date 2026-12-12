@@ -151,3 +151,20 @@
 		opp-microvolt = <687500 687500 1300000>;
 	};
 };
+
+/*
+ * GPU at 1146 MHz, the step Samsung's own Mali table and Vortex Kernel use
+ * as the top. The ECT of this tablet (read from RAM at 0x90000000) has the
+ * G3D_PLL rate (P 13, M 573, S 0) and voltages for it in ASV table 5:
+ * 1118750 uV in group 0, the worst chips, down to 868750 uV in group 15.
+ * Here: group 0 plus the vendor Mali driver's 20 mV margin, rounded to the
+ * 6.25 mV PMIC step, so it holds whatever group this chip is in.
+ * gtaxl-cpufreq keeps the GPU at 1001 MHz until the boot has been checked,
+ * and for good after a boot that did not stay up.
+ */
+&gpu_opp_table {
+	opp-1146000000 {
+		opp-hz = /bits/ 64 <1146000000>;
+		opp-microvolt = <1137500>;
+	};
+};

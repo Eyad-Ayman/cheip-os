@@ -1,8 +1,9 @@
 #!/sbin/openrc-run
 # Galaxy Tab A 10.1: speed first, battery second.
-# - every CPU core and the GPU stay at their top speed (1690 MHz, 1001 MHz)
-# - a heat guard: above 42 C (battery) the CPU goes back to schedutil until
-#   it is under 38 C again (on top of the cpufreq driver's own cap)
+# - every CPU core and the GPU stay at their top speed (1690 MHz, 1146 MHz
+#   or 1001 MHz, as gtaxl-cpufreq allows)
+# - a heat guard: above 42 C (battery) the CPU goes back to schedutil and
+#   the GPU to 1001 MHz until it is under 38 C again (on top of the cpufreq driver's own cap)
 # - the shell, its apps and the browser come first (utilisation clamp and
 #   nice on the shell's supervisor: what it starts, even after a restart,
 #   inherits them)
@@ -58,13 +59,16 @@ start() {
 		mkdir -p "${f%/*}" && echo 1 > "$f" && chown -R "$u": "$h/.local/share/cheip-web"
 	done
 	t=$(ls /sys/class/power_supply/*battery*/temp 2>/dev/null | head -1)
+	gtop=$(cat "$g/max_freq" 2>/dev/null)
 	( hot=0
 	  while :; do
 		v=$(cat "$t" 2>/dev/null || echo 0)
 		# a driver reload puts schedutil back: keep performance while cool
 		if [ $hot = 0 ] && ! grep -q performance /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; then gov performance; fi
 		if [ $hot = 0 ] && [ "$v" -gt 420 ]; then hot=1; gov schedutil
+			if [ "${gtop:-0}" -gt 1001000000 ]; then echo 1001000000 > "$g/min_freq"; echo 1001000000 > "$g/max_freq"; fi
 		elif [ $hot = 1 ] && [ "$v" -lt 380 ]; then hot=0; gov performance
+			if [ "${gtop:-0}" -gt 1001000000 ]; then echo "$gtop" > "$g/max_freq"; echo "$gtop" > "$g/min_freq"; fi
 		fi
 		sleep 30
 	  done ) >/dev/null 2>&1 &
