@@ -650,6 +650,16 @@ UA_DESK = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 DESK = os.environ.get("CHEIP_WEB_DESK") == "1"
+# YouTube on a tablet: its phone site even so. The computer site kept the
+# SM-T585's GPU over 100% busy and its cores at 1.5-2.4 while a video
+# played, and the whole interface (same GPU) lagged with it (12/12)
+YT_PHONE_RE = re.compile(r"^https?://(?:[a-z0-9-]+\.)?(?:youtube\.com|youtu\.be)(?:[/:?#]|$)")
+
+
+def ua_for(uri):
+    return UA if not DESK or YT_PHONE_RE.match(uri or "") else UA_DESK
+
+
 DATA = os.path.join(GLib.get_user_data_dir(), "cheip-web")
 CACHE = os.path.join(GLib.get_user_cache_dir(), "cheip-web")
 SELECT_JS = r"""
@@ -977,6 +987,8 @@ class Engine(Gtk.ApplicationWindow):
             uri = decision.get_navigation_action().get_request().get_uri() or ""
         except Exception:
             return False
+        if DESK and YT_PHONE_RE.match(uri) and v.get_settings().get_user_agent() != UA:
+            v.get_settings().set_user_agent(UA)
         if "cheip-full" not in uri and getattr(v, "yt_list", None) != uri:
             h = YT_HOME_RE.match(uri)
             if h:
@@ -1125,6 +1137,12 @@ class Engine(Gtk.ApplicationWindow):
         proc.communicate_utf8_async(None, None, done)
 
     def on_load(self, view, event):
+        # a page shown in the tab: what follows from it is asked for as that
+        # site wants it (YouTube: as a phone)
+        if DESK and event == WebKit.LoadEvent.COMMITTED:
+            want = ua_for(view.get_uri())
+            if view.get_settings().get_user_agent() != want:
+                view.get_settings().set_user_agent(want)
         # every page starts at 100%: a zoom level left by a key or a site
         # made DuckDuckGo and the next sites huge (04/12). Pinch zoom is a
         # page scale, not this, so it is not undone
