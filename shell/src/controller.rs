@@ -2202,13 +2202,18 @@ fn capture_app(ui: &AppWindow) {
     let mut out = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(tw as u32, th as u32);
     let dst = out.make_mut_slice();
     for y in 0..th {
-        for x in 0..tw {
-            // average of a 2x2 block inside each cell: smooth enough, cheap
-            let (sx, sy) = (x * f, y * f);
-            let p = |dx: usize, dy: usize| src[(sy + dy) * w + sx + dx];
-            let (a, b, c, d) = (p(0, 0), p(1, 0), p(0, 1), p(1, 1));
-            let avg = |f: fn(&slint::Rgba8Pixel) -> u8| ((f(&a) as u16 + f(&b) as u16 + f(&c) as u16 + f(&d) as u16) / 4) as u8;
-            dst[y * tw + x] = slint::Rgba8Pixel { r: avg(|p| p.r), g: avg(|p| p.g), b: avg(|p| p.b), a: 255 };
+        // average of a 2x2 block inside each cell: smooth enough, cheap
+        let (r0, r1) = (&src[y * f * w..][..w], &src[(y * f + 1) * w..][..w]);
+        let out_row = &mut dst[y * tw..][..tw];
+        for (x, o) in out_row.iter_mut().enumerate() {
+            let sx = x * f;
+            let (a, b, c, d) = (r0[sx], r0[sx + 1], r1[sx], r1[sx + 1]);
+            *o = slint::Rgba8Pixel {
+                r: ((a.r as u16 + b.r as u16 + c.r as u16 + d.r as u16) >> 2) as u8,
+                g: ((a.g as u16 + b.g as u16 + c.g as u16 + d.g as u16) >> 2) as u8,
+                b: ((a.b as u16 + b.b as u16 + c.b as u16 + d.b as u16) >> 2) as u8,
+                a: 255,
+            };
         }
     }
     // a black read back (the GPU gave nothing, or an outside app drawn by
