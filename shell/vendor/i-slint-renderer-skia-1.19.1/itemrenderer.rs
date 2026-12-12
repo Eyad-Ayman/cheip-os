@@ -624,8 +624,19 @@ impl<'a> SkiaItemRenderer<'a> {
 
     /// Cheip OS: Glide keeps groups up to twice the window's area as a
     /// texture; a bigger one (a row of pages wider than the screen) is drawn
-    /// the usual way
+    /// the usual way. So is a group drawn zoomed or turned at an angle: its
+    /// texture would be resampled and its text lose sharpness. Moved, or
+    /// turned by quarter turns (a sideways screen), it stays pixel for pixel
     fn glide_fits(&self, item_rc: &ItemRc) -> bool {
+        let m = self.canvas.local_to_device_as_3x3();
+        let one = |v: f32| (v.abs() - 1.0).abs() < 1e-4;
+        let zero = |v: f32| v.abs() < 1e-4;
+        let exact = !m.has_perspective()
+            && ((one(m.scale_x()) && one(m.scale_y()) && zero(m.skew_x()) && zero(m.skew_y()))
+                || (zero(m.scale_x()) && zero(m.scale_y()) && one(m.skew_x()) && one(m.skew_y())));
+        if !exact {
+            return false;
+        }
         let window = logical_size_from_api(self.window.size().to_logical(self.window.scale_factor()));
         let size = item_rc.geometry().size;
         size.width * size.height <= 2.0 * window.width * window.height
