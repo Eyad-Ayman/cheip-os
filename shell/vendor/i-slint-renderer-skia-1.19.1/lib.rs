@@ -193,6 +193,10 @@ pub(crate) fn render_snapshot_on_gpu(
     read_snapshot_pixels(&mut target, size)
 }
 
+/// Cheip OS: the next take_snapshot at this percentage of the window's
+/// size (drawn on the CPU), then back to 100
+pub static SNAPSHOT_SCALE_PERCENT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(100);
+
 fn read_snapshot_pixels(
     target: &mut skia_safe::Surface,
     size: PhysicalWindowSize,
@@ -1127,6 +1131,15 @@ impl i_slint_core::renderer::RendererSealed for SkiaRenderer {
             return snapshot;
         }
 
+        // Cheip OS: a smaller snapshot when asked (SNAPSHOT_SCALE_PERCENT,
+        // for one call): a quarter of the pixels to draw on the CPU for the
+        // app picture of the opening and closing animations
+        let pct = SNAPSHOT_SCALE_PERCENT.swap(100, std::sync::atomic::Ordering::Relaxed).clamp(10, 100);
+        let size = if pct < 100 {
+            PhysicalWindowSize::new((size.width * pct / 100).max(1), (size.height * pct / 100).max(1))
+        } else {
+            size
+        };
         let mut target = skia_safe::surfaces::raster(
             &image_info(
                 (size.width as i32, size.height as i32),
@@ -1138,6 +1151,9 @@ impl i_slint_core::renderer::RendererSealed for SkiaRenderer {
         )
         .ok_or_else(|| "Error creating a Skia surface for the snapshot".to_string())?;
 
+        if pct < 100 {
+            target.canvas().scale((pct as f32 / 100.0, pct as f32 / 100.0));
+        }
         self.render_to_canvas(target.canvas(), 0., (0.0, 0.0), None, 0, None, window, false)?;
 
         read_snapshot_pixels(&mut target, size)

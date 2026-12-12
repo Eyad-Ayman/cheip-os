@@ -2176,7 +2176,16 @@ fn capture_app(ui: &AppWindow) {
     let id = g.get_app_id().to_string();
     let t0 = std::time::Instant::now();
     ui.global::<Shell>().set_capturing(true);
+    // drawn at half size on a big screen (a quarter of the pixels: the
+    // whole window is drawn again on the CPU for this, 85 ms at 1200 x 1920)
+    let big = ui.window().size().width.max(ui.window().size().height) >= 1600;
+    #[cfg(feature = "native")]
+    if big {
+        i_slint_renderer_skia::SNAPSHOT_SCALE_PERCENT.store(50, std::sync::atomic::Ordering::Relaxed);
+    }
     let buf = ui.window().take_snapshot();
+    #[cfg(feature = "native")]
+    i_slint_renderer_skia::SNAPSHOT_SCALE_PERCENT.store(100, std::sync::atomic::Ordering::Relaxed);
     ui.global::<Shell>().set_capturing(false);
     let t_snap = t0.elapsed();
     let buf = match buf {
@@ -2196,12 +2205,18 @@ fn capture_app(ui: &AppWindow) {
     }
     // a third of the size on a phone; half on a tablet-sized screen, where
     // a third (400 x 640 on the SM-T585) opened every app blurred (12/12)
-    let f = if w.max(h) >= 1600 { 2 } else { 3 };
+    let f = if big && w.max(h) < 1600 { 1 } else if w.max(h) >= 1600 { 2 } else { 3 };
     let (tw, th) = (w / f, h / f);
     let src = buf.as_slice();
     let mut out = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(tw as u32, th as u32);
     let dst = out.make_mut_slice();
-    for y in 0..th {
+    if f == 1 {
+        // already drawn small
+        for (o, p) in dst.iter_mut().zip(src) {
+            *o = slint::Rgba8Pixel { r: p.r, g: p.g, b: p.b, a: 255 };
+        }
+    }
+    for y in (0..th).filter(|_| f > 1) {
         // average of a 2x2 block inside each cell: smooth enough, cheap
         let (r0, r1) = (&src[y * f * w..][..w], &src[(y * f + 1) * w..][..w]);
         let out_row = &mut dst[y * tw..][..tw];
