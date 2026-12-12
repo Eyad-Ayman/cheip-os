@@ -50,7 +50,8 @@ start() {
 		command -v uclampset >/dev/null && uclampset -a -m 1024 -p "$p" >/dev/null 2>&1
 		renice -n -5 -p "$p" >/dev/null 2>&1
 	done
-	for h in /home/*; do
+	# /root too: the shell (and so the browser) runs as root here
+	for h in /home/* /root; do
 		f="$h/.local/share/cheip-web/lowres"
 		[ -d "$h" ] && [ ! -e "$f" ] || continue
 		u=$(stat -c %U "$h")

@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=25
+pkgrel=26
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -42,6 +42,7 @@ source="
 	gtaxl-wifi-mac.conf
 	gtaxl-dns.conf
 	gtaxl-dns-cache.conf
+	60-gtaxl-audio.conf
 "
 
 build() {
@@ -71,15 +72,17 @@ package() {
 	install -Dm644 "$srcdir"/gtaxl-wifi-mac.conf 		"$pkgdir"/etc/NetworkManager/conf.d/gtaxl-wifi-mac.conf
 	install -Dm644 "$srcdir"/gtaxl-dns.conf "$pkgdir"/etc/NetworkManager/conf.d/gtaxl-dns.conf
 	install -Dm644 "$srcdir"/gtaxl-dns-cache.conf "$pkgdir"/etc/dnsmasq.d/cheip-cache.conf
+	# 16-bit sound: the I2S does not start in 24-bit (videos froze on their first frame)
+	install -Dm644 "$srcdir"/60-gtaxl-audio.conf "$pkgdir"/etc/alsa/conf.d/60-gtaxl-audio.conf
 }
 
 sha512sums="
 9e896b3a37d934694f9b1d28a15ddcf7c30d2c6f01e52cb99ddd92c3364930dbb4e632dda5e945771acfecf84751d1e5bdbc0ed700626986dccf06d6980942b1  deviceinfo
 7573f6ac8c00745035fcc053178ba608a979ddfc0cee5cd51a4a2ba4e7b6a99d24c6b340b0ca4306f7c580132cd00cba5792f82e4b09f3295f447d862dfcc08f  kernel-cmdline.conf
-ef330b661f4a618078b24da83e302898356bf9a0763b559dff5882f3382be4762e6b32644698920cca74bd51bdbb234ec1bd3b96d4384fe5c7f2c4703bd849ce  cheip-shell.env
+b77b4493d03d02689ea0a05e1f184b502f6feedecda7da29c772d9d8cc48a7924c5afe6ecf6c41f0d9b0c2b3aa309f37c7268493915ac2f75ecf6fb1f452050e  cheip-shell.env
 1b1435ce589a53afa18062b619666375979a82b68995fe5b57453f96bebdfe11b8fed4e52079c48868f04b74c3fd176e62885edfa68c0a627b7adf9862e6d2e7  gtaxl-display-modules.conf
 9a39eecce1871960399abf65748b080b41274c21a73f524472b48f0531cb8bdd059a4726989be29178bc3634c690fd6c0521d81e15783ca4315f48e2263634c0  gtaxl-cpufreq.initd
-b6d81aa1be10fef50c3a496f17398c16440b4a8613ffea94d484e5d7bf6bc75127324a2ccdd90be657a339ce190e57a7e406f5b3700022c653040bd79b75d328  gtaxl-speed.initd
+d298632d2513388082cfb1176a273823ee666d03b7a8a7dee5eef106b1a89a1e43de80e5bd5713baee181c0333984c094f1258d052506b08eb31dc76c661b164  gtaxl-speed.initd
 fa69bd51adde94f57d476a19cd543a793d6310824c9a82b7ffb1bfdcdba78d615729b8628546e2f316432490e269b6c33e3c3816785d81ef286a43a58c4ae9b2  gtaxl-memory.initd
 9bd8821497c8c5fef664ce541904b2ce54d1223821bdfd821cbef898302cef652201b041f8f5b8f476dd0716295a34702e3a9d626b0536a902d725bd5458d457  gtaxl-zram-min
 2daa8615947480737777361c48c729450fdb928083bf569da8e3e0967b1ed799c81b2066533babfdd2458b9d18fededcf2674a2a45fd4e338bd733aea3f79daa  gtaxl-audio-defaults
@@ -89,4 +92,5 @@ df81d6384d8281959fd9243004432501e311e4b93a9542e3930347220dc067195626b028c8e3c637
 31cd084061fd9192bf8d004e5d3063b3d9087fdb874cc334d5bccdcd1c57b685a09927cb5c6a958bbc03856ce555cf0f9abdcdd2d122a5e5ca0a662211e29984  gtaxl-wifi-mac.conf
 f407a4f463f915aec8292f39886191598cf2be99b1905a8a3d486e7739e3409d4ce7c954e8f81f71a00771694812f4b811b40e9f0d9362bae4d34f7e929ce83d  gtaxl-dns.conf
 9a5483f62e4db11fa484b4547a8a61d159f582afb75817990892375461f65856c41e392f9bb1c7f38e625ef8f9ceda9fbe64388463b121892841ac7817e15774  gtaxl-dns-cache.conf
+0220ec673fcffd74559a10232d53e3be83666c81614145b131a9ef752e9df44a626418e854b578f4b8b5e8c484ddc4207d4790b6221a69f8cff1c5ceabd9a392  60-gtaxl-audio.conf
 "
