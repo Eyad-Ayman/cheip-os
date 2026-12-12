@@ -262,6 +262,9 @@ export global Sys {
 export struct WlLayer { x: length, y: length, w: length, h: length, img: image }
 
 export global Shell {
+    // test switches for frame timing (CHEIP_ANIM_EXP, bits): 1 square window,
+    // 2 no clip, 4 no dim layer, 8 no home under a moving window, 16 no window content
+    in property <int> anim-exp: 0;
     // Short vibration for system buttons
     callback haptic();
     // Gesture strip: a tap on it is handed to what is under it (x, y in the window)

@@ -53,6 +53,9 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<cheip_shell::Theme>().set_flat(true);
     }
     // test switches for frame timing runs (see Sys.icon-cache)
+    if let Some(n) = std::env::var("CHEIP_ANIM_EXP").ok().and_then(|v| v.parse::<i32>().ok()) {
+        ui.global::<cheip_shell::Shell>().set_anim_exp(n);
+    }
     if std::env::var("CHEIP_ICON_CACHE").is_ok_and(|v| v == "0") {
         ui.global::<cheip_shell::Sys>().set_icon_cache(false);
     }

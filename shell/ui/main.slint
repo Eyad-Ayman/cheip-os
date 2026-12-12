@@ -183,7 +183,7 @@ export component AppWindow inherits Window {
         // covers it, and a translucent home is a full-screen layer to blend.
         // Lite hides it at once; on the GPU only once the window has fully grown
         // and is not being dragged or easing back from a drag
-        visible: root.awake && !(Shell.app-open && !root.dragging && (Theme.lite || (host.t > 0.999 && host.dp < 0.001))) && !(DetoxG.active && !Shell.app-open);
+        visible: root.awake && !(Shell.app-open && !root.dragging && (Theme.lite || (host.t > 0.999 && host.dp < 0.001))) && !(DetoxG.active && !Shell.app-open) && !(Math.mod(Math.floor(Shell.anim-exp / 8), 2) == 1 && host.t > 0.002);
         // No scaling of the home while an app opens or closes: a scale that
         // changes every frame makes Skia rasterize every label and icon again
         // at a new size, on the CPU (open and close at about 5 fps, 0.4.93).
@@ -202,7 +202,7 @@ export component AppWindow inherits Window {
         property <float> a: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.85 * (1 - root.drag-p) : 0;
         animate a { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
         background: Theme.surface.with-alpha(self.a);
-        visible: self.a > 0.01 && home.visible;
+        visible: self.a > 0.01 && home.visible && Math.mod(Math.floor(Shell.anim-exp / 4), 2) == 0;
     }
 
     // Below the app window: the window shrinks over it into its card
@@ -251,19 +251,19 @@ export component AppWindow inherits Window {
         width: Shell.from-size + (self.card-w - Shell.from-size) * self.t;
         property <length> from-h: Shell.from-h >= 0px ? Shell.from-h : Shell.from-size;
         height: self.from-h + (self.card-h - self.from-h) * self.t;
-        border-radius: (Shell.from-h >= 0px ? 20px : Shell.from-size * 0.4) * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
+        border-radius: Math.mod(Shell.anim-exp, 2) == 1 ? 0px : (Shell.from-h >= 0px ? 20px : Shell.from-size * 0.4) * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
         visible: root.awake && self.t > 0.002;
-        clip: true;
+        clip: Math.mod(Math.floor(Shell.anim-exp / 2), 2) == 0;
         background: Theme.surface;
 
         // While the window moves (opening, closing, the swipe) draw the app's
         // picture: one texture instead of the whole app tree every frame
         property <bool> moving: root.dragging || self.t < 0.999 || self.dp > 0.001;
-        property <bool> use-shot: Shell.has-app-shot && self.moving;
+        property <bool> use-shot: Shell.has-app-shot && self.moving && Math.mod(Math.floor(Shell.anim-exp / 16), 2) == 0;
         // No picture yet (first opening): a splash, the app's icon on its
         // surface, like Android. The live app is drawn only once the window
         // has grown: no full app tree scaled and faded every frame
-        property <bool> splash: self.moving && !self.use-shot;
+        property <bool> splash: self.moving && !self.use-shot && Math.mod(Math.floor(Shell.anim-exp / 16), 2) == 0;
         // fades out over the live app once it has grown (a short crossfade)
         property <float> splash-a: self.splash ? 1 : 0;
         animate splash-a { duration: self.splash ? 0ms : 160ms; easing: Theme.ease; }
