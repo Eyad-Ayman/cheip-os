@@ -168,3 +168,38 @@
 		opp-microvolt = <1137500>;
 	};
 };
+
+/*
+ * LTE modem (Shannon SS310AP), for the Cheip OS modem driver (a module,
+ * work in progress). From the stock device tree: the CP runs out of 120 MiB
+ * at 0xb0000000 (exynos7870-rmem-2000MB.dtsi, modem_if), the AP leaves the
+ * DRAM parameters for it in the page below (deliver_cp), and AP and CP
+ * signal each other through the mailbox at 0x10500000, SPI 369.
+ *
+ * The CP area is a reusable CMA pool: Linux keeps using it for movable
+ * pages until the modem driver takes it, so a tablet without the modem
+ * running loses no RAM. Nothing here starts the modem.
+ */
+/ {
+	reserved-memory {
+		cp_dram_info: cp-dram-info@affff000 {
+			reg = <0x0 0xaffff000 0x1000>;
+			no-map;
+		};
+
+		cp_mem: cp-memory@b0000000 {
+			compatible = "shared-dma-pool";
+			reg = <0x0 0xb0000000 0x7800000>;
+			reusable;
+		};
+	};
+
+	modem {
+		compatible = "cheip,exynos7870-ss310ap";
+		reg = <0x0 0x10500000 0x200>,
+		      <0x0 0xaffff000 0x1000>;
+		reg-names = "mailbox", "dram-info";
+		interrupts = <GIC_SPI 369 IRQ_TYPE_LEVEL_HIGH>;
+		memory-region = <&cp_mem>;
+	};
+};
