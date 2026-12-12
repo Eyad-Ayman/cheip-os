@@ -351,6 +351,27 @@ case "${1:-}" in
 					done
 				fi
 				rc-service waydroid-container start
+				# A kernel without policy routing (no CONFIG_IP_MULTIPLE_TABLES,
+				# the SM-T585's): netd cannot put Android's default route in
+				# its own table and every app is offline. The default route
+				# in the main table instead, kept while Android runs (12/12)
+				RP=$(cat /run/cheip-android-route.pid 2>/dev/null)
+				if ! ip rule >/dev/null 2>&1 && ! { [ -n "$RP" ] && kill -0 "$RP" 2>/dev/null; }; then
+					(
+						A="lxc-attach -P /var/lib/waydroid/lxc -n waydroid --clear-env --"
+						i=0
+						while [ $i -lt 2880 ]; do
+							sleep 15; i=$((i+1))
+							pidof lxc-start >/dev/null 2>&1 || { [ $i -gt 40 ] && break; continue; }
+							r=$(timeout 8 $A /system/bin/ip route 2>/dev/null)
+							case "$r" in *"default via"*) ;; *"dev eth0"*)
+								timeout 8 $A /system/bin/ip route add default via 192.168.240.1 dev eth0 >/dev/null 2>&1 ;;
+							esac
+						done
+						rm -f /run/cheip-android-route.pid
+					) >/dev/null 2>&1 &
+					echo $! > /run/cheip-android-route.pid
+				fi
 				# Android below the shell: lower CPU priority for the container
 				# manager (lxc-start and all of Android are its children), so a
 				# start no longer freezes the screen (02/12: load 6 for 2 min)

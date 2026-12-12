@@ -301,4 +301,11 @@ start_pre() {
 # the update stopped early (0.4.96 on Eugenio's phone)
 stop_post() {
 	/usr/libexec/cheip/cheip-bootfix >/dev/null 2>&1 || true
+	# The watch loops start_pre left in the background (governor, screen,
+	# charge...) stop with the shell: each restart added six more, 71 on
+	# the SM-T585 after an afternoon of restarts (12/12)
+	for p in $(pgrep -f "openrc-run.sh /etc/init.d/cheip-shell start"); do
+		kill "$p" 2>/dev/null
+	done
+	return 0
 }
