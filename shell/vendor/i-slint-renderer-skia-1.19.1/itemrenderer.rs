@@ -1068,6 +1068,20 @@ impl ItemRenderer for SkiaItemRenderer<'_> {
         self.current_state.transform = self.current_state.transform.pre_translate(distance.cast());
         let distance = distance * self.scale_factor;
         self.canvas.translate(skia_safe::Vector::from((distance.x, distance.y)));
+        // Cheip OS: content that moves (a drag, a slide, a scroll) lands on
+        // whole pixels. At a fraction of a pixel Skia saw every big path (the
+        // lock screen clock) as a new one each frame: drawn again on the CPU
+        // and kept as a new mask until the cache was full (lock drag 32 fps)
+        if snap_enabled() {
+            let m = self.canvas.local_to_device_as_3x3();
+            if m.is_translate() {
+                let (tx, ty) = (m.translate_x(), m.translate_y());
+                let (dx, dy) = (tx.round() - tx, ty.round() - ty);
+                if dx != 0.0 || dy != 0.0 {
+                    self.canvas.translate(skia_safe::Vector::from((dx, dy)));
+                }
+            }
+        }
     }
 
     fn current_transform(&self) -> i_slint_core::lengths::ItemTransform {
@@ -1490,6 +1504,13 @@ pub fn to_skia_color4f(col: &Color) -> skia_safe::Color4f {
 /// texture once; anything inside that changes draws it again, because the
 /// cache tracks every property the group's drawing read. Textures of groups
 /// not drawn in a frame are let go when it ends. CHEIP_GLIDE=1 turns it on.
+/// Cheip OS: moving content on whole pixels (see `translate`); CHEIP_SNAP=0
+/// turns it off
+fn snap_enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("CHEIP_SNAP").map_or(true, |v| v != "0"))
+}
+
 pub(crate) mod glide {
     use super::{ItemCache, ItemRc, LogicalRect, PhysicalPoint};
     use i_slint_core::item_tree::ItemWeak;
