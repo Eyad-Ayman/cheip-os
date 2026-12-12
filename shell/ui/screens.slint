@@ -362,6 +362,7 @@ export component LockAuth inherits Rectangle {
 export component LockScreen inherits Rectangle {
     property <length> drag: ta.pressed ? min(0px, ta.mouse-y - ta.pressed-y) : Shell.bench-drag;
     property <float> p: min(1, -root.drag / 300px);
+    property <float> fade: max(0, 1 - root.p * 1.3);
     property <int> peek: -1;          // index in Sys.notif-apps of the opened icon
     property <bool> hint: false;
     property <bool> asking: false;
@@ -402,21 +403,22 @@ export component LockScreen inherits Rectangle {
 
     Rectangle {
         y: root.drag * 0.6;
-        opacity: max(0, 1 - root.p * 1.3);
+        // faded item by item (opacity on each): no full-screen layer drawn and
+        // blended again every frame of a drag (lock drag GPU 26 ms a frame)
         visible: !root.asking;
         animate y { duration: Theme.slow; easing: Theme.ease; }
 
-        StatusBar { system: true; y: 0; width: parent.width; show-time: false; notifs: false; fg: Style.wp-ink; }
+        StatusBar { opacity: root.fade; system: true; y: 0; width: parent.width; show-time: false; notifs: false; fg: Style.wp-ink; }
 
         // big stacked clock
-        Text {
+        Text { opacity: root.fade;
             x: 0; y: root.cy; width: root.lw; height: root.fs;
             text: Sys.hours;
             color: Style.wp-accent;
             font-family: Theme.display; font-weight: 500; font-size: root.fs;
             horizontal-alignment: center; vertical-alignment: center;
         }
-        Text {
+        Text { opacity: root.fade;
             x: 0; y: root.cy + root.fs * 0.83; width: root.lw; height: root.fs;
             text: Sys.minutes;
             color: Style.wp-accent;
@@ -424,28 +426,28 @@ export component LockScreen inherits Rectangle {
             horizontal-alignment: center; vertical-alignment: center;
         }
         // date, then weather and the next alarm
-        Text {
+        Text { opacity: root.fade;
             x: 0; y: root.cy + root.fs * 1.83 + 6px; width: root.lw;
             text: Sys.date; color: Style.wp-ink; font-family: Theme.body; font-size: 17px; font-weight: 500; horizontal-alignment: center;
         }
         HorizontalLayout {
             x: 0; width: root.lw;
             y: root.cy + root.fs * 1.83 + 32px; height: 24px; alignment: center; spacing: 6px;
-            if Weather.temp != "": Icon { d: Weather.glyph != "" ? Weather.glyph : Icons.sun-f; size: 18px; tint: Style.wp-ink; y: 3px; }
-            if Weather.temp != "": Text { text: Weather.temp; color: Style.wp-ink; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
-            if Weather.temp != "" && Clock.next-alarm != "": Rectangle { width: 6px; }
-            if Clock.next-alarm != "": Icon { d: Icons.alarm-f; size: 16px; tint: Style.wp-ink; y: 4px; }
-            if Clock.next-alarm != "": Text { text: Clock.next-alarm; color: Style.wp-ink; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
+            if Weather.temp != "": Icon { opacity: root.fade; d: Weather.glyph != "" ? Weather.glyph : Icons.sun-f; size: 18px; tint: Style.wp-ink; y: 3px; }
+            if Weather.temp != "": Text { opacity: root.fade; text: Weather.temp; color: Style.wp-ink; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
+            if Weather.temp != "" && Clock.next-alarm != "": Rectangle { opacity: root.fade; width: 6px; }
+            if Clock.next-alarm != "": Icon { opacity: root.fade; d: Icons.alarm-f; size: 16px; tint: Style.wp-ink; y: 4px; }
+            if Clock.next-alarm != "": Text { opacity: root.fade; text: Clock.next-alarm; color: Style.wp-ink; font-family: Theme.body; font-size: 16px; vertical-alignment: center; horizontal-stretch: 0; }
         }
 
         // the media player while music, radio or a podcast is on
-        if Audio.active && root.peek < 0: MediaCard {
+        if Audio.active && root.peek < 0: MediaCard { opacity: root.fade;
             x: root.rx + 16px; y: root.land ? 48px : 358px; width: root.rw - 32px;
             // the PIN first when there is one, then the player full screen
             tapped => { Audio.full = true; root.shortcut(Audio.source == "Music" ? "music" : "radio", self.absolute-position.x, self.absolute-position.y); }
         }
         // Detox on: the lock screen says so
-        if DetoxG.active && !Audio.active: Rectangle {
+        if DetoxG.active && !Audio.active: Rectangle { opacity: root.fade;
             y: root.land ? 60px : 372px; height: 36px; width: dtx.preferred-width + 52px; x: root.rx + (root.rw - self.width) / 2;
             border-radius: 18px; background: Style.wp-ink.with-alpha(0.14);
             Icon { x: 14px; d: Icons.moon-f; size: 16px; tint: Style.wp-ink; }
@@ -456,7 +458,7 @@ export component LockScreen inherits Rectangle {
         }
 
         // the notification of the icon tapped: a preview only
-        if root.peek >= 0 && root.peek < Sys.notif-apps.length: pv-card := Rectangle {
+        if root.peek >= 0 && root.peek < Sys.notif-apps.length: pv-card := Rectangle { opacity: root.fade;
             x: root.rx + 16px; y: root.land ? 48px : 358px; width: root.rw - 32px; height: 96px; border-radius: 28px;
             background: Theme.container-high.with-alpha(0.96);
             property <NotifItem> it: Sys.notif-latest[root.peek];
@@ -477,7 +479,7 @@ export component LockScreen inherits Rectangle {
         if !DetoxG.active: HorizontalLayout {
             x: root.rx; width: root.rw;
             y: root.land ? 160px : root.height - 176px; height: 44px; alignment: center; spacing: 12px;
-            for g[i] in Sys.notif-icons: Rectangle {
+            for g[i] in Sys.notif-icons: Rectangle { opacity: root.fade;
                 width: i < 5 ? 44px : 0px; visible: i < 5;
                 border-radius: 22px;
                 background: root.peek == i ? Theme.primary : #00000055;
@@ -493,13 +495,13 @@ export component LockScreen inherits Rectangle {
         }
 
         // the lock: tap it to unlock (PIN or pattern when set)
-        Rectangle {
+        Rectangle { opacity: root.fade;
             x: root.rx + (root.rw - 56px) / 2; y: root.height - 120px; width: 56px; height: 56px; border-radius: 28px;
             background: lk.pressed ? #ffffff26 : transparent;
             Icon { d: Sys.lock-type == 0 ? Icons.lockopen : Icons.lock; size: 28px; tint: #ffffff; }
             lk := TouchArea { clicked => { root.unlock(); } }
         }
-        Text {
+        Text { opacity: root.fade;
             x: root.rx; y: parent.height - 44px; width: root.rw;
             text: root.hint ? @tr("Unlock to open it") : @tr("Swipe up to unlock");
             color: Style.wp-ink.with-alpha(0.85); font-family: Theme.body; font-size: 13px;
