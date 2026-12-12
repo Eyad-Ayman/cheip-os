@@ -1418,6 +1418,10 @@ pub fn volume() -> Option<f32> {
         let out = Command::new("amixer").args(["get", "RX1 Digital"]).output().ok()?;
         return parse_db(&String::from_utf8_lossy(&out.stdout)).map(|db| db_to_level(db - HP_TOP_DB as f32));
     }
+    if ctl == "Speaker" && rt5659() {
+        let out = Command::new("amixer").args(["get", "DAC1"]).output().ok()?;
+        return rt5659_level(&String::from_utf8_lossy(&out.stdout));
+    }
     let out = Command::new("amixer").args(["-M", "get", &ctl]).output().ok()?;
     parse_volume(&String::from_utf8_lossy(&out.stdout))
 }
@@ -1495,7 +1499,57 @@ pub fn set_volume(v: f32) {
         }
         return;
     }
+    if ctl == "Speaker" && rt5659() {
+        rt5659_set(v);
+        return;
+    }
     run("amixer", &["-q", "-M", "set", &ctl, &format!("{}%", (v.clamp(0.0, 1.0) * 100.0).round())]);
+}
+
+/// The RT5659 (Galaxy Tab A 10.1): its "Speaker" is the class-D amplifier's
+/// analog gain, -46.5 to +12 dB. The slider drove it, so the top overdrove
+/// the speaker, the bottom never went silent and the amplifier hissed
+/// (12/12). Now the amplifiers stay at 0 dB and the slider moves the DAC's
+/// digital volume (0.375 dB a step, 175 = 0 dB) over its top 50 dB, and
+/// zero mutes it. DAC1 feeds the speaker and the headphones alike
+const RT_DAC_TOP: i32 = 175;
+const RT_RANGE_DB: f32 = 50.0;
+
+fn rt5659() -> bool {
+    static IS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *IS.get_or_init(|| {
+        Command::new("amixer").arg("scontrols").output().map(|o| {
+            let s = String::from_utf8_lossy(&o.stdout);
+            s.contains("'SPKVOL L'") && s.contains("'DAC1'")
+        }).unwrap_or(false)
+    })
+}
+
+pub fn rt5659_steps(v: f32) -> i32 {
+    let v = v.clamp(0.0, 1.0);
+    if v <= 0.001 { 0 } else { RT_DAC_TOP - ((1.0 - v) * RT_RANGE_DB / 0.375).round() as i32 }
+}
+
+fn rt5659_set(v: f32) {
+    let n = rt5659_steps(v);
+    // 31 = 0 dB on both amplifiers (Speaker 1.5 dB steps from -46.5,
+    // Headphone 31 is its top, 0 dB)
+    run("amixer", &["-q", "set", "Speaker", "31"]);
+    run("amixer", &["-q", "set", "Headphone", "31"]);
+    run("amixer", &["-q", "set", "DAC1", &n.to_string(), if n == 0 { "off" } else { "on" }]);
+}
+
+/// The slider level back from DAC1: "Playback 140 [80%] [...] [on]"
+pub fn rt5659_level(s: &str) -> Option<f32> {
+    let line = s.lines().find(|l| l.contains("Playback") && l.contains('['))?;
+    if line.contains("[off]") {
+        return Some(0.0);
+    }
+    let n: i32 = line.split("Playback").nth(1)?.split_whitespace().next()?.parse().ok()?;
+    if n <= 0 {
+        return Some(0.0);
+    }
+    Some((1.0 - (RT_DAC_TOP - n) as f32 * 0.375 / RT_RANGE_DB).clamp(0.0, 1.0))
 }
 
 // ---------- Bluetooth ----------
@@ -1718,6 +1772,20 @@ mod tests {
     fn volume_parse() {
         let s = "Simple mixer control 'Master',0\n  Mono: Playback 42 [65%] [on]";
         assert_eq!(parse_volume(s), Some(0.65));
+    }
+
+    #[test]
+    fn rt5659_volume() {
+        use super::{rt5659_level, rt5659_steps};
+        let s = "Simple mixer control 'DAC1',0\n  Capabilities: pvolume pswitch\n  Playback channels: Front Left - Front Right\n  Limits: Playback 0 - 175\n  Mono:\n  Front Left: Playback 175 [100%] [-0.00dB] [on]\n";
+        assert_eq!(rt5659_level(s), Some(1.0));
+        assert_eq!(rt5659_level(&s.replace("[on]", "[off]")), Some(0.0));
+        assert_eq!(rt5659_steps(0.0), 0);
+        assert_eq!(rt5659_steps(1.0), 175);
+        for v in [0.1f32, 0.5, 0.9] {
+            let back = rt5659_level(&s.replace("175 [100%]", &format!("{} [x%]", rt5659_steps(v)))).unwrap();
+            assert!((back - v).abs() < 0.01, "{v} -> {back}");
+        }
     }
 }
 
