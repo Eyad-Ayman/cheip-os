@@ -93,3 +93,7 @@ Results on 13/12:
     (androidboot.revision=6, "sys_rev:6, ds_det:0 (0x6)" in last_kmsg); every
     test here sent 0. The CP's MAIN likely picks its board setup from it.
     Next: sys_rev=6 (with batcher=7).
+15. sys_rev=6 with batcher=7: the same freeze. Also checked in stock:
+    change_cp_pmu_manual_reset() is a no-op on this board (no S2MPU01A),
+    uart_sel only writes UART_IO_SHARE_CTRL to AP; the CP_FAIL (SPI 18)
+    and CP_WDT (SPI 479) lines are crash paths only.
