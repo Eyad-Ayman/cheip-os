@@ -3,7 +3,7 @@
 pkgname=device-samsung-gtaxllte
 pkgdesc="Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
 pkgver=1
-pkgrel=36
+pkgrel=37
 url="https://github.com/cheipstudio-cmyk/cheip-os"
 license="MIT"
 arch="aarch64"
@@ -42,6 +42,7 @@ source="
 	gtaxl-macs.initd
 	gtaxl-wifi-mac.conf
 	gtaxl-dns.conf
+	60_gtaxl-waydroid.nft
 	gtaxl-dns-cache.conf
 	60-gtaxl-audio.conf
 	gtaxl-offcharge
@@ -77,6 +78,7 @@ package() {
 	install -Dm755 "$srcdir"/gtaxl-macs.initd 		"$pkgdir"/etc/init.d/gtaxl-macs
 	install -Dm644 "$srcdir"/gtaxl-wifi-mac.conf 		"$pkgdir"/etc/NetworkManager/conf.d/gtaxl-wifi-mac.conf
 	install -Dm644 "$srcdir"/gtaxl-dns.conf "$pkgdir"/etc/NetworkManager/conf.d/gtaxl-dns.conf
+	install -Dm644 "$srcdir"/60_gtaxl-waydroid.nft "$pkgdir"/etc/nftables.d/60_gtaxl-waydroid.nft
 	install -Dm644 "$srcdir"/gtaxl-dns-cache.conf "$pkgdir"/etc/dnsmasq.d/cheip-cache.conf
 	# 16-bit sound: the I2S does not start in 24-bit (videos froze on their first frame)
 	install -Dm644 "$srcdir"/60-gtaxl-audio.conf "$pkgdir"/etc/alsa/conf.d/60-gtaxl-audio.conf
@@ -105,6 +107,7 @@ f8cca578df18573c1c55389b9cb4d46cf635430eaa5e7042c5b438a6c4083d6a95ca1016f69fc6f5
 df81d6384d8281959fd9243004432501e311e4b93a9542e3930347220dc067195626b028c8e3c6371a08ae824f27a0fa33989cb9a8b23b034d55ea9f69b44fd5  gtaxl-macs.initd
 31cd084061fd9192bf8d004e5d3063b3d9087fdb874cc334d5bccdcd1c57b685a09927cb5c6a958bbc03856ce555cf0f9abdcdd2d122a5e5ca0a662211e29984  gtaxl-wifi-mac.conf
 f407a4f463f915aec8292f39886191598cf2be99b1905a8a3d486e7739e3409d4ce7c954e8f81f71a00771694812f4b811b40e9f0d9362bae4d34f7e929ce83d  gtaxl-dns.conf
+b0fc856775d9224a33517ac8b1a5b8552f2ef98a9a65e9b1f8618e3d51bc9c9bb6d52e9b7c2d5fde21f3d78687499194cda9faf9446a9016c2200ff2cb367450  60_gtaxl-waydroid.nft
 4e782b3db760b4d669b5c1cf09abbceeba850b13a609197fe68ee939462ec99b2ef8f96ebf82c7d83e0267563205bbaf1c70a504ccb56c33fd3f51967c1ae5c0  gtaxl-dns-cache.conf
 0220ec673fcffd74559a10232d53e3be83666c81614145b131a9ef752e9df44a626418e854b578f4b8b5e8c484ddc4207d4790b6221a69f8cff1c5ceabd9a392  60-gtaxl-audio.conf
 79fb6ee42e8d9df1091ee78061be006472cd52f57d9a02e59422d673d4873ce36ac5b5c2f753cab1beda1dae03e9d08d8eab1b75ac9f97f31eb73c15db95d942  gtaxl-offcharge

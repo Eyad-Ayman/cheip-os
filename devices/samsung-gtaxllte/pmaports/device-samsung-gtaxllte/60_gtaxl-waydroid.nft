@@ -1,0 +1,14 @@
+#!/usr/sbin/nft -f
+# Android (Waydroid) behind the system firewall: its own allow rules live
+# in another table, and a drop here wins over them. Without these Android
+# got no address and no internet (13/12)
+table inet filter {
+	chain input {
+		iifname "waydroid0" udp dport { 53, 67 } accept comment "Waydroid DHCP and DNS"
+		iifname "waydroid0" tcp dport 53 accept comment "Waydroid DNS over TCP"
+	}
+	chain forward {
+		iifname "waydroid0" accept comment "Waydroid to the internet"
+		ct state { established, related } accept comment "accept established connections"
+	}
+}
