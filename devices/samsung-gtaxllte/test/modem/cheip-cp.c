@@ -60,7 +60,7 @@
 #define M_RAW_RX_TAIL	0x24
 #define M_RAW_TX_BUF	0x3000
 #define M_RAW_TX_SZ	0x100000
-#define M_RAW_RX_BUF	0x103000
+#define M_RAW_RX_BUF	0x200000	/* where the CP answered, 13/12 */
 #define M_RAW_RX_SZ	0x200000
 #define MEM_IPC_MAGIC	0xAA
 #define CH_BOOT0	215	/* umts_boot0 */
