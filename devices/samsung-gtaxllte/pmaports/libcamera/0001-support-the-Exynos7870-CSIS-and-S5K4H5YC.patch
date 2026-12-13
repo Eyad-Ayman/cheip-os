@@ -1,11 +1,12 @@
 Let the simple pipeline handle the Exynos7870 CSIS receiver (raw Bayer
-only, so with the software ISP) and add a sensor helper for the Samsung
-S5K4H5YC: linear analogue gain, code 32 = 1x, black level 64 at 10 bits.
+only, so with the software ISP) and add sensor helpers for the Samsung S5K4H5YC (linear analogue
+gain, code 32 = 1x, black level 64 at 10 bits) and the Hynix SR259
+(the driver takes gain in 1/16 steps, 16 = 1x).
 
 diff -ru a/src/ipa/libipa/camera_sensor_helper.cpp b/src/ipa/libipa/camera_sensor_helper.cpp
 --- a/src/ipa/libipa/camera_sensor_helper.cpp	2026-12-09 22:38:01.174252113 +0200
 +++ b/src/ipa/libipa/camera_sensor_helper.cpp	2026-12-09 22:38:01.609825483 +0200
-@@ -565,6 +565,18 @@
+@@ -565,6 +565,30 @@
  };
  REGISTER_CAMERA_SENSOR_HELPER("imx258", CameraSensorHelperImx258)
  
@@ -20,6 +21,18 @@ diff -ru a/src/ipa/libipa/camera_sensor_helper.cpp b/src/ipa/libipa/camera_senso
 +	}
 +};
 +REGISTER_CAMERA_SENSOR_HELPER("s5k4h5yc", CameraSensorHelperS5k4h5yc)
++
++class CameraSensorHelperSr259 : public CameraSensorHelper
++{
++public:
++	CameraSensorHelperSr259()
++	{
++		/* the sr259 driver's gain control is in 1/16 steps: 16 is 1x */
++		blackLevel_ = 4096;
++		gain_ = AnalogueGainLinear{ 1, 0, 0, 16 };
++	}
++};
++REGISTER_CAMERA_SENSOR_HELPER("sr259", CameraSensorHelperSr259)
 +
  class CameraSensorHelperImx283 : public CameraSensorHelper
  {

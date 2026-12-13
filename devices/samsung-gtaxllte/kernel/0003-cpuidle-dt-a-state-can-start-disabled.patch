@@ -1,0 +1,22 @@
+From: Eyad Ayman
+Subject: [PATCH] cpuidle: dt: a state can start disabled (cheip,off-at-boot)
+
+A board can carry an idle state that is still being tested: present, but
+off until userspace enables it in sysfs.
+---
+--- a/drivers/cpuidle/dt_idle_states.c	2026-12-12 23:18:46.813992126 +0200
++++ b/drivers/cpuidle/dt_idle_states.c	2026-12-12 23:18:46.971424698 +0200
+@@ -80,6 +80,13 @@
+ 	if (of_property_read_bool(state_node, "local-timer-stop"))
+ 		idle_state->flags |= CPUIDLE_FLAG_TIMER_STOP;
+ 	/*
++	 * A state still being tested on this board: there, but off until
++	 * userspace writes 0 to its "disable" file, so a boot is the same
++	 * as without it
++	 */
++	if (of_property_read_bool(state_node, "cheip,off-at-boot"))
++		idle_state->flags |= CPUIDLE_FLAG_OFF;
++	/*
+ 	 * TODO:
+ 	 *	replace with kstrdup and pointer assignment when name
+ 	 *	and desc become string pointers

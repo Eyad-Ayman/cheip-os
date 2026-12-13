@@ -45,14 +45,16 @@ cp -r "$DEVICE_DIR/pmaports/device-samsung-gtaxllte" "$APORTS/device/testing/"
 # temp/libcamera (same version, pkgrel 100 beats its binary package)
 rm -rf "$APORTS/temp/libcamera"
 cp -r "$DEVICE_DIR/pmaports/libcamera" "$APORTS/device/testing/"
-# mesa with the panfrost BO cache cap (LineageOS), pkgrel 100 over Alpine's
-cp -r "$DEVICE_DIR/pmaports/mesa" "$APORTS/device/testing/"
+# mesa with the panfrost BO cache cap (LineageOS), pkgrel 100 over Alpine's:
+# only with CHEIP_MESA=1. Alpine's mesa needs rustc, which the aarch64 build
+# chroot lacked, and it builds for hours under qemu (build 37 failed, 12/12)
+[ "${CHEIP_MESA:-0}" = 1 ] && cp -r "$DEVICE_DIR/pmaports/mesa" "$APORTS/device/testing/"
 mkdir -p "$KDIR"
 cp "$DEVICE_DIR/kernel/"* "$KDIR/"
 
 pmbootstrap config device samsung-gtaxllte
 pmbootstrap build --arch aarch64 libcamera
-pmbootstrap build --arch aarch64 mesa
+[ "${CHEIP_MESA:-0}" = 1 ] && pmbootstrap build --arch aarch64 mesa
 if [ "$CHEIP_UI" = cheip ]; then
 	# The Cheip OS packages as the release builds them, with the aarch64 shell
 	# cross-compiled beforehand (the APKBUILD installs prebuilt/cheip-shell-$CARCH)

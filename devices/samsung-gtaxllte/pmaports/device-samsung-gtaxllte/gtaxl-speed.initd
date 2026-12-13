@@ -17,6 +17,18 @@ depend() {
 	after cheip-shell gtaxl-cpufreq
 }
 
+# The shell, its apps and the browser first. Checked again every half minute:
+# a restart of the cheip-shell service (Settings restarts the shell when the
+# tablet layout changes) makes a new supervisor without them
+boost() {
+	for p in $(pgrep -f "supervise-daemon cheip-shell") $(pgrep -f cheip-session) \
+		$(pgrep -f /usr/bin/cheip-shell) $(pgrep -f cheip-web) $(pgrep -f WebKit); do
+		[ "$(awk '{print $19}' "/proc/$p/stat" 2>/dev/null)" = -5 ] && continue
+		command -v uclampset >/dev/null && uclampset -a -m 1024 -p "$p" >/dev/null 2>&1
+		renice -n -5 -p "$p" >/dev/null 2>&1
+	done
+}
+
 gov() {
 	for p in /sys/devices/system/cpu/cpufreq/policy*; do
 		echo "$1" > "$p/scaling_governor" 2>/dev/null
@@ -46,11 +58,7 @@ start() {
 	while [ $n -lt 20 ] && ! pgrep -f "supervise-daemon cheip-shell" >/dev/null; do
 		sleep 1; n=$((n + 1))
 	done
-	for p in $(pgrep -f "supervise-daemon cheip-shell") $(pgrep -f cheip-session) \
-		$(pgrep -f /usr/bin/cheip-shell) $(pgrep -f cheip-web) $(pgrep -f WebKit); do
-		command -v uclampset >/dev/null && uclampset -a -m 1024 -p "$p" >/dev/null 2>&1
-		renice -n -5 -p "$p" >/dev/null 2>&1
-	done
+	boost
 	# /root too: the shell (and so the browser) runs as root here
 	for h in /home/* /root; do
 		f="$h/.local/share/cheip-web/lowres"
@@ -70,6 +78,7 @@ start() {
 		elif [ $hot = 1 ] && [ "$v" -lt 380 ]; then hot=0; gov performance
 			if [ "${gtop:-0}" -gt 1001000000 ]; then echo "$gtop" > "$g/max_freq"; echo "$gtop" > "$g/min_freq"; fi
 		fi
+		boost
 		sleep 30
 	  done ) >/dev/null 2>&1 &
 	echo $! > "$pidfile"

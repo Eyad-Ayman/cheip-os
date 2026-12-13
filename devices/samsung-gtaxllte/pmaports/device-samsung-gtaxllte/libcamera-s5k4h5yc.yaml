@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: CC0-1.0
+# Cheip OS, Galaxy Tab A 10.1 (SM-T585): soft ISP tuning for the s5k4h5yc, tested by
+# eye on the tablet 13/12 (no colour chart yet): a colour matrix for
+# saturation, a slightly brighter exposure target
+%YAML 1.1
+---
+version: 1
+algorithms:
+  - BlackLevel:
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 6500
+          ccm: [ 1.55, -0.40, -0.15,
+                -0.30,  1.55, -0.25,
+                -0.05, -0.50,  1.55 ]
+  - Adjust:
+  - Agc:
+      relativeLuminanceTarget: [ 0, 0.22, 10000, 0.22 ]
+...

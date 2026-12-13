@@ -545,8 +545,12 @@ mod af {
     /// V4L2_CID_FOCUS_ABSOLUTE and VIDIOC_S_CTRL
     const CID_FOCUS_ABSOLUTE: u32 = 0x009a_090a;
     const VIDIOC_S_CTRL: libc::c_ulong = 0xc008_561c;
-    /// the dw9807 lens range
-    const MAX_POS: i32 = 1023;
+    /// the part of the dw9807 range the sweep uses: the coil goes to 1023,
+    /// but the lens hits its end stop up there (an audible click), and the
+    /// closest focus on this tablet is near 520
+    const MAX_POS: i32 = 800;
+    /// the largest single move: a bigger jump makes the lens knock
+    const STEP: i32 = 24;
     /// frames thrown away after a move, while the lens settles and the
     /// frames already on their way still show the old position
     const SETTLE: u32 = 3;
@@ -568,6 +572,8 @@ mod af {
 
     thread_local! {
         static AF: RefCell<Option<Sweep>> = const { RefCell::new(None) };
+        /// where the lens was last sent (it rests at 0 when the coil powers up)
+        static POS: std::cell::Cell<i32> = const { std::cell::Cell::new(0) };
     }
 
     /// The lens subdevice, found by its driver name
@@ -586,9 +592,24 @@ mod af {
         None
     }
 
+    /// Glide the lens to `pos` in small steps, so it never knocks
     fn move_lens(fd: &std::fs::File, pos: i32) {
+        let pos = pos.clamp(0, MAX_POS);
+        let mut cur = POS.with(|p| p.get());
+        while cur != pos {
+            cur += (pos - cur).clamp(-STEP, STEP);
+            set_lens(fd, cur);
+            if cur != pos {
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+        }
+        set_lens(fd, pos);
+        POS.with(|p| p.set(pos));
+    }
+
+    fn set_lens(fd: &std::fs::File, pos: i32) {
         use std::os::fd::AsRawFd;
-        let mut c = V4l2Control { id: CID_FOCUS_ABSOLUTE, value: pos.clamp(0, MAX_POS) };
+        let mut c = V4l2Control { id: CID_FOCUS_ABSOLUTE, value: pos };
         // the coil refuses a new position while it is still moving: try again
         for _ in 0..5 {
             // SAFETY: a valid fd and a v4l2_control the size the ioctl expects
