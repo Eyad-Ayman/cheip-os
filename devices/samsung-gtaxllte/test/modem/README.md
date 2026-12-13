@@ -84,3 +84,8 @@ Results on 13/12:
     optional batcher path in i2c-exynos5 for the PMIC bus, off by default
     (i2c_exynos5.batcher). Boot image: the deep-sleep boot.img with only
     the kernel swapped (ramdisk and dt byte-identical).
+13. Kernel #38 (batcher variants): batcher=1 (stock 10-bit reads) hangs on
+    every read (state 0x200, RX FIFO empty); batcher=3 and 7 (7-bit reads)
+    work for the RTC, regulators and cpufreq voltage writes. With batcher=7
+    on before the CP starts: the same freeze at cp2ap_active 1. The PMIC
+    bus sharing is not the cause (or not the only one).
