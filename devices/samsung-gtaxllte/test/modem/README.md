@@ -57,3 +57,12 @@ Results on 13/12:
    Found: vdd_ldo8 is always-on in stock but declared here without
    always-on or a consumer, so regulator late cleanup turns it off 30 s
    after boot. Next: regon/ holds it on before the CP runs.
+8. Rails: vdd_ldo8 stays on in the running kernel (the dts read before was
+   an older copy). The rails off at 45 s are cameras, mmc2 and ldo28, which
+   stock leaves to the bootloader; Linux may not switch ldo28 (enable
+   -EPERM), so the bootloader left it off. With ldo28 tried, the same freeze.
+   The PMIC is on hsi2c@10510000 in stock too.
+   Ruled out so far: linear map, mailbox irq, CPU idle, gated clocks, rails.
+   Left: chip-level setup the stock kernel does at boot that mainline does
+   not (the PMU/CAL tables, the CP's view of AP peripherals), which needs
+   reading the stock power-cal code next.
