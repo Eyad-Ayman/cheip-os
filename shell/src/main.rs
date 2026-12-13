@@ -75,6 +75,8 @@ fn main() -> Result<(), slint::PlatformError> {
     cheip_shell::keys::listen(|k| {
         let _ = slint::invoke_from_event_loop(move || controller::on_key(k));
     });
+    // the keys are known now: "Device buttons only" only with Back and Home
+    ui.global::<cheip_shell::Sys>().set_has_nav_keys(cheip_shell::keys::has_nav_keys());
     ui.run()
 }
 

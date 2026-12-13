@@ -1391,6 +1391,8 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
     apply_frame_rate(ui, &st.borrow());
     // Auto-rotate on the Display page: only with a sensor that has a driver
     ui.global::<Sys>().set_has_accel(!st.borrow().live || hw().accel);
+    #[cfg(feature = "native")]
+    ui.global::<Sys>().set_has_nav_keys(!st.borrow().live || crate::keys::has_nav_keys());
 
     s.on_storage_scan(with!(ui, st, |ui, s| {
         storage_scan(&ui, &s);

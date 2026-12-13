@@ -242,6 +242,8 @@ export global Sys {
     in-out property <bool> has-light: false;
     // an accelerometer with a driver: Auto-rotate can work (Display settings)
     in-out property <bool> has-accel: true;
+    // Back and Home (or Menu) as real keys: "Device buttons only" is offered
+    in-out property <bool> has-nav-keys: true;
     in-out property <bool> bat-ready: true;
     in-out property <bool> media-active: false;
     callback media-volume-changed(float);
