@@ -42,6 +42,14 @@ pub fn mono_ms() -> u64 {
     START.get_or_init(web_time::Instant::now).elapsed().as_millis() as u64 + 1
 }
 
+/// The device's own navigation keys: bit 1 Back, bit 2 Home or Menu
+pub static NAV_KEYS: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Back and Home (or Menu) as real keys: "Device buttons only" can work
+pub fn has_nav_keys() -> bool {
+    NAV_KEYS.load(std::sync::atomic::Ordering::Relaxed) == 3
+}
+
 pub fn touch_activity() {
     LAST_ACTIVITY.store(mono_secs(), std::sync::atomic::Ordering::Relaxed);
 }
@@ -51,6 +59,15 @@ pub fn listen<F: Fn(Key) + Send + Sync + Clone + 'static>(on_key: F) {
     use crate::evdev_lite::{enumerate, EV_KEY, KEY_APPSELECT, KEY_BACK, KEY_HOME, KEY_HOMEPAGE, KEY_MENU, KEY_POWER, KEY_VOLUMEDOWN, KEY_VOLUMEUP};
     touch_activity();
     for mut dev in enumerate() {
+        // Back with Home or Menu: the device has its own navigation keys
+        // (the Galaxy Tab A's touch keys and home button, an S4's keys)
+        if dev.has_key(KEY_BACK) || dev.has_key(KEY_HOME) || dev.has_key(KEY_HOMEPAGE) || dev.has_key(KEY_MENU) || dev.has_key(KEY_APPSELECT) {
+            use std::sync::atomic::Ordering::Relaxed;
+            let mut k = NAV_KEYS.load(Relaxed);
+            if dev.has_key(KEY_BACK) { k |= 1; }
+            if dev.has_key(KEY_HOME) || dev.has_key(KEY_HOMEPAGE) || dev.has_key(KEY_MENU) || dev.has_key(KEY_APPSELECT) { k |= 2; }
+            NAV_KEYS.store(k, Relaxed);
+        }
         if !(dev.has_key(KEY_VOLUMEUP) || dev.has_key(KEY_VOLUMEDOWN) || dev.has_key(KEY_POWER) || dev.has_key(KEY_HOME) || dev.has_key(KEY_HOMEPAGE) || dev.has_key(KEY_BACK) || dev.has_key(KEY_MENU) || dev.has_key(KEY_APPSELECT)) {
             // Touchscreen and the rest: only note that the user is there
             let _ = std::thread::Builder::new().name("touch-watch".into()).spawn(move || loop {
