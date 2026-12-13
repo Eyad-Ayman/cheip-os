@@ -42,3 +42,8 @@ Results on 13/12:
    speculative read of it once the CP owns it can stall the bus (stock
    keeps it out of the linear map); or a clock or power domain the CP needs
    that Linux has turned off.
+5. Mailbox interrupt off after FIN, heartbeat every 50 ms: Linux ran fine
+   for 650 ms with no mailbox traffic; the CP then set cp2ap_active 1 (MAIN
+   running) and the tablet froze at once (screen frozen, no upload mode).
+   Hiding the CP area from the linear map changed nothing. Next: CPU deep
+   idle states off first (stock Samsung checks the CP before deep idle).
