@@ -20,6 +20,8 @@
 #include <linux/interrupt.h>
 #include <linux/delay.h>
 #include <linux/workqueue.h>
+#include <linux/kprobes.h>
+#include <linux/mm.h>
 
 #define CP_SMC		0x82000700
 #define CP_SMC_CLK	0x82001011
@@ -68,6 +70,8 @@
 
 static int stage;
 module_param(stage, int, 0444);
+static int unmap = 1;
+module_param(unmap, int, 0444);
 static int run_secs = 20;
 module_param(run_secs, int, 0444);
 static int sys_rev;
@@ -94,6 +98,33 @@ static long smc(unsigned long a0, unsigned long a1, unsigned long a2, unsigned l
 
 	arm_smccc_smc(a0, a1, a2, a3, 0, 0, 0, 0, &r);
 	return (long)r.a0;
+}
+
+/*
+ * Once the CP runs MAIN its memory is its own, but a reusable CMA pool stays
+ * in Linux's cached linear map, where the CPUs may read it ahead (stock
+ * Samsung keeps the area out of that map). set_memory_valid() is not
+ * exported: found through kallsyms, itself found with a kprobe.
+ */
+static int linear_map_hide(struct device *dev, phys_addr_t pa, size_t size)
+{
+	typedef unsigned long (*lookup_t)(const char *);
+	typedef int (*valid_t)(unsigned long, int, int);
+	struct kprobe kp = { .symbol_name = "kallsyms_lookup_name" };
+	lookup_t lookup;
+	valid_t valid;
+	int ret;
+
+	if (register_kprobe(&kp))
+		return -ENOENT;
+	lookup = (lookup_t)kp.addr;
+	unregister_kprobe(&kp);
+	valid = (valid_t)lookup("set_memory_valid");
+	if (!valid)
+		return -ENOENT;
+	ret = valid((unsigned long)phys_to_virt(pa), size >> PAGE_SHIFT, 0);
+	dev_info(dev, "linear map of %pa + 0x%zx hidden: %d\n", &pa, size, ret);
+	return ret;
 }
 
 /* CP_CTRL through the secure world: the value, or -1 */
@@ -382,6 +413,10 @@ static int cp_probe(struct platform_device *pdev)
 	if (ret)
 		goto rel;
 
+	if (unmap && stage >= 2 && linear_map_hide(dev, cp->pa, IPC_OFF)) {
+		ret = -EIO;
+		goto rel;
+	}
 	smc(CP_SMC_CLK, 0, 0, 0);
 	ret = smc(CP_SMC, 0, boot->size, main_->size);
 	smc(CP_SMC_CLK, 1, 0, 0);
