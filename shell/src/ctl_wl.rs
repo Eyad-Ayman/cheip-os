@@ -130,6 +130,30 @@ pub fn android_session() -> bool {
         .unwrap_or(false)
 }
 
+/// A session that has run a minute and a half (long past its boot) with
+/// no surfaceflinger in it: Android's screen is gone and no app can draw
+fn android_graphics_dead() -> bool {
+    let Ok(rd) = std::fs::read_dir("/proc") else { return false };
+    let mut session_age = None;
+    let ticks_now = std::fs::read_to_string("/proc/uptime").ok().and_then(|u| u.split_whitespace().next()?.parse::<f64>().ok());
+    for e in rd.flatten() {
+        let comm = std::fs::read_to_string(e.path().join("comm")).unwrap_or_default();
+        if comm.trim() == "surfaceflinger" {
+            return false;
+        }
+        let cmd = std::fs::read(e.path().join("cmdline")).map(|c| String::from_utf8_lossy(&c).into_owned()).unwrap_or_default();
+        if cmd.contains("waydroid") && cmd.contains("session") && cmd.contains("start") {
+            // field 22 of stat: start time in clock ticks (100 a second)
+            let st = std::fs::read_to_string(e.path().join("stat")).unwrap_or_default();
+            let start = st.rsplit(')').next().and_then(|r| r.split_whitespace().nth(19)).and_then(|v| v.parse::<f64>().ok());
+            if let (Some(now), Some(start)) = (ticks_now, start) {
+                session_age = Some(now - start / 100.0);
+            }
+        }
+    }
+    session_age.is_some_and(|a| a > 90.0)
+}
+
 /// Android up (container + session in our compositor), from any thread;
 /// waits a little for a fresh start
 pub fn ensure_android() {
@@ -137,7 +161,16 @@ pub fn ensure_android() {
     // first, or an install waits forever on a frozen container
     android_freeze(false);
     if android_session() {
-        return;
+        if !android_graphics_dead() {
+            return;
+        }
+        // Android's screen (surfaceflinger) died under a running session:
+        // every app then crashed in a loop (launcher3 "bad array lengths",
+        // binder "cannot find target node") and the app being opened
+        // loaded for ever, until the session was started again (13/12)
+        eprintln!("android: surfaceflinger gone, starting the session again");
+        let _ = std::process::Command::new("waydroid").args(["session", "stop"]).status();
+        std::thread::sleep(std::time::Duration::from_secs(2));
     }
     let Some(socket) = SOCKET.lock().ok().and_then(|s| s.clone()) else { return };
     crate::system::helper(&["android", "start"]);
