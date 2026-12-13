@@ -49,6 +49,22 @@
 #define MBX_AP2CP_ACTIVE 6
 #define MBX_CP2AP_ACTIVE 9
 #define MBX_INFO	33
+#define MBX_AP2CP_STATUS 4
+
+/* the IPC area (struct shmem_4mb_phys_map, CONFIG_MODEM_IF_QOS off) */
+#define M_MAGIC		0x00
+#define M_ACCESS	0x04
+#define M_RAW_TX_HEAD	0x18
+#define M_RAW_TX_TAIL	0x1c
+#define M_RAW_RX_HEAD	0x20
+#define M_RAW_RX_TAIL	0x24
+#define M_RAW_TX_BUF	0x3000
+#define M_RAW_TX_SZ	0x100000
+#define M_RAW_RX_BUF	0x103000
+#define M_RAW_RX_SZ	0x200000
+#define MEM_IPC_MAGIC	0xAA
+#define CH_BOOT0	215	/* umts_boot0 */
+#define CMD_PHONE_START	0x08
 
 static int stage;
 module_param(stage, int, 0444);
@@ -118,6 +134,63 @@ static void cp_power_off(struct cheip_cp *cp)
 	dev_info(cp->dev, "modem off: S 0x%lx NS 0x%lx\n", ctrl_read(CP_CTRL_S), ctrl_read(CP_CTRL_NS));
 }
 
+static inline u32 *ipc32(struct cheip_cp *cp, unsigned long off)
+{
+	return (u32 *)(cp->va + IPC_OFF + off);
+}
+
+/* a 4-byte boot command in an SIPC5 frame (umts_boot0, padded) to the
+ * raw TX queue, as cbd's std_udl_req_resp() through xmit_udl() */
+static void udl_send(struct cheip_cp *cp, u32 cmd)
+{
+	u8 f[8] = { 0xfc, CH_BOOT0, 8, 0 };
+	u32 in = READ_ONCE(*ipc32(cp, M_RAW_TX_HEAD)), i;
+
+	memcpy(f + 4, &cmd, 4);
+	for (i = 0; i < 8; i++)
+		*((u8 *)ipc32(cp, M_RAW_TX_BUF) + (in + i) % M_RAW_TX_SZ) = f[i];
+	wmb();
+	WRITE_ONCE(*ipc32(cp, M_RAW_TX_HEAD), (in + 8) % M_RAW_TX_SZ);
+	mb();
+}
+
+/* the next 4-byte answer from the raw RX queue, or 0 */
+static u32 udl_recv(struct cheip_cp *cp, int ms)
+{
+	while (ms-- > 0) {
+		u32 in = READ_ONCE(*ipc32(cp, M_RAW_RX_HEAD));
+		u32 out = READ_ONCE(*ipc32(cp, M_RAW_RX_TAIL));
+
+		if (in != out) {
+			u8 *b = (u8 *)ipc32(cp, M_RAW_RX_BUF), h[12];
+			u32 len, v, i;
+
+			rmb();
+			for (i = 0; i < 12; i++)
+				h[i] = b[(out + i) % M_RAW_RX_SZ];
+			len = h[2] | h[3] << 8;
+			dev_info(cp->dev, "rx frame %*ph (len %u, in %u out %u)\n", 12, h, len, in, out);
+			if (len < 8 || len > 64)
+				len = in > out ? in - out : 8;
+			memcpy(&v, h + 4, 4);
+			WRITE_ONCE(*ipc32(cp, M_RAW_RX_TAIL), (out + ALIGN(len, 8)) % M_RAW_RX_SZ);
+			return v;
+		}
+		usleep_range(1000, 1500);
+	}
+	return 0;
+}
+
+static int udl_req(struct cheip_cp *cp, u32 req, u32 exp)
+{
+	u32 r;
+
+	udl_send(cp, req);
+	r = udl_recv(cp, 3000);
+	dev_info(cp->dev, "boot req 0x%x -> resp 0x%x (want 0x%x)\n", req, r, exp);
+	return r == exp ? 0 : -EIO;
+}
+
 /* the mailbox once a second, in case its interrupt does not reach us */
 static void poll_work(struct work_struct *w)
 {
@@ -172,9 +245,8 @@ static int cp_start(struct platform_device *pdev, struct cheip_cp *cp)
 	memunmap(sysram);
 
 	writel(1, cp->mbox + MB_ISSR(MBX_AP2CP_ACTIVE));
-	/* the IPC area empty, with the boot magic (LINK_ATTR_DPRAM_MAGIC) */
+	/* the IPC map empty (the DRAM parameters sit at +0x1000) */
 	memset(cp->va + IPC_OFF, 0, 0x1000);
-	*(volatile u32 *)(cp->va + IPC_OFF) = MEM_BOOT_MAGIC;
 	wmb();
 
 	ns = ctrl_read(CP_CTRL_NS);
@@ -198,6 +270,40 @@ static int cp_start(struct platform_device *pdev, struct cheip_cp *cp)
 		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)), i,
 		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_MSG)),
 		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_ACTIVE)));
+	if (!readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)))
+		return 0;
+
+	/* IOCTL_MODEM_DL_START: IPC map reset, boot magic; then ap_status */
+	memset(cp->va + IPC_OFF, 0, 0x28);
+	WRITE_ONCE(*ipc32(cp, M_MAGIC), MEM_BOOT_MAGIC);
+	wmb();
+	writel(1, cp->mbox + MB_ISSR(MBX_AP2CP_STATUS));
+	dev_info(dev, "magic 0x%08x, ap_status %u\n", *ipc32(cp, M_MAGIC),
+		 readl(cp->mbox + MB_ISSR(MBX_AP2CP_STATUS)));
+
+	/* std_boot_finish_handshake: BOOT_DONE, then FIN */
+	if (udl_req(cp, 0x900d, 0xa00d) || udl_req(cp, 0x9f00, 0xaf00))
+		return 0;
+
+	/* IOCTL_MODEM_BOOT_OFF: CP_START on the mailbox within 15 s */
+	for (i = 0; i < 1500; i++) {
+		u32 m = readl(cp->mbox + MB_ISSR(MBX_CP2AP_MSG));
+
+		if ((m & 0xc0) == 0xc0 && (m & 0x3f) == CMD_PHONE_START) {
+			dev_info(dev, "CP_START from the modem after %d ms (msg 0x%04x)\n", i * 10, m);
+			/* shmem_reset_ipc_link() */
+			WRITE_ONCE(*ipc32(cp, M_ACCESS), 0);
+			WRITE_ONCE(*ipc32(cp, M_MAGIC), 0);
+			memset(cp->va + IPC_OFF + 8, 0, 0x20);
+			wmb();
+			WRITE_ONCE(*ipc32(cp, M_MAGIC), MEM_IPC_MAGIC);
+			WRITE_ONCE(*ipc32(cp, M_ACCESS), 1);
+			wmb();
+			return 0;
+		}
+		usleep_range(10000, 11000);
+	}
+	dev_info(dev, "no CP_START in 15 s (msg 0x%04x)\n", readl(cp->mbox + MB_ISSR(MBX_CP2AP_MSG)));
 	return 0;
 }
 
