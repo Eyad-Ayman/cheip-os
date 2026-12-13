@@ -20,7 +20,7 @@ acmd() {
 # The graphics overclock lives in the device tree: patch the one in /boot
 # again (adds or removes the extra GPU step), used from the next start
 oc_dtb() {
-	N=$(cat /var/lib/cheip/lumia-dtb 2>/dev/null)
+	N=$(cat /var/lib/cheip/lumia-dtb 2>/dev/null || true)
 	S=/var/lib/cheip/${N%.dtb}-patched.dtb
 	case "$N" in
 		qcom-msm8926-microsoft-tesla.dtb|qcom-msm8226-microsoft-dempsey.dtb|qcom-msm8226-microsoft-makepeace.dtb) ;;
@@ -289,7 +289,7 @@ case "${1:-}" in
 				fi
 				# Not set up yet (the download is still running): nothing to
 				# start, and no verdict on the GPU
-				SP=$(cat /run/cheip-android-setup.pid 2>/dev/null)
+				SP=$(cat /run/cheip-android-setup.pid 2>/dev/null || true)
 				if [ ! -f /var/lib/waydroid/waydroid.cfg ] || { [ -n "$SP" ] && kill -0 "$SP" 2>/dev/null; }; then
 					echo "$(date) android: not set up yet, not started" >> /var/log/cheip-android.txt
 					exit 0
@@ -912,7 +912,7 @@ PY
 				rm -f /var/lib/cheip/oc-crashed ;;
 			ok) rm -f /var/lib/cheip/oc-testing ;;
 			off) rm -f /var/lib/cheip/oc /var/lib/cheip/oc-testing
-				p=$(cat /var/lib/cheip/perf 2>/dev/null)
+				p=$(cat /var/lib/cheip/perf 2>/dev/null || true)
 				case "$p" in ''|*[!0-9]*) ;; *) [ "$p" -gt 1190400 ] && echo 1190400 > /var/lib/cheip/perf ;; esac ;;
 			*) echo "uso: overclock on|ok|off" >&2; exit 2 ;;
 		esac
@@ -942,7 +942,7 @@ PY
 		;;
 	cpu-apply)
 		# The clocks the system should have now (boot, saver, performance)
-		p=$(cat /var/lib/cheip/perf 2>/dev/null)
+		p=$(cat /var/lib/cheip/perf 2>/dev/null || true)
 		# Overclock (Settings > System): the turbo steps of the device tree
 		# (cpufreq boost). Switched on and then a crash before it was
 		# confirmed stable: it stays off and Settings says why
@@ -1070,9 +1070,9 @@ PY
 			if [ $cores = off ]; then echo $((n - 2)) > $K/max_pwrlevel 2>/dev/null; else echo 0 > $K/max_pwrlevel 2>/dev/null; fi
 		fi
 		# one line for debugging, only when something changed
-		gov=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)
-		got=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq 2>/dev/null)
-		bnow=$(cat $B 2>/dev/null)
+		gov=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || true)
+		got=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq 2>/dev/null || true)
+		bnow=$(cat $B 2>/dev/null || true)
 		line="boost=${bnow:-none}($bv) max=$max(set $got, top $top, perf ${p:-none}) governor=${gov:-none} cores=$cores"
 		if [ "$line" != "$(cat /run/cheip-cpu-last 2>/dev/null)" ]; then
 			echo "$line" > /run/cheip-cpu-last
