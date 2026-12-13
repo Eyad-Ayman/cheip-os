@@ -316,9 +316,20 @@ static int cp_start(struct platform_device *pdev, struct cheip_cp *cp)
 	if (udl_req(cp, 0x900d, 0xa00d) || udl_req(cp, 0x9f00, 0xaf00))
 		return 0;
 
+	/* the mailbox interrupt off from here (a storm would stop Linux), and
+	 * a heartbeat every 50 ms to see how long Linux keeps running */
+	disable_irq(cp->irq);
+	cancel_delayed_work_sync(&cp->poll);
+
 	/* IOCTL_MODEM_BOOT_OFF: CP_START on the mailbox within 15 s */
 	for (i = 0; i < 1500; i++) {
 		u32 m = readl(cp->mbox + MB_ISSR(MBX_CP2AP_MSG));
+
+		if (i < 100 && !(i % 5))
+			dev_info(dev, "+%d ms: msg 0x%04x status %u active %u INTSR0 0x%08x\n",
+				 i * 10, m, readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)),
+				 readl(cp->mbox + MB_ISSR(MBX_CP2AP_ACTIVE)),
+				 readl(cp->mbox + MB_INTSR0));
 
 		if ((m & 0xc0) == 0xc0 && (m & 0x3f) == CMD_PHONE_START) {
 			dev_info(dev, "CP_START from the modem after %d ms (msg 0x%04x)\n", i * 10, m);
