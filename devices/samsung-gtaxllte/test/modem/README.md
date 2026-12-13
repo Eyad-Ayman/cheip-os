@@ -66,3 +66,9 @@ Results on 13/12:
    Left: chip-level setup the stock kernel does at boot that mainline does
    not (the PMU/CAL tables, the CP's view of AP peripherals), which needs
    reading the stock power-cal code next.
+9. Lead: stock gtaxllte sets samsung,hsi2c-batcher on hsi2c@10510000 (the
+   S2MPU05 bus, "HSI2C_MIF_AP"): the AP and the CP share it through the
+   batcher's hardware semaphore (second reg 0x10500180 is in the mailbox
+   block). Mainline i2c-exynos5 has no batcher, so Linux drives the bus
+   while the CP's MAIN uses it (CPU voltage writes through buck1). Test:
+   cpufreq and devfreq pinned to performance, so Linux stays off the bus.
