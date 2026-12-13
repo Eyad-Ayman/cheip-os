@@ -75,3 +75,8 @@ Results on 13/12:
 10. cpufreq and devfreq pinned: the same freeze. Next: the bit stock
     i2c-exynos5 sets without the batcher (mailbox+0x1c0 bit 3), module
     param hsi2c_ap=1.
+11. mailbox+0x1c0 was 0, set to 0x8 (hsi2c_ap=1): the same freeze at
+    cp2ap_active 1. Still open: the batcher itself (the CP may need the AP
+    side in batcher mode), or setup done by stock that has no trace in the
+    kernel (sboot, EL3). A real batcher in i2c-exynos5 needs a kernel
+    build and flash to test.
