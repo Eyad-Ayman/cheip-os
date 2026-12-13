@@ -35,6 +35,7 @@
 #define CP_START	BIT(3)
 #define IPC_OFF		0x7400000UL	/* shmem,ipc_offset */
 #define SYSRAM_PA	0xaffff000UL	/* deliver_cp */
+#define MEM_BOOT_MAGIC	0x424F4F54	/* "BOOT", shmem_start_download() */
 
 /* mailbox (mcu_ipc) and its slots, from modem-ss315ap-pdata.dtsi */
 #define MB_INTCR0	0x0c
@@ -66,6 +67,9 @@ struct cheip_cp {
 	int irq;
 	bool on;
 	struct delayed_work off;
+	struct delayed_work poll;
+	u32 last[3];
+	int polls;
 };
 
 static long smc(unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3)
@@ -114,6 +118,24 @@ static void cp_power_off(struct cheip_cp *cp)
 	dev_info(cp->dev, "modem off: S 0x%lx NS 0x%lx\n", ctrl_read(CP_CTRL_S), ctrl_read(CP_CTRL_NS));
 }
 
+/* the mailbox once a second, in case its interrupt does not reach us */
+static void poll_work(struct work_struct *w)
+{
+	struct cheip_cp *cp = container_of(w, struct cheip_cp, poll.work);
+	u32 v[3] = { readl(cp->mbox + MB_ISSR(MBX_CP2AP_MSG)),
+		     readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)),
+		     readl(cp->mbox + MB_ISSR(MBX_CP2AP_ACTIVE)) };
+
+	if (memcmp(v, cp->last, sizeof(v)) || !(cp->polls % 5))
+		dev_info(cp->dev, "%ds: msg 0x%04x status %u active %u, INTSR0 0x%08x INTMR0 0x%08x, magic 0x%08x access %u\n",
+			 cp->polls, v[0], v[1], v[2], readl(cp->mbox + MB_INTSR0),
+			 readl(cp->mbox + MB_INTMR0), *(u32 *)(cp->va + IPC_OFF),
+			 *(u32 *)(cp->va + IPC_OFF + 4));
+	memcpy(cp->last, v, sizeof(v));
+	if (cp->on && ++cp->polls < run_secs)
+		schedule_delayed_work(&cp->poll, HZ);
+}
+
 static void off_work(struct work_struct *w)
 {
 	cp_power_off(container_of(w, struct cheip_cp, off.work));
@@ -150,6 +172,10 @@ static int cp_start(struct platform_device *pdev, struct cheip_cp *cp)
 	memunmap(sysram);
 
 	writel(1, cp->mbox + MB_ISSR(MBX_AP2CP_ACTIVE));
+	/* the IPC area empty, with the boot magic (LINK_ATTR_DPRAM_MAGIC) */
+	memset(cp->va + IPC_OFF, 0, 0x1000);
+	*(volatile u32 *)(cp->va + IPC_OFF) = MEM_BOOT_MAGIC;
+	wmb();
 
 	ns = ctrl_read(CP_CTRL_NS);
 	s = ctrl_read(CP_CTRL_S);
@@ -157,11 +183,13 @@ static int cp_start(struct platform_device *pdev, struct cheip_cp *cp)
 		return -EIO;
 	cp->on = true;
 	INIT_DELAYED_WORK(&cp->off, off_work);
+	INIT_DELAYED_WORK(&cp->poll, poll_work);
 	if (!(ns & CP_PWRON))
 		dev_info(dev, "power on: %ld\n", ctrl_write(CP_CTRL_NS, ns | CP_PWRON));
 	dev_info(dev, "start: %ld\n", ctrl_write(CP_CTRL_S, ctrl_read(CP_CTRL_S) | CP_START));
 	dev_info(dev, "CP_CTRL now: S 0x%lx NS 0x%lx\n", ctrl_read(CP_CTRL_S), ctrl_read(CP_CTRL_NS));
 	schedule_delayed_work(&cp->off, run_secs * HZ);
+	schedule_delayed_work(&cp->poll, HZ);
 
 	msleep(300);
 	for (i = 0; i < 100 && !readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)); i++)
@@ -280,6 +308,7 @@ static void cp_remove(struct platform_device *pdev)
 
 	if (cp->on) {
 		cancel_delayed_work_sync(&cp->off);
+		cancel_delayed_work_sync(&cp->poll);
 		cp_power_off(cp);
 	}
 
