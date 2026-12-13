@@ -80,3 +80,7 @@ Results on 13/12:
     side in batcher mode), or setup done by stock that has no trace in the
     kernel (sboot, EL3). A real batcher in i2c-exynos5 needs a kernel
     build and flash to test.
+12. Test kernel #37 (branch gtaxllte-modem-batcher, kernel patch 0004): an
+    optional batcher path in i2c-exynos5 for the PMIC bus, off by default
+    (i2c_exynos5.batcher). Boot image: the deep-sleep boot.img with only
+    the kernel swapped (ramdisk and dt byte-identical).
