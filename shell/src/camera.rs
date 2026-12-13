@@ -249,7 +249,7 @@ pub use real::{Preview, Rec, Still};
 
 #[cfg(feature = "native")]
 mod real {
-    use super::{flip_method, CamInfo};
+    use super::{flip_method, preview_flip_method, CamInfo};
     use crate::media;
     use gstreamer as gst;
     use gstreamer::prelude::*;
