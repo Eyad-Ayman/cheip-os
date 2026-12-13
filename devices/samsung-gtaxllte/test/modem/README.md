@@ -34,3 +34,11 @@ Results on 13/12:
 3. With the RX address fixed, the tablet froze during the test (after FIN
    or CP_START); the console log in pstore had nothing, as the console log
    level hid the module's lines. Next run: printk level 8 first.
+4. Log streamed to the PC (cat /proc/kmsg over ssh): BOOT_DONE -> 0xA00D and
+   FIN -> 0xAF00, both right, the CP frames at +0x200000. The tablet froze
+   within 0.7 s after FIN, before CP_START (stock: 0.9 s), with nothing
+   more in the log. After FIN the CP runs MAIN. Suspects: the CP area is a
+   reusable CMA pool, so it stays in Linux's cached linear map, and a
+   speculative read of it once the CP owns it can stall the bus (stock
+   keeps it out of the linear map); or a clock or power domain the CP needs
+   that Linux has turned off.
