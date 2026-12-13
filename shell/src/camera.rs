@@ -322,7 +322,13 @@ mod real {
             let pipe = gst::Pipeline::new();
             let src = source(cam)?;
             let caps = make("capsfilter")?;
-            caps.set_property("caps", rgba_caps(1280, 960));
+            // The preview alone: 960x720. The Galaxy Tab A's one-core Mali
+            // turns a 1640x1228 sensor frame into colour in 50 ms at 1280x960
+            // (20 frames a second) and in 29 ms at 960x720 (the sensor's
+            // full 30, 13/12). A video file keeps 1280x960; photos are taken
+            // at full size by Still
+            let (pw, ph) = if rec.is_some() { (1280, 960) } else { (960, 720) };
+            caps.set_property("caps", rgba_caps(pw, ph));
             let flip = make("videoflip")?;
             flip.set_property_from_str("method", preview_flip_method(rot, mirror));
             let sink = appsink(on_frame);
