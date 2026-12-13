@@ -576,8 +576,14 @@ export component CameraApp inherits Rectangle {
         width: root.pw; height: root.ph;
         border-radius: 4px; background: #101010; clip: true;
         animate width, height, x, y { duration: 260ms; easing: Theme.ease; }
+        // the frame comes unturned and is turned here, on the GPU: turning
+        // it in the pipeline took a whole CPU core (13/12)
         if Cam.live: Image {
-            width: parent.width; height: parent.height;
+            property <bool> side: Cam.turn == 90 || Cam.turn == 270;
+            width: self.side ? parent.height : parent.width;
+            height: self.side ? parent.width : parent.height;
+            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            transform-rotation: Cam.turn * 1deg;
             source: Cam.frame; image-fit: cover;
         }
         // rule of thirds

@@ -148,6 +148,18 @@ pub fn flip_method(deg: u32, mirror: bool) -> &'static str {
     }
 }
 
+/// videoflip method for the preview, which the screen turns by `deg` itself
+/// (on the GPU): only the mirror is done here. A left-right mirror after a
+/// quarter turn is an up-down one before it. Turning each frame by 90 degrees
+/// on the CPU took a whole core at 1280x960 and the camera crawled (13/12)
+pub fn preview_flip_method(deg: u32, mirror: bool) -> &'static str {
+    match (mirror, deg % 180) {
+        (false, _) => "none",
+        (true, 0) => "horizontal-flip",
+        (true, _) => "vertical-flip",
+    }
+}
+
 /// ~/Pictures/IMG_20261207_153012.jpg (a _2, _3... when taken in the same second)
 pub fn new_path(dir: &str, prefix: &str, ext: &str) -> PathBuf {
     let d = crate::files::home().join(dir);
@@ -237,7 +249,7 @@ pub use real::{Preview, Rec, Still};
 
 #[cfg(feature = "native")]
 mod real {
-    use super::{flip_method, CamInfo};
+    use super::{flip_method, preview_flip_method, CamInfo};
     use crate::media;
     use gstreamer as gst;
     use gstreamer::prelude::*;
@@ -310,9 +322,16 @@ mod real {
             let pipe = gst::Pipeline::new();
             let src = source(cam)?;
             let caps = make("capsfilter")?;
-            caps.set_property("caps", rgba_caps(1280, 960));
+            // The preview alone: 640x480. The Galaxy Tab A's one-core Mali
+            // turns a 1640x1228 sensor frame into colour in 50 ms at 1280x960,
+            // 29 ms at 960x720 and 13 ms at 640x480 (13/12). At 960x720 and 30
+            // frames a second that was 83% of the GPU, and the shell, drawing
+            // on the same GPU, showed the preview in jerks. A video file keeps
+            // 1280x960; photos are taken at full size by Still
+            let (pw, ph) = if rec.is_some() { (1280, 960) } else { (640, 480) };
+            caps.set_property("caps", rgba_caps(pw, ph));
             let flip = make("videoflip")?;
-            flip.set_property_from_str("method", flip_method(rot, mirror));
+            flip.set_property_from_str("method", preview_flip_method(rot, mirror));
             let sink = appsink(on_frame);
             pipe.add_many([&src, &caps, &flip, sink.upcast_ref()]).map_err(|e| e.to_string())?;
             let recording = rec.is_some();
