@@ -12,6 +12,7 @@
 # Not volume keys, not touch, and NOT the modem (no calls on this port yet).
 #
 # /var/lib/cheip/no-sleep       never sleep
+# /var/lib/cheip/no-deep-sleep  sleep with the cores in WFI, not powered down
 # /var/lib/cheip/sleep-plugged  sleep even with a cable in (testing; or
 #                               CHEIP_SLEEP_PLUGGED=1 for one run)
 LOG=/var/log/cheip-sleep.log
@@ -80,8 +81,19 @@ rm -f /run/cheip-sleep-why
 before=$(cat "$RTC/since_epoch")
 note "sleeping (at most ${secs} s)"
 sync
+# Core power-down while asleep: cores 1-7 switch off fully instead of
+# waiting in WFI (tested 13/12: 10 s of 10 off, clean resume). The state
+# starts off at boot (the kernel locked up with it under load) and is on only
+# for this sleep. Not cpu0: powered down, it wakes the tablet in under 1 s
+deep() {
+	for s in /sys/devices/system/cpu/cpu[1-7]/cpuidle/state*; do
+		[ "$(cat "$s/name" 2>/dev/null)" = cpu-sleep ] && echo "$1" > "$s/disable"
+	done
+}
+[ -e /var/lib/cheip/no-deep-sleep ] || deep 0
 echo freeze > /sys/power/state
 status=$?
+deep 1
 slept=$(($(cat "$RTC/since_epoch") - before))
 echo 0 > "$RTC/wakealarm" 2>/dev/null
 note "awake after ${slept} s (status $status), battery $(cat /sys/class/power_supply/*/capacity 2>/dev/null | head -n 1)%"
