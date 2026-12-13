@@ -312,7 +312,8 @@ fn tick() {
             return;
         }
         if c.get_level() {
-            match crate::ctl_rotate::roll_deg() {
+            // read by a thread of its own: each read sleeps in the driver
+            match crate::ctl_rotate::roll_deg_cached() {
                 Some(r) => {
                     // a little smoothing: the sensor is read four times a second
                     c.set_roll(if c.get_roll_ok() { c.get_roll() * 0.4 + r * 0.6 } else { r });

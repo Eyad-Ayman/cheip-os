@@ -65,6 +65,39 @@ pub fn roll_deg() -> Option<f32> {
     Some((roll + 45.0).rem_euclid(90.0) - 45.0)
 }
 
+/// roll_deg() without waiting: the last reading, made by a thread of its own.
+/// Each accelerometer read sleeps in the driver (st_accel wakes the sensor
+/// and waits for a sample): three reads four times a second on the
+/// interface thread held the camera preview to 2 frames a second (13/12).
+/// The thread reads while it is asked, and stops two seconds after the last
+/// question. None until the first reading, or as roll_deg()
+pub fn roll_deg_cached() -> Option<f32> {
+    use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+    static LAST: AtomicU32 = AtomicU32::new(u32::MAX);
+    static ASKED: AtomicU64 = AtomicU64::new(0);
+    static RUNNING: AtomicBool = AtomicBool::new(false);
+    fn now_ms() -> u64 {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+    }
+    ASKED.store(now_ms(), Ordering::Relaxed);
+    if !RUNNING.swap(true, Ordering::AcqRel) {
+        std::thread::Builder::new()
+            .name("level".into())
+            .spawn(|| {
+                while now_ms().saturating_sub(ASKED.load(Ordering::Relaxed)) < 2000 {
+                    let v = roll_deg().map(f32::to_bits).unwrap_or(u32::MAX);
+                    LAST.store(v, Ordering::Relaxed);
+                    std::thread::sleep(std::time::Duration::from_millis(250));
+                }
+                LAST.store(u32::MAX, Ordering::Relaxed);
+                RUNNING.store(false, Ordering::Release);
+            })
+            .ok();
+    }
+    let v = LAST.load(Ordering::Relaxed);
+    (v != u32::MAX).then(|| f32::from_bits(v))
+}
+
 /// How the phone is held, from one reading: None when flat or unsure
 fn orientation(x: f32, y: f32, z: f32) -> Option<u32> {
     let (ax, ay) = (x.abs(), y.abs());
