@@ -1,6 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Kbd } from "keyboard.slint";
+import { Kbd, Layout } from "keyboard.slint";
 import { Sys, Settings, Phone, Shell, Style, SRow, Swatch, Setup, StorageRow } from "data.slint";
 import { Icon, Icons, Shapes, StatusBar, RoundButton, PillButton, Card, Title, ListRow, Field, Switch, Slider, Segmented, AppIcon, CheipLoader } from "components.slint";
 import { LockAuth } from "screens.slint";
@@ -525,12 +525,19 @@ export component SettingsApp inherits Rectangle {
         SwitchItem { first: true; label: @tr("Vibrate on keypress"); detail: @tr("A light tick on every key"); on: Sys.kbd-vibrate; toggled(v) => { Sys.pref("kbd_vibrate", v ? 1 : 0); } }
         SwitchItem { last: true; label: @tr("Popup on keypress"); detail: @tr("Show the letter above your finger"); on: Kbd.preview; toggled(v) => { Sys.pref("kbd_preview", v ? 1 : 0); } }
         Rectangle { height: 14px; }
-        // the globe key next to the space bar switches between the two
+        // any languages: the globe key next to the space bar goes from one
+        // to the next. One stays on at least
         Header { text: @tr("   Languages"); }
-        for r[i] in [@tr("English"), @tr("English and Arabic"), "العربية"]: RadioRow {
-            first: i == 0; last: i == 2;
-            label: r; on: Kbd.langs == i;
-            clicked => { Sys.pref("kbd_langs", i); }
+        for c[i] in Layout.codes: SwitchItem {
+            first: i == 0; last: i == Layout.codes.length - 1;
+            property <int> bit: Math.pow(2, i);
+            property <bool> is-on: Math.mod(Math.floor(Kbd.lang-mask / self.bit), 2) == 1;
+            label: Layout.name(c);
+            on: self.is-on;
+            toggled(v) => {
+                if (v && !self.is-on) { Sys.pref("kbd_mask", Kbd.lang-mask + self.bit); }
+                else if (!v && self.is-on && Kbd.lang-count > 1) { Sys.pref("kbd_mask", Kbd.lang-mask - self.bit); }
+            }
         }
     }
 

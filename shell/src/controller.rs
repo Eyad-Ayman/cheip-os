@@ -2742,6 +2742,28 @@ fn install_update(ui: &AppWindow, live: bool) {
 // ---------- collegamento ----------
 
 /// `live = false` per screenshot e test: niente timer, niente comandi di sistema.
+// the keyboard's languages, in the order of Layout.codes (keyboard.slint)
+const KBD_CODES: [&str; 10] = ["en", "ar", "fr", "de", "es", "it", "pt", "tr", "ru", "fa"];
+const KBD_ALL: i32 = (1 << 10) - 1;
+thread_local! {
+    // English and Arabic until chosen in Settings
+    static KBD_MASK: std::cell::Cell<i32> = const { std::cell::Cell::new(3) };
+    static KBD_LANG: std::cell::Cell<i32> = const { std::cell::Cell::new(0) };
+}
+
+/// The keyboard shows the chosen language, or the first one switched on
+fn kbd_apply(ui: &AppWindow) {
+    let mask = KBD_MASK.with(|m| m.get());
+    let mut lang = KBD_LANG.with(|l| l.get());
+    if mask & (1 << lang) == 0 {
+        lang = (0..KBD_CODES.len() as i32).find(|i| mask & (1 << i) != 0).unwrap_or(0);
+    }
+    let k = ui.global::<Kbd>();
+    k.set_lang_mask(mask);
+    k.set_lang_count(mask.count_ones() as i32);
+    k.set_lang(KBD_CODES[lang as usize].into());
+}
+
 fn set_pref_ui(ui: &AppWindow, k: &str, v: i32) {
     let s = ui.global::<Sys>();
     match k {
@@ -2753,22 +2775,15 @@ fn set_pref_ui(ui: &AppWindow, k: &str, v: i32) {
         "touchvib" => s.set_touch_vib(v != 0),
         "vibrate_ring" => s.set_vibrate_on_ring(v != 0),
         "kbd_preview" => ui.global::<Kbd>().set_preview(v != 0),
-        // the keyboard's languages: 0 English, 1 English and Arabic, 2 Arabic
-        "kbd_langs" => {
-            let k = ui.global::<Kbd>();
-            k.set_langs(v);
-            match v {
-                0 => k.set_lang("en".into()),
-                2 => k.set_lang("ar".into()),
-                _ => {}
-            }
+        // the keyboard's languages: one bit for each of Layout.codes
+        "kbd_mask" => {
+            KBD_MASK.with(|m| m.set(if v & KBD_ALL != 0 { v & KBD_ALL } else { 1 }));
+            kbd_apply(ui);
         }
-        // the language last chosen with the globe key (1: Arabic)
+        // the language last shown (its place in Layout.codes)
         "kbd_lang" => {
-            let k = ui.global::<Kbd>();
-            if k.get_langs() == 1 {
-                k.set_lang(if v == 1 { "ar" } else { "en" }.into());
-            }
+            KBD_LANG.with(|l| l.set(v.clamp(0, KBD_CODES.len() as i32 - 1)));
+            kbd_apply(ui);
         }
         "boost" => s.set_boost(v != 0),
         "saver_auto" => s.set_saver_auto(v),
@@ -3199,7 +3214,17 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         });
         // On-screen keyboard: every key becomes a real key event for the focused field
         let w = ui.as_weak();
-        ui.global::<Kbd>().on_lang_changed(|l| remember("p_kbd_lang", if l.as_str() == "ar" { "1" } else { "0" }.to_string()));
+        let w = ui.as_weak();
+        ui.global::<Kbd>().on_next_lang(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let mask = KBD_MASK.with(|m| m.get());
+            let now = KBD_LANG.with(|l| l.get());
+            let n = KBD_CODES.len() as i32;
+            let next = (1..=n).map(|d| (now + d) % n).find(|i| mask & (1 << i) != 0).unwrap_or(0);
+            KBD_LANG.with(|l| l.set(next));
+            kbd_apply(&ui);
+            remember("p_kbd_lang", next.to_string());
+        });
         ui.global::<Kbd>().on_key(move |t| {
             if let Some(ui) = w.upgrade() {
                 #[cfg(feature = "native")]
