@@ -504,6 +504,22 @@ impl XdgShellHandler for State {
         self.wins.push(Win { id, top: surface, title: String::new(), dirty: true, under: Vec::new() });
         (self.ui)(ToUi::Opened { id, app_id, title: String::new() });
     }
+    // A video in full screen: the window is told it is full screen (smithay's
+    // default answers without it). WebKit waits for that answer before it
+    // enlarges the video, so the video stayed small (13/12). The size stays
+    // the app area: the shell hides its bars for it (web-full)
+    fn fullscreen_request(&mut self, surface: ToplevelSurface, _output: Option<wl_output::WlOutput>) {
+        surface.with_pending_state(|s| {
+            s.states.set(xdg_toplevel::State::Fullscreen);
+        });
+        surface.send_configure();
+    }
+    fn unfullscreen_request(&mut self, surface: ToplevelSurface) {
+        surface.with_pending_state(|s| {
+            s.states.unset(xdg_toplevel::State::Fullscreen);
+        });
+        surface.send_configure();
+    }
     // Cheip Web with "Faster pages" on: drawn at scale 1, shown twice as big.
     // A quarter of the pixels for the 1.2 GHz CPU to paint, a softer picture
     fn app_id_changed(&mut self, surface: ToplevelSurface) {
