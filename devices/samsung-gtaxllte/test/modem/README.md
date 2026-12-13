@@ -89,3 +89,7 @@ Results on 13/12:
     work for the RTC, regulators and cpufreq voltage writes. With batcher=7
     on before the CP starts: the same freeze at cp2ap_active 1. The PMIC
     bus sharing is not the cause (or not the only one).
+14. Missed until now: stock sets the mailbox info slot (33) to sys_rev 6
+    (androidboot.revision=6, "sys_rev:6, ds_det:0 (0x6)" in last_kmsg); every
+    test here sent 0. The CP's MAIN likely picks its board setup from it.
+    Next: sys_rev=6 (with batcher=7).
