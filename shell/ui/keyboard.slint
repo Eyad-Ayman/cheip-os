@@ -335,16 +335,16 @@ export component Keyboard inherits Rectangle {
 
         // The emoji in place of the keys: one group at a time, the groups
         // along the bottom
-        if Kbd.emoji-open && !Kbd.clip-open: Rectangle {
+        if Kbd.emoji-open && !Kbd.clip-open: epanel := Rectangle {
             height: 4 * root.key-h + 3 * root.gap;
             property <length> cell: (self.width) / 8;
             property <[string]> list: Emoji.page(Kbd.emoji-page);
             Flickable {
-                y: 0; height: parent.height - root.key-h - root.gap;
-                viewport-height: ceil(parent.list.length / 8) * parent.cell;
-                for e[i] in parent.list: Rectangle {
-                    x: mod(i, 8) * parent.parent.cell; y: floor(i / 8) * parent.parent.cell;
-                    width: parent.parent.cell; height: parent.parent.cell; border-radius: 10px;
+                y: 0; height: epanel.height - root.key-h - root.gap;
+                viewport-height: ceil(epanel.list.length / 8) * epanel.cell;
+                for e[i] in epanel.list: Rectangle {
+                    x: mod(i, 8) * epanel.cell; y: floor(i / 8) * epanel.cell;
+                    width: epanel.cell; height: epanel.cell; border-radius: 10px;
                     background: et.pressed ? Theme.primary-container : transparent;
                     Text { text: e; font-size: 26px; horizontal-alignment: center; vertical-alignment: center; }
                     et := TouchArea {
@@ -354,7 +354,7 @@ export component Keyboard inherits Rectangle {
                 }
             }
             HorizontalLayout {
-                y: parent.height - root.key-h; height: root.key-h;
+                y: epanel.height - root.key-h; height: root.key-h;
                 spacing: 5px;
                 KeyCap { horizontal-stretch: 1.5; label: Layout.abc(Kbd.lang); accent: true; tap => { Kbd.emoji-open = false; } }
                 for g[i] in Emoji.names: KeyCap { horizontal-stretch: 1; label: g; active: Kbd.emoji-page == i; tap => { Kbd.emoji-page = i; } }
