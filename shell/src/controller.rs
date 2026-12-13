@@ -3214,9 +3214,9 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         });
         // On-screen keyboard: every key becomes a real key event for the focused field
         let w = ui.as_weak();
-        let w = ui.as_weak();
+        let wk = ui.as_weak();
         ui.global::<Kbd>().on_next_lang(move || {
-            let Some(ui) = w.upgrade() else { return };
+            let Some(ui) = wk.upgrade() else { return };
             let mask = KBD_MASK.with(|m| m.get());
             let now = KBD_LANG.with(|l| l.get());
             let n = KBD_CODES.len() as i32;
