@@ -189,8 +189,10 @@ YT_PAGE = """<!doctype html><meta name=viewport content="width=device-width">
 #   623x389 window: the video stayed 360 wide in the middle of the screen.
 #   screen now gives the window's size, and in full screen the video is
 #   made to fill it;
-# - a jump in a long video starts an ad break, and the video could stay
-#   waiting after it: an ad is skipped, or run to its end without sound
+# - a jump in a long video starts an ad break: an ad is skipped when
+#   YouTube allows it, or plays without sound. Never moved to its end: a
+#   jump in an ad with no picture yet broke WebKit's H.264 decoder
+#   (get_buffer failed) and the player spun for ever
 YT_REAL_START_JS = r"""(function(){var bad=/vp0?9|av01|av1/i;var MS=window.MediaSource;
 if(MS){var its=MS.isTypeSupported.bind(MS);MS.isTypeSupported=function(t){return bad.test(t)?false:its(t)}}
 var cpt=HTMLMediaElement.prototype.canPlayType;HTMLMediaElement.prototype.canPlayType=function(t){return bad.test(t)?'':cpt.call(this,t)};
@@ -201,7 +203,7 @@ var seen=new WeakSet();setInterval(function(){document.querySelectorAll('video')
 v.addEventListener('error',function(){var e=v.error;L('error '+(e?e.code+' '+(e.message||''):'?')+' at '+Math.round(v.currentTime))})});
 var p=document.querySelector('#movie_player,.html5-video-player');if(!p)return;var v=p.querySelector('video');
 if(/ad-showing|ad-interrupting/.test(p.className)){var k=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.ytm-skip-ad-button,button[class*=skip]');
-if(k){k.click()}else if(v&&isFinite(v.duration)&&v.duration>0&&v.currentTime<v.duration-0.3){if(!v.muted){v.muted=true;window.cheipAdMuted=true}v.currentTime=v.duration-0.1}}
+if(k){k.click()}else if(v&&!v.muted){v.muted=true;window.cheipAdMuted=true}}
 else if(window.cheipAdMuted&&v){v.muted=false;window.cheipAdMuted=false}},250);})();"""
 YT_REAL_CSS = ("*:-webkit-full-screen video, *:fullscreen video, *:-webkit-full-screen .html5-video-container, "
                "*:fullscreen .html5-video-container{width:100vw!important;height:100vh!important;left:0!important;"
