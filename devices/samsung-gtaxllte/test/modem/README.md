@@ -52,3 +52,8 @@ Results on 13/12:
    Left: the CP touching an AP-side block whose clock or power Linux has
    turned off at runtime (clk_ignore_unused and pd_ignore_unused only
    cover boot).
+7. All 103 clocks with enable count 0 held on (clkon/, no genpd domains
+   exist in this kernel): the same freeze. Not a gated clock.
+   Found: vdd_ldo8 is always-on in stock but declared here without
+   always-on or a consumer, so regulator late cleanup turns it off 30 s
+   after boot. Next: regon/ holds it on before the CP runs.
