@@ -267,8 +267,11 @@ fn turn(ui: &AppWindow, deg: u32) {
         sh.set_rot_snap(true);
         sh.set_rot_from(-delta as f32);
         sh.set_rot_scale(if delta.abs() == 90 { 360.0 / 640.0 } else { 1.0 });
+        // the turn starts once the new layout has been drawn into the layer:
+        // at 24 ms the first frame (a whole new layout, 1200 x 1920) was not
+        // there yet and the turn began with a jump
         let w = ui.as_weak();
-        slint::Timer::single_shot(std::time::Duration::from_millis(24), move || {
+        slint::Timer::single_shot(std::time::Duration::from_millis(60), move || {
             if let Some(ui) = w.upgrade() {
                 let sh = ui.global::<Shell>();
                 sh.set_rot_snap(false);
@@ -277,7 +280,7 @@ fn turn(ui: &AppWindow, deg: u32) {
             }
         });
         let w = ui.as_weak();
-        slint::Timer::single_shot(std::time::Duration::from_millis(420), move || {
+        slint::Timer::single_shot(std::time::Duration::from_millis(460), move || {
             if let Some(ui) = w.upgrade() {
                 ui.global::<Shell>().set_rotating(false);
             }

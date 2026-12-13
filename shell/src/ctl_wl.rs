@@ -430,7 +430,39 @@ pub fn start(ui: &AppWindow) {
         send_shown(|_| if android { ToWl::Key(158) } else { ToWl::Chord(vec![56], 105) });
     });
     g.on_wl_size(|w, h| {
-        send(ToWl::Size { w: w.round() as i32, h: h.round() as i32 });
+        let size = (w.round() as i32, h.round() as i32);
+        // While the screen turns the app keeps its old size: told at once,
+        // it drew itself again at the new size in the middle of the turn,
+        // and every new frame of it made the turning layer draw the whole
+        // interface again: the turn stuttered. It gets the size at the end
+        let turning = crate::controller::ui_handle().map(|ui| ui.global::<Shell>().get_rotating()).unwrap_or(false);
+        if turning {
+            let first = PENDING_SIZE.with(|p| p.replace(Some(size)).is_none());
+            if first {
+                size_after_turn();
+            }
+            return;
+        }
+        PENDING_SIZE.with(|p| p.set(None));
+        send(ToWl::Size { w: size.0, h: size.1 });
+    });
+}
+
+thread_local! {
+    // the app's new size, held back while the screen turns
+    static PENDING_SIZE: std::cell::Cell<Option<(i32, i32)>> = const { std::cell::Cell::new(None) };
+}
+
+fn size_after_turn() {
+    slint::Timer::single_shot(std::time::Duration::from_millis(60), || {
+        let turning = crate::controller::ui_handle().map(|ui| ui.global::<Shell>().get_rotating()).unwrap_or(false);
+        if turning {
+            size_after_turn();
+            return;
+        }
+        if let Some((w, h)) = PENDING_SIZE.with(|p| p.take()) {
+            send(ToWl::Size { w, h });
+        }
     });
 }
 

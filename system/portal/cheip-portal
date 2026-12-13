@@ -4,6 +4,9 @@
 # does not fit a phone. xdg-desktop-portal calls this
 # (org.freedesktop.impl.portal.FileChooser); the shell answers on
 # $XDG_RUNTIME_DIR/cheip-pick.sock.
+# Also org.freedesktop.impl.portal.Inhibit: a video playing in the browser
+# (WebKit asks the portal) keeps the screen on. While at least one app asks,
+# $XDG_RUNTIME_DIR/cheip-inhibit exists; the shell's screen timeout waits.
 import json
 import os
 import socket
@@ -45,8 +48,71 @@ XML = """
       <arg type="a{sv}" name="results" direction="out"/>
     </method>
   </interface>
+  <interface name="org.freedesktop.impl.portal.Inhibit">
+    <method name="Inhibit">
+      <arg type="o" name="handle" direction="in"/>
+      <arg type="s" name="app_id" direction="in"/>
+      <arg type="s" name="window" direction="in"/>
+      <arg type="u" name="flags" direction="in"/>
+      <arg type="a{sv}" name="options" direction="in"/>
+    </method>
+    <method name="CreateMonitor">
+      <arg type="o" name="handle" direction="in"/>
+      <arg type="o" name="session_handle" direction="in"/>
+      <arg type="s" name="app_id" direction="in"/>
+      <arg type="s" name="window" direction="in"/>
+      <arg type="u" name="response" direction="out"/>
+    </method>
+    <method name="QueryEndResponse">
+      <arg type="o" name="session_handle" direction="in"/>
+    </method>
+  </interface>
 </node>
 """
+REQUEST_XML = """
+<node>
+  <interface name="org.freedesktop.impl.portal.Request">
+    <method name="Close"/>
+  </interface>
+</node>
+"""
+INHIBIT_FILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "cheip-inhibit")
+# handle path -> registration id, one for each app that keeps the screen on
+inhibits = {}
+
+
+def inhibit_changed():
+    try:
+        if inhibits:
+            with open(INHIBIT_FILE, "w") as f:
+                f.write(str(len(inhibits)) + "\n")
+        elif os.path.exists(INHIBIT_FILE):
+            os.unlink(INHIBIT_FILE)
+    except OSError as e:
+        print("cheip-portal: inhibit", e)
+
+
+def on_inhibit(conn, method, params, invocation):
+    if method == "Inhibit":
+        handle_path, app_id, window, flags, options = params.unpack()
+        # flags: 1 logout, 2 user switch, 4 suspend, 8 idle (screen off)
+        if flags & (4 | 8) and handle_path not in inhibits:
+            def on_close(c, sender, path, iface, m, p, inv):
+                rid = inhibits.pop(path, None)
+                if rid is not None:
+                    c.unregister_object(rid)
+                inhibit_changed()
+                print("cheip-portal: screen may sleep again (%s)" % app_id, flush=True)
+                inv.return_value(None)
+            rid = conn.register_object(handle_path, Gio.DBusNodeInfo.new_for_xml(REQUEST_XML).interfaces[0], on_close, None, None)
+            inhibits[handle_path] = rid
+            inhibit_changed()
+            print("cheip-portal: screen kept on for %s" % (app_id or "an app"), flush=True)
+        invocation.return_value(None)
+    elif method == "CreateMonitor":
+        invocation.return_value(GLib.Variant("(u)", (2,)))
+    else:
+        invocation.return_value(None)
 
 
 def ask_shell(req):
@@ -108,6 +174,9 @@ def handle(method, params, invocation):
 
 
 def on_call(conn, sender, path, iface, method, params, invocation):
+    if iface == "org.freedesktop.impl.portal.Inhibit":
+        on_inhibit(conn, method, params, invocation)
+        return
     # the picker waits for the person: answer from a thread, the loop stays free
     def run():
         try:
@@ -122,6 +191,8 @@ def on_call(conn, sender, path, iface, method, params, invocation):
 def on_bus(conn, name):
     info = Gio.DBusNodeInfo.new_for_xml(XML)
     conn.register_object(PATH, info.interfaces[0], on_call, None, None)
+    conn.register_object(PATH, info.interfaces[1], on_call, None, None)
+    inhibit_changed()
 
 
 Gio.bus_own_name(Gio.BusType.SESSION, BUS, Gio.BusNameOwnerFlags.NONE, on_bus, None, lambda *a: loop.quit())

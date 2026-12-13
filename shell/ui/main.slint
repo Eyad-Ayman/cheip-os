@@ -893,10 +893,10 @@ export component AppWindow inherits Window {
                     height: max(48px, parent.height * Sys.media-volume);
                     border-radius: 24px;
                     background: Theme.tertiary;
-                    animate height { duration: 140ms; }
+                    animate height { duration: mta.pressed ? 0ms : 140ms; }
                     Icon { y: parent.height - 36px; d: Sys.media-volume < 0.01 ? Icons.mute-f : Icons.music-f; size: 22px; tint: Theme.on-tertiary; }
                 }
-                TouchArea {
+                mta := TouchArea {
                     moved => {
                         Shell.hud-touch();
                         Sys.media-volume = max(0, min(1, 1 - self.mouse-y / self.height));
@@ -918,10 +918,10 @@ export component AppWindow inherits Window {
                     height: max(48px, parent.height * (Sys.ringer == 0 ? hud.level : 0));
                     border-radius: 24px;
                     background: Sys.ringer == 2 ? Theme.outline : Theme.primary;
-                    animate height { duration: 140ms; }
+                    animate height { duration: rta.pressed ? 0ms : 140ms; }
                     Icon { y: parent.height - 36px; d: Sys.ringer != 0 || hud.level < 0.01 ? Icons.bell-off-f : Icons.bell-f; size: 22px; tint: Theme.on-primary; }
                 }
-                TouchArea {
+                rta := TouchArea {
                     moved => {
                         Shell.hud-touch();
                         Sys.volume = max(0, min(1, 1 - self.mouse-y / self.height));
