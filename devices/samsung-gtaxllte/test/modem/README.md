@@ -21,3 +21,16 @@ Firmware into RAM, read only (nothing goes into git):
     insmod cheip-cp.ko stage=1
 
 Build: `make -C <kernel tree> ARCH=arm64 LLVM=1 M=$PWD modules`.
+
+Results on 13/12:
+
+1. stage 2, no handshake: CP_CTRL S 0x8 NS 0x6a2, cp_status 1 within 300 ms,
+   then silence.
+2. With the stock handshake (from this tablet's stock last_kmsg and cbd):
+   boot magic and ap_status 1, then BOOT_DONE 0x900D as an SIPC5 frame
+   (fc d7 08 00 0d 90 00 00) at +0x3000 with the head at +0x18: the CP
+   answered 0xA00D within 1 ms (mailbox msg 0x83), its frame at +0x200000
+   with the head at +0x20.
+3. With the RX address fixed, the tablet froze during the test (after FIN
+   or CP_START); the console log in pstore had nothing, as the console log
+   level hid the module's lines. Next run: printk level 8 first.
