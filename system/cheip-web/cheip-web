@@ -160,6 +160,8 @@ YT_PAGE = """<!doctype html><meta name=viewport content="width=device-width">
 <body style="margin:0;background:#000;color:#eee;font:15px sans-serif">
 <video controls autoplay playsinline style="width:100%;max-height:70vh;background:#000;display:block"><source src="{src}"{type}
  onerror="if(this.src.indexOf('cheip-yt:')==0||this.src.indexOf('data:')==0)location.replace('https://www.youtube.com/watch?v={vid}#cheip-dl')"></video>
+<style>video:fullscreen,video:-webkit-full-screen{{max-height:none!important;width:100%!important;height:100%!important}}</style>
+<script>(function(){{var v=document.querySelector('video');if(!v)return;function L(t){{try{{window.webkit.messageHandlers.cheip.postMessage(JSON.stringify({{vlog:t+' at '+Math.round(v.currentTime)+'/'+Math.round(v.duration||0)+' ready '+v.readyState+' net '+v.networkState}}))}}catch(e){{}}}}['seeking','seeked','stalled','waiting','abort','emptied','playing'].forEach(function(n){{v.addEventListener(n,function(){{L(n)}})}});v.addEventListener('error',function(){{var e=v.error;L('error '+(e?e.code+' '+(e.message||''):'?'))}});var so=v.querySelector('source');if(so)so.addEventListener('error',function(){{L('source error')}});document.addEventListener('webkitfullscreenchange',function(){{L('fullscreen '+!!document.webkitFullscreenElement)}});}})();</script>
 <div style="padding:14px 16px"><div style="font-size:18px;font-weight:600;line-height:1.3">{title}</div>
 <a href="https://www.youtube.com/watch?v={vid}#cheip-full" style="color:#9fe0cf;display:inline-block;margin-top:14px">Open YouTube's page</a></div>"""
 
@@ -488,6 +490,8 @@ def yt_proxy_start():
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
+            if start:
+                print("cheip-web: youtube proxy: from %d of %d (%s)" % (start, size, "yt-dlp" if ent.get("switched") else "app address"), file=sys.stderr)
             # always a part with its Content-Range, even for the first
             # request: told only "200", WebKit's player never asked for another
             # part, and a seek past what was downloaded waited for minutes (12/12)
@@ -917,6 +921,10 @@ class Engine(Gtk.ApplicationWindow):
         try:
             m = json.loads(value.to_string())
         except (ValueError, AttributeError):
+            return
+        # the YouTube page's player: what it did, for the log (seek errors)
+        if "vlog" in m:
+            print("cheip-web: video", str(m["vlog"])[:200], file=sys.stderr)
             return
         sel = str(m.get("sel", ""))[:2000]
         if sel != self.last_sel or m.get("done"):
