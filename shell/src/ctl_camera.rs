@@ -115,6 +115,7 @@ fn start_preview(ui: &AppWindow, s: &mut St) {
     }
     s.ui_rot = crate::ctl_rotate::current();
     let rot = total_rot(&cam, s.ui_rot);
+    ui.global::<Cam>().set_turn(rot as i32);
     match Preview::start(&cam, rot, cam.front, None, on_frame) {
         Ok(p) => {
             s.preview = Some(p);
@@ -141,6 +142,7 @@ fn start_recording(ui: &AppWindow, s: &mut St) {
     let rot = total_rot(&cam, s.ui_rot);
     let audio = REC_AUDIO.load(Ordering::Relaxed) && crate::perms::allowed("camera", "mic");
     let rec = Rec { path: &path, rot, audio };
+    ui.global::<Cam>().set_turn(rot as i32);
     match Preview::start(&cam, rot, cam.front, Some(rec), on_frame) {
         Ok(p) => {
             eprintln!("camera: recording {} (audio {audio})", path.display());
@@ -169,8 +171,18 @@ fn stop_recording(ui: &AppWindow, s: &mut St) {
     let Some(p) = s.preview.take() else { return };
     let c = ui.global::<Cam>();
     c.set_recording(false);
-    // the last preview frame stands for the video in the thumbnail
-    c.set_last(c.get_frame());
+    // the last preview frame stands for the video in the thumbnail, turned
+    // as the screen showed it (the preview frames come unturned)
+    let turn = c.get_turn();
+    let thumb = c.get_frame().to_rgba8().and_then(|b| image::RgbaImage::from_raw(b.width(), b.height(), b.as_bytes().to_vec())).map(|i| {
+        let t = image::DynamicImage::ImageRgba8(i).thumbnail(160, 160);
+        let t = match turn { 90 => t.rotate90(), 180 => t.rotate180(), 270 => t.rotate270(), _ => t };
+        t.to_rgba8()
+    });
+    match thumb {
+        Some(t) => c.set_last(image(t.width(), t.height(), t.as_raw())),
+        None => c.set_last(c.get_frame()),
+    }
     c.set_has_last(true);
     let path = s.rec_path.take();
     // closing the file takes a moment: off the interface thread, and the

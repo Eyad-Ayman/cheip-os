@@ -148,6 +148,18 @@ pub fn flip_method(deg: u32, mirror: bool) -> &'static str {
     }
 }
 
+/// videoflip method for the preview, which the screen turns by `deg` itself
+/// (on the GPU): only the mirror is done here. A left-right mirror after a
+/// quarter turn is an up-down one before it. Turning each frame by 90 degrees
+/// on the CPU took a whole core at 1280x960 and the camera crawled (13/12)
+pub fn preview_flip_method(deg: u32, mirror: bool) -> &'static str {
+    match (mirror, deg % 180) {
+        (false, _) => "none",
+        (true, 0) => "horizontal-flip",
+        (true, _) => "vertical-flip",
+    }
+}
+
 /// ~/Pictures/IMG_20261207_153012.jpg (a _2, _3... when taken in the same second)
 pub fn new_path(dir: &str, prefix: &str, ext: &str) -> PathBuf {
     let d = crate::files::home().join(dir);
@@ -312,7 +324,7 @@ mod real {
             let caps = make("capsfilter")?;
             caps.set_property("caps", rgba_caps(1280, 960));
             let flip = make("videoflip")?;
-            flip.set_property_from_str("method", flip_method(rot, mirror));
+            flip.set_property_from_str("method", preview_flip_method(rot, mirror));
             let sink = appsink(on_frame);
             pipe.add_many([&src, &caps, &flip, sink.upcast_ref()]).map_err(|e| e.to_string())?;
             let recording = rec.is_some();
