@@ -67,6 +67,8 @@ export global Sys {
     // a tablet (600 px or more on the shorter side): texts say "tablet", and
     // previews of the device are drawn sideways
     in property <bool> tablet: false;
+    // A right-to-left language (Arabic): Settings is laid out mirrored
+    in property <bool> rtl: false;
     // The screen is big enough for the tablet layout (shown in Settings >
     // Display as a switch), and whether that layout is switched off
     in property <bool> tablet-able: false;

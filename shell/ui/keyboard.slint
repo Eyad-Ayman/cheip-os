@@ -26,6 +26,33 @@ export global Kbd {
     in-out property <bool> clip-open: false;
     // a copied text tapped in the list: typed into the field
     callback paste-clip(string);
+    // the letters shown: "en" English, "ar" Arabic
+    in-out property <string> lang: "en";
+    // Settings > Keyboard > Languages: how many are switched on (more than
+    // one: the globe key goes to the next)
+    in-out property <int> lang-count: 2;
+    // which are on: one bit for each of Layout.codes
+    in-out property <int> lang-mask: 3;
+    // the globe key: the next language switched on (Rust keeps the choice)
+    callback next-lang();
+    // the emoji list in place of the keys
+    in-out property <bool> emoji-open: false;
+    in-out property <int> emoji-page: 0;
+}
+
+// Emoji by group: faces, gestures and people, hearts and symbols, animals
+// and nature, food, things and travel. They are typed as text: the system
+// shows them with Noto Color Emoji
+global Emoji {
+    out property <[string]> names: ["😀", "👍", "❤️", "🐱", "🍕", "⚽"];
+    public pure function page(i: int) -> [string] {
+        if (i == 1) { return ["👍", "👎", "👌", "✌️", "🤞", "🤟", "🤘", "👏", "🙌", "👐", "🤲", "🙏", "🤝", "💪", "👋", "🤚", "✋", "🖐️", "👊", "✊", "🤛", "🤜", "👈", "👉", "👆", "👇", "☝️", "👀", "👶", "👦", "👧", "🧑", "👨", "👩", "👴", "👵", "🧔", "👮", "👷", "💂", "🕵️", "👩‍⚕️", "👨‍🎓", "🤴", "👸", "🧕", "👰", "🤵", "🤰", "🙋", "🙅", "🙆", "🤷", "🤦", "💁", "🙇", "🚶", "🏃", "💃", "🕺"]; }
+        if (i == 2) { return ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "💯", "✅", "❌", "❓", "❗", "⭐", "🌟", "✨", "⚡", "🔥", "💥", "💫", "🎉", "🎊", "🎈", "🎁", "🏆", "🥇", "🎵", "🎶", "💤", "💬", "👁️‍🗨️", "🕌", "☪️", "🤲", "📿", "🌙", "☀️", "🌈"]; }
+        if (i == 3) { return ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🙈", "🙉", "🙊", "🐔", "🐧", "🐦", "🐤", "🦆", "🦅", "🦉", "🐴", "🦄", "🐝", "🦋", "🐌", "🐞", "🐢", "🐍", "🐙", "🐠", "🐬", "🐳", "🦈", "🐊", "🐫", "🐘", "🐎", "🌵", "🌲", "🌴", "🌱", "🌿", "🍀", "🌷", "🌹", "🌻", "🌸", "🍁", "🍂", "🌍", "🌊", "❄️", "☁️", "🌧️", "⛄"]; }
+        if (i == 4) { return ["🍏", "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🍒", "🍑", "🥭", "🍍", "🥥", "🥝", "🍅", "🥑", "🥦", "🥒", "🌶️", "🌽", "🥕", "🧄", "🧅", "🥔", "🍞", "🥐", "🧀", "🥚", "🍳", "🥞", "🍗", "🍖", "🍔", "🍟", "🍕", "🌭", "🥪", "🌮", "🌯", "🥙", "🍝", "🍜", "🍲", "🍛", "🍚", "🍰", "🎂", "🍩", "🍪", "🍫", "🍬", "🍭", "🍦", "☕", "🍵", "🥤", "🧃", "🥛", "🍯"]; }
+        if (i == 5) { return ["⚽", "🏀", "🏈", "⚾", "🎾", "🏐", "🎱", "🏓", "🥊", "🎮", "🎲", "🎯", "🎸", "🎹", "🎤", "🎧", "📱", "💻", "⌨️", "🖥️", "📷", "📺", "📻", "⏰", "⌛", "💡", "🔋", "🔌", "💰", "💵", "💳", "✉️", "📦", "📚", "📝", "✏️", "📌", "📎", "✂️", "🔒", "🔑", "🔨", "🛠️", "💊", "🚗", "🚕", "🚌", "🚑", "🚒", "🚲", "🛵", "✈️", "🚀", "🚢", "🏠", "🏫", "🏥", "🕋", "⛺", "🗺️"]; }
+        return ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕", "🤑", "🤠", "😈", "👻", "💀", "🤡", "💩", "🤖", "😺", "😸", "😹", "😻", "😼", "😽", "🙀"];
+    }
 }
 
 // An action of the edit bar: an icon, only there when it can do something
@@ -153,8 +180,18 @@ global Alts {
         if (k == "s") { return ["ß", "$"]; }
         if (k == "y") { return ["ý", "ÿ"]; }
         if (k == "€") { return ["$", "£", "¥", "¢"]; }
-        if (k == "?") { return ["¿"]; }
+        if (k == "?") { return ["¿", "؟"]; }
         if (k == "!") { return ["¡"]; }
+        if (k == ",") { return ["،"]; }
+        if (k == "،") { return [","]; }
+        if (k == "؟") { return ["?"]; }
+        // Arabic: the hamza and the other forms of a letter
+        if (k == "ا") { return ["أ", "إ", "آ", "ء", "ٱ"]; }
+        if (k == "ي") { return ["ئ", "ى"]; }
+        if (k == "و") { return ["ؤ"]; }
+        if (k == "ه") { return ["ة"]; }
+        if (k == "ل") { return ["لا", "لأ", "لإ", "لآ"]; }
+        if (k == "ت") { return ["ة"]; }
         return [];
     }
     public pure function up(k: string) -> [string] {
@@ -167,6 +204,63 @@ global Alts {
         if (k == "n") { return ["Ñ"]; }
         if (k == "y") { return ["Ý"]; }
         return [];
+    }
+}
+
+// The letters of each keyboard language. The codes, in this order, are the
+// bits of Settings > Keyboard > Languages (en 1, ar 2, fr 4, de 8, es 16,
+// it 32, pt 64, tr 128, ru 256, fa 512)
+export global Layout {
+    out property <[string]> codes: ["en", "ar", "fr", "de", "es", "it", "pt", "tr", "ru", "fa"];
+    public pure function name(l: string) -> string {
+        if (l == "ar") { return "العربية"; }
+        if (l == "fr") { return "Français"; }
+        if (l == "de") { return "Deutsch"; }
+        if (l == "es") { return "Español"; }
+        if (l == "it") { return "Italiano"; }
+        if (l == "pt") { return "Português"; }
+        if (l == "tr") { return "Türkçe"; }
+        if (l == "ru") { return "Русский"; }
+        if (l == "fa") { return "فارسی"; }
+        return "English";
+    }
+    // the letters key on the symbols page
+    public pure function abc(l: string) -> string {
+        if (l == "ar") { return "أبج"; }
+        if (l == "fa") { return "الفبا"; }
+        if (l == "ru") { return "АБВ"; }
+        return "ABC";
+    }
+    public pure function rtl(l: string) -> bool { return l == "ar" || l == "fa"; }
+    public pure function caps(l: string) -> bool { return !(l == "ar" || l == "fa"); }
+    public pure function r1(l: string) -> [string] {
+        if (l == "ar") { return ["ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج"]; }
+        if (l == "fa") { return ["ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج","چ"]; }
+        if (l == "fr") { return ["a","z","e","r","t","y","u","i","o","p"]; }
+        if (l == "de") { return ["q","w","e","r","t","z","u","i","o","p","ü"]; }
+        if (l == "tr") { return ["q","w","e","r","t","y","u","ı","o","p","ğ","ü"]; }
+        if (l == "ru") { return ["й","ц","у","к","е","н","г","ш","щ","з","х"]; }
+        return ["q","w","e","r","t","y","u","i","o","p"];
+    }
+    public pure function r2(l: string) -> [string] {
+        if (l == "ar") { return ["ش","س","ي","ب","ل","ا","ت","ن","م","ك","ط"]; }
+        if (l == "fa") { return ["ش","س","ی","ب","ل","ا","ت","ن","م","ک","گ"]; }
+        if (l == "fr") { return ["q","s","d","f","g","h","j","k","l","m"]; }
+        if (l == "de") { return ["a","s","d","f","g","h","j","k","l","ö","ä"]; }
+        if (l == "es") { return ["a","s","d","f","g","h","j","k","l","ñ"]; }
+        if (l == "pt") { return ["a","s","d","f","g","h","j","k","l","ç"]; }
+        if (l == "tr") { return ["a","s","d","f","g","h","j","k","l","ş","i"]; }
+        if (l == "ru") { return ["ф","ы","в","а","п","р","о","л","д","ж","э"]; }
+        return ["a","s","d","f","g","h","j","k","l"];
+    }
+    public pure function r3(l: string) -> [string] {
+        if (l == "ar") { return ["ذ","ء","ؤ","ر","ى","ة","و","ز","ظ","د"]; }
+        if (l == "fa") { return ["ظ","ط","ز","ر","ذ","د","پ","و","ژ"]; }
+        if (l == "fr") { return ["w","x","c","v","b","n","'"]; }
+        if (l == "de") { return ["y","x","c","v","b","n","m","ß"]; }
+        if (l == "tr") { return ["z","x","c","v","b","n","m","ö","ç"]; }
+        if (l == "ru") { return ["я","ч","с","м","и","т","ь","б","ю"]; }
+        return ["z","x","c","v","b","n","m"];
     }
 }
 
@@ -239,29 +333,71 @@ export component Keyboard inherits Rectangle {
             }
         }
 
-        if !Kbd.clip-open: Row { keys: Kbd.symbols ? (Kbd.sym2 ? ["~","`","|","\\","^","%","$","£","¥","°"] : ["1","2","3","4","5","6","7","8","9","0"]) : ["q","w","e","r","t","y","u","i","o","p"]; }
-        if !Kbd.clip-open: Row { inset: Kbd.symbols ? 0px : 16px; keys: Kbd.symbols ? (Kbd.sym2 ? ["<",">","[","]","{","}","¢","§","©","¶"] : ["@","#","€","_","&","-","+","(",")","/"]) : ["a","s","d","f","g","h","j","k","l"]; }
-        if !Kbd.clip-open: HorizontalLayout {
-            spacing: 5px;
-            KeyCap {
-                horizontal-stretch: 1.5;
-                // on the symbols: the other page of symbols
-                label: Kbd.sym2 ? "1/2" : "2/2";
-                icon: Kbd.symbols ? "" : (Kbd.shift ? Icons.up-f : Icons.up);
-                accent: true;
-                active: Kbd.shift && !Kbd.symbols;
-                tap => {
-                    if (Kbd.symbols) { Kbd.sym2 = !Kbd.sym2; } else { Kbd.shift = !Kbd.shift; }
+        // The emoji in place of the keys: one group at a time, the groups
+        // along the bottom
+        if Kbd.emoji-open && !Kbd.clip-open: Rectangle {
+            height: 4 * root.key-h + 3 * root.gap;
+            property <length> cell: (self.width) / 8;
+            property <[string]> list: Emoji.page(Kbd.emoji-page);
+            Flickable {
+                y: 0; height: parent.height - root.key-h - root.gap;
+                viewport-height: ceil(parent.list.length / 8) * parent.cell;
+                for e[i] in parent.list: Rectangle {
+                    x: mod(i, 8) * parent.parent.cell; y: floor(i / 8) * parent.parent.cell;
+                    width: parent.parent.cell; height: parent.parent.cell; border-radius: 10px;
+                    background: et.pressed ? Theme.primary-container : transparent;
+                    Text { text: e; font-size: 26px; horizontal-alignment: center; vertical-alignment: center; }
+                    et := TouchArea {
+                        pointer-event(ev) => { if (ev.kind == PointerEventKind.down) { Kbd.click(); } }
+                        clicked => { Kbd.key(e); }
+                    }
                 }
             }
-            Row { horizontal-stretch: 7; keys: Kbd.symbols ? (Kbd.sym2 ? ["=","÷","×","«","»","•","…"] : ["*","\"","'",":",";","!","?"]) : ["z","x","c","v","b","n","m"]; }
+            HorizontalLayout {
+                y: parent.height - root.key-h; height: root.key-h;
+                spacing: 5px;
+                KeyCap { horizontal-stretch: 1.5; label: Layout.abc(Kbd.lang); accent: true; tap => { Kbd.emoji-open = false; } }
+                for g[i] in Emoji.names: KeyCap { horizontal-stretch: 1; label: g; active: Kbd.emoji-page == i; tap => { Kbd.emoji-page = i; } }
+                KeyCap { horizontal-stretch: 1.5; icon: Icons.backspace; accent: true; repeat: true; tap => { Kbd.key(Key.Backspace); } }
+            }
+        }
+
+        // letters: the rows of the language shown (see Layout)
+        if !Kbd.clip-open && !Kbd.emoji-open && !Kbd.symbols: Row { keys: Layout.r1(Kbd.lang); }
+        if !Kbd.clip-open && !Kbd.emoji-open && !Kbd.symbols: Row { inset: Layout.r2(Kbd.lang).length < Layout.r1(Kbd.lang).length ? 16px : 0px; keys: Layout.r2(Kbd.lang); }
+        if !Kbd.clip-open && !Kbd.emoji-open && !Kbd.symbols: HorizontalLayout {
+            spacing: 5px;
+            // no capitals in Arabic and Persian: no shift key
+            if Layout.caps(Kbd.lang): KeyCap {
+                horizontal-stretch: 1.5;
+                icon: Kbd.shift ? Icons.up-f : Icons.up;
+                accent: true;
+                active: Kbd.shift;
+                tap => { Kbd.shift = !Kbd.shift; }
+            }
+            Row { horizontal-stretch: Layout.r3(Kbd.lang).length; keys: Layout.r3(Kbd.lang); }
             KeyCap { horizontal-stretch: 1.5; icon: Icons.backspace; accent: true; repeat: true; tap => { Kbd.key(Key.Backspace); Kbd.selecting = false; } }
         }
-        if !Kbd.clip-open: HorizontalLayout {
+        // symbols: two pages
+        if !Kbd.clip-open && !Kbd.emoji-open && Kbd.symbols: Row { keys: Kbd.sym2 ? ["~","`","|","\\","^","%","$","£","¥","°"] : (Layout.rtl(Kbd.lang) ? ["١","٢","٣","٤","٥","٦","٧","٨","٩","٠"] : ["1","2","3","4","5","6","7","8","9","0"]); }
+        if !Kbd.clip-open && !Kbd.emoji-open && Kbd.symbols: Row { keys: Kbd.sym2 ? ["<",">","[","]","{","}","¢","§","©","¶"] : ["@","#","€","_","&","-","+","(",")","/"]; }
+        if !Kbd.clip-open && !Kbd.emoji-open && Kbd.symbols: HorizontalLayout {
             spacing: 5px;
-            KeyCap { horizontal-stretch: 1.5; label: Kbd.symbols ? @tr("ABC") : "?123"; accent: true; tap => { Kbd.symbols = !Kbd.symbols; Kbd.sym2 = false; Kbd.shift = false; } }
-            KeyCap { horizontal-stretch: 1; label: ","; tap => { Kbd.key(","); } }
-            KeyCap { horizontal-stretch: 5; label: @tr("space"); tap => { Kbd.key(" "); } }
+            KeyCap { horizontal-stretch: 1.5; label: Kbd.sym2 ? "1/2" : "2/2"; accent: true; tap => { Kbd.sym2 = !Kbd.sym2; } }
+            Row { horizontal-stretch: 7; keys: Kbd.sym2 ? ["=","÷","×","«","»","•","…"] : (Layout.rtl(Kbd.lang) ? ["*","\"","'",":","؛","!","؟"] : ["*","\"","'",":",";","!","?"]); }
+            KeyCap { horizontal-stretch: 1.5; icon: Icons.backspace; accent: true; repeat: true; tap => { Kbd.key(Key.Backspace); Kbd.selecting = false; } }
+        }
+        if !Kbd.clip-open && !Kbd.emoji-open: HorizontalLayout {
+            spacing: 5px;
+            KeyCap { horizontal-stretch: 1.5; label: Kbd.symbols ? Layout.abc(Kbd.lang) : (Layout.rtl(Kbd.lang) ? "؟١٢٣" : "?123"); accent: true; tap => { Kbd.symbols = !Kbd.symbols; Kbd.sym2 = false; Kbd.shift = false; } }
+            // the globe: the next language switched on in Settings
+            if Kbd.lang-count > 1: KeyCap {
+                horizontal-stretch: 1; icon: Icons.globe; accent: true;
+                tap => { Kbd.shift = false; Kbd.next-lang(); }
+            }
+            KeyCap { horizontal-stretch: 1; label: "😀"; accent: true; tap => { Kbd.emoji-open = true; Kbd.shift = false; } }
+            KeyCap { horizontal-stretch: 1; label: Layout.rtl(Kbd.lang) ? "،" : ","; alts: Alts.of(self.label); tap => { Kbd.key(self.label); } }
+            KeyCap { horizontal-stretch: 4; label: Layout.name(Kbd.lang); tap => { Kbd.key(" "); } }
             KeyCap { horizontal-stretch: 1; label: "."; tap => { Kbd.key("."); } }
             KeyCap { horizontal-stretch: 1.5; icon: Icons.check; accent: true; tap => { Kbd.key(Key.Return); root.done(); } }
         }

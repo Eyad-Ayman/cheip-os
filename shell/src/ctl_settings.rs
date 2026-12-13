@@ -406,7 +406,6 @@ fn opt(st: &State, k: &str) -> String {
         "gridcols" => "4 columns, rows that fit".into(),
         "iconsize" => "Normal".into(),
         "lock_right" => "Camera".into(),
-        "lang" => crate::i18n::languages().iter().map(|(_, n)| n.to_string()).collect(),
         _ => OPTIONS.iter().find(|(n, _)| *n == k).map(|(_, v)| v[0].to_string()).unwrap_or_default(),
     }
 }
@@ -426,6 +425,8 @@ fn opt_list(ui: &AppWindow, _st: &State, k: &str) -> Vec<String> {
             v.extend(apps);
             v
         }
+        // every language the shell carries, each in its own name
+        "lang" => crate::i18n::languages().iter().map(|(_, n)| n.to_string()).collect(),
         _ => OPTIONS.iter().find(|(n, _)| *n == k).map(|(_, v)| v.iter().map(|x| x.to_string()).collect()).unwrap_or_default(),
     }
 }
@@ -459,6 +460,7 @@ fn opt_picked(ui: &AppWindow, s: &mut State, k: &str, val: &str) {
             crate::i18n::set(&code);
             let Some(ui) = w.upgrade() else { return };
             ui.global::<Sys>().set_dev(crate::system::dev_word_tr().into());
+            ui.global::<Sys>().set_rtl(crate::i18n::rtl());
             if let Some(st) = shared() {
                 if let Ok(s) = st.try_borrow() {
                     crate::controller::push_all(&ui, &s);
@@ -1236,6 +1238,7 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
         if let Some(l) = s.store.data.prefs.get("lang") {
             crate::i18n::set(l);
             ui.global::<Sys>().set_dev(crate::system::dev_word_tr().into());
+            ui.global::<Sys>().set_rtl(crate::i18n::rtl());
         }
     }
     ui.global::<Settings>().on_info_perm(|key, on| {

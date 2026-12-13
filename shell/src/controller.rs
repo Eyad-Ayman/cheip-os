@@ -2742,6 +2742,28 @@ fn install_update(ui: &AppWindow, live: bool) {
 // ---------- collegamento ----------
 
 /// `live = false` per screenshot e test: niente timer, niente comandi di sistema.
+// the keyboard's languages, in the order of Layout.codes (keyboard.slint)
+const KBD_CODES: [&str; 10] = ["en", "ar", "fr", "de", "es", "it", "pt", "tr", "ru", "fa"];
+const KBD_ALL: i32 = (1 << 10) - 1;
+thread_local! {
+    // English and Arabic until chosen in Settings
+    static KBD_MASK: std::cell::Cell<i32> = const { std::cell::Cell::new(3) };
+    static KBD_LANG: std::cell::Cell<i32> = const { std::cell::Cell::new(0) };
+}
+
+/// The keyboard shows the chosen language, or the first one switched on
+fn kbd_apply(ui: &AppWindow) {
+    let mask = KBD_MASK.with(|m| m.get());
+    let mut lang = KBD_LANG.with(|l| l.get());
+    if mask & (1 << lang) == 0 {
+        lang = (0..KBD_CODES.len() as i32).find(|i| mask & (1 << i) != 0).unwrap_or(0);
+    }
+    let k = ui.global::<Kbd>();
+    k.set_lang_mask(mask);
+    k.set_lang_count(mask.count_ones() as i32);
+    k.set_lang(KBD_CODES[lang as usize].into());
+}
+
 fn set_pref_ui(ui: &AppWindow, k: &str, v: i32) {
     let s = ui.global::<Sys>();
     match k {
@@ -2753,6 +2775,16 @@ fn set_pref_ui(ui: &AppWindow, k: &str, v: i32) {
         "touchvib" => s.set_touch_vib(v != 0),
         "vibrate_ring" => s.set_vibrate_on_ring(v != 0),
         "kbd_preview" => ui.global::<Kbd>().set_preview(v != 0),
+        // the keyboard's languages: one bit for each of Layout.codes
+        "kbd_mask" => {
+            KBD_MASK.with(|m| m.set(if v & KBD_ALL != 0 { v & KBD_ALL } else { 1 }));
+            kbd_apply(ui);
+        }
+        // the language last shown (its place in Layout.codes)
+        "kbd_lang" => {
+            KBD_LANG.with(|l| l.set(v.clamp(0, KBD_CODES.len() as i32 - 1)));
+            kbd_apply(ui);
+        }
         "boost" => s.set_boost(v != 0),
         "saver_auto" => s.set_saver_auto(v),
         "standby_clean" => s.set_standby_clean(v != 0),
@@ -2937,6 +2969,13 @@ fn screen_timeout_tick(ui: &AppWindow) {
     // the screen stays on while an Android app opens (Android starting)
     #[cfg(feature = "native")]
     if !busy && crate::ctl_wl::android_pending() {
+        return;
+    }
+    // an app asked to keep the screen on (a video playing in the browser:
+    // WebKit asks the portal, cheip-portal keeps this file while it does).
+    // Without it the screen went off in the middle of a video
+    if !busy && std::env::var_os("XDG_RUNTIME_DIR").map(|d| std::path::Path::new(&d).join("cheip-inhibit").exists()).unwrap_or(false) {
+        crate::keys::LAST_ACTIVITY.store(now, std::sync::atomic::Ordering::Relaxed);
         return;
     }
     // Detox night clock: the screen stays on, dim, with only the clock
@@ -3175,6 +3214,17 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         });
         // On-screen keyboard: every key becomes a real key event for the focused field
         let w = ui.as_weak();
+        let wk = ui.as_weak();
+        ui.global::<Kbd>().on_next_lang(move || {
+            let Some(ui) = wk.upgrade() else { return };
+            let mask = KBD_MASK.with(|m| m.get());
+            let now = KBD_LANG.with(|l| l.get());
+            let n = KBD_CODES.len() as i32;
+            let next = (1..=n).map(|d| (now + d) % n).find(|i| mask & (1 << i) != 0).unwrap_or(0);
+            KBD_LANG.with(|l| l.set(next));
+            kbd_apply(&ui);
+            remember("p_kbd_lang", next.to_string());
+        });
         ui.global::<Kbd>().on_key(move |t| {
             if let Some(ui) = w.upgrade() {
                 #[cfg(feature = "native")]
