@@ -2753,6 +2753,23 @@ fn set_pref_ui(ui: &AppWindow, k: &str, v: i32) {
         "touchvib" => s.set_touch_vib(v != 0),
         "vibrate_ring" => s.set_vibrate_on_ring(v != 0),
         "kbd_preview" => ui.global::<Kbd>().set_preview(v != 0),
+        // the keyboard's languages: 0 English, 1 English and Arabic, 2 Arabic
+        "kbd_langs" => {
+            let k = ui.global::<Kbd>();
+            k.set_langs(v);
+            match v {
+                0 => k.set_lang("en".into()),
+                2 => k.set_lang("ar".into()),
+                _ => {}
+            }
+        }
+        // the language last chosen with the globe key (1: Arabic)
+        "kbd_lang" => {
+            let k = ui.global::<Kbd>();
+            if k.get_langs() == 1 {
+                k.set_lang(if v == 1 { "ar" } else { "en" }.into());
+            }
+        }
         "boost" => s.set_boost(v != 0),
         "saver_auto" => s.set_saver_auto(v),
         "standby_clean" => s.set_standby_clean(v != 0),
@@ -2937,6 +2954,13 @@ fn screen_timeout_tick(ui: &AppWindow) {
     // the screen stays on while an Android app opens (Android starting)
     #[cfg(feature = "native")]
     if !busy && crate::ctl_wl::android_pending() {
+        return;
+    }
+    // an app asked to keep the screen on (a video playing in the browser:
+    // WebKit asks the portal, cheip-portal keeps this file while it does).
+    // Without it the screen went off in the middle of a video
+    if !busy && std::env::var_os("XDG_RUNTIME_DIR").map(|d| std::path::Path::new(&d).join("cheip-inhibit").exists()).unwrap_or(false) {
+        crate::keys::LAST_ACTIVITY.store(now, std::sync::atomic::Ordering::Relaxed);
         return;
     }
     // Detox night clock: the screen stays on, dim, with only the clock
@@ -3175,6 +3199,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         });
         // On-screen keyboard: every key becomes a real key event for the focused field
         let w = ui.as_weak();
+        ui.global::<Kbd>().on_lang_changed(|l| remember("p_kbd_lang", if l.as_str() == "ar" { "1" } else { "0" }.to_string()));
         ui.global::<Kbd>().on_key(move |t| {
             if let Some(ui) = w.upgrade() {
                 #[cfg(feature = "native")]

@@ -524,6 +524,14 @@ export component SettingsApp inherits Rectangle {
         Header { text: @tr("   Typing"); }
         SwitchItem { first: true; label: @tr("Vibrate on keypress"); detail: @tr("A light tick on every key"); on: Sys.kbd-vibrate; toggled(v) => { Sys.pref("kbd_vibrate", v ? 1 : 0); } }
         SwitchItem { last: true; label: @tr("Popup on keypress"); detail: @tr("Show the letter above your finger"); on: Kbd.preview; toggled(v) => { Sys.pref("kbd_preview", v ? 1 : 0); } }
+        Rectangle { height: 14px; }
+        // the globe key next to the space bar switches between the two
+        Header { text: @tr("   Languages"); }
+        for r[i] in [@tr("English"), @tr("English and Arabic"), "العربية"]: RadioRow {
+            first: i == 0; last: i == 2;
+            label: r; on: Kbd.langs == i;
+            clicked => { Sys.pref("kbd_langs", i); }
+        }
     }
 
     Page {
@@ -558,7 +566,8 @@ export component SettingsApp inherits Rectangle {
         Header { text: @tr("   System navigation"); }
         RadioRow { first: true; label: @tr("3-button navigation"); on: Sys.nav-buttons; clicked => { Sys.pref("nav_buttons", 1); } }
         RadioRow { label: @tr("Gesture navigation"); on: !Sys.nav-buttons && !Sys.nav-none; clicked => { Sys.pref("nav_buttons", 0); } }
-        RadioRow { label: @tr("Device buttons only"); on: Sys.nav-none; clicked => { Sys.pref("nav_buttons", 2); } }
+        // only on a device with its own Back and Home keys (or chosen before)
+        if Sys.has-nav-keys || Sys.nav-none: RadioRow { label: @tr("Device buttons only"); on: Sys.nav-none; clicked => { Sys.pref("nav_buttons", 2); } }
         MainRow { last: true; icon: Icons.gesture-f; hue: 3; label: @tr("Gestures"); detail: @tr("What pressing power twice opens"); clicked => { Settings.row-clicked("nav:gestures"); } }
         Header { text: @tr("   Display size"); }
         // everything on the screen smaller or larger: a step of this screen's own scale

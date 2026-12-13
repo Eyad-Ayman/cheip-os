@@ -26,6 +26,31 @@ export global Kbd {
     in-out property <bool> clip-open: false;
     // a copied text tapped in the list: typed into the field
     callback paste-clip(string);
+    // the letters shown: "en" English, "ar" Arabic
+    in-out property <string> lang: "en";
+    // Settings > Keyboard > Languages: 0 English, 1 English and Arabic
+    // (the globe key switches), 2 Arabic
+    in-out property <int> langs: 1;
+    // the globe key tapped: the language to keep for the next time
+    callback lang-changed(string);
+    // the emoji list in place of the keys
+    in-out property <bool> emoji-open: false;
+    in-out property <int> emoji-page: 0;
+}
+
+// Emoji by group: faces, gestures and people, hearts and symbols, animals
+// and nature, food, things and travel. They are typed as text: the system
+// shows them with Noto Color Emoji
+global Emoji {
+    out property <[string]> names: ["😀", "👍", "❤️", "🐱", "🍕", "⚽"];
+    public pure function page(i: int) -> [string] {
+        if (i == 1) { return ["👍", "👎", "👌", "✌️", "🤞", "🤟", "🤘", "👏", "🙌", "👐", "🤲", "🙏", "🤝", "💪", "👋", "🤚", "✋", "🖐️", "👊", "✊", "🤛", "🤜", "👈", "👉", "👆", "👇", "☝️", "👀", "👶", "👦", "👧", "🧑", "👨", "👩", "👴", "👵", "🧔", "👮", "👷", "💂", "🕵️", "👩‍⚕️", "👨‍🎓", "🤴", "👸", "🧕", "👰", "🤵", "🤰", "🙋", "🙅", "🙆", "🤷", "🤦", "💁", "🙇", "🚶", "🏃", "💃", "🕺"]; }
+        if (i == 2) { return ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "💯", "✅", "❌", "❓", "❗", "⭐", "🌟", "✨", "⚡", "🔥", "💥", "💫", "🎉", "🎊", "🎈", "🎁", "🏆", "🥇", "🎵", "🎶", "💤", "💬", "👁️‍🗨️", "🕌", "☪️", "🤲", "📿", "🌙", "☀️", "🌈"]; }
+        if (i == 3) { return ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🙈", "🙉", "🙊", "🐔", "🐧", "🐦", "🐤", "🦆", "🦅", "🦉", "🐴", "🦄", "🐝", "🦋", "🐌", "🐞", "🐢", "🐍", "🐙", "🐠", "🐬", "🐳", "🦈", "🐊", "🐫", "🐘", "🐎", "🌵", "🌲", "🌴", "🌱", "🌿", "🍀", "🌷", "🌹", "🌻", "🌸", "🍁", "🍂", "🌍", "🌊", "❄️", "☁️", "🌧️", "⛄"]; }
+        if (i == 4) { return ["🍏", "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🍒", "🍑", "🥭", "🍍", "🥥", "🥝", "🍅", "🥑", "🥦", "🥒", "🌶️", "🌽", "🥕", "🧄", "🧅", "🥔", "🍞", "🥐", "🧀", "🥚", "🍳", "🥞", "🍗", "🍖", "🍔", "🍟", "🍕", "🌭", "🥪", "🌮", "🌯", "🥙", "🍝", "🍜", "🍲", "🍛", "🍚", "🍰", "🎂", "🍩", "🍪", "🍫", "🍬", "🍭", "🍦", "☕", "🍵", "🥤", "🧃", "🥛", "🍯"]; }
+        if (i == 5) { return ["⚽", "🏀", "🏈", "⚾", "🎾", "🏐", "🎱", "🏓", "🥊", "🎮", "🎲", "🎯", "🎸", "🎹", "🎤", "🎧", "📱", "💻", "⌨️", "🖥️", "📷", "📺", "📻", "⏰", "⌛", "💡", "🔋", "🔌", "💰", "💵", "💳", "✉️", "📦", "📚", "📝", "✏️", "📌", "📎", "✂️", "🔒", "🔑", "🔨", "🛠️", "💊", "🚗", "🚕", "🚌", "🚑", "🚒", "🚲", "🛵", "✈️", "🚀", "🚢", "🏠", "🏫", "🏥", "🕋", "⛺", "🗺️"]; }
+        return ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕", "🤑", "🤠", "😈", "👻", "💀", "🤡", "💩", "🤖", "😺", "😸", "😹", "😻", "😼", "😽", "🙀"];
+    }
 }
 
 // An action of the edit bar: an icon, only there when it can do something
@@ -153,8 +178,18 @@ global Alts {
         if (k == "s") { return ["ß", "$"]; }
         if (k == "y") { return ["ý", "ÿ"]; }
         if (k == "€") { return ["$", "£", "¥", "¢"]; }
-        if (k == "?") { return ["¿"]; }
+        if (k == "?") { return ["¿", "؟"]; }
         if (k == "!") { return ["¡"]; }
+        if (k == ",") { return ["،"]; }
+        if (k == "،") { return [","]; }
+        if (k == "؟") { return ["?"]; }
+        // Arabic: the hamza and the other forms of a letter
+        if (k == "ا") { return ["أ", "إ", "آ", "ء", "ٱ"]; }
+        if (k == "ي") { return ["ئ", "ى"]; }
+        if (k == "و") { return ["ؤ"]; }
+        if (k == "ه") { return ["ة"]; }
+        if (k == "ل") { return ["لا", "لأ", "لإ", "لآ"]; }
+        if (k == "ت") { return ["ة"]; }
         return [];
     }
     public pure function up(k: string) -> [string] {
@@ -239,9 +274,45 @@ export component Keyboard inherits Rectangle {
             }
         }
 
-        if !Kbd.clip-open: Row { keys: Kbd.symbols ? (Kbd.sym2 ? ["~","`","|","\\","^","%","$","£","¥","°"] : ["1","2","3","4","5","6","7","8","9","0"]) : ["q","w","e","r","t","y","u","i","o","p"]; }
-        if !Kbd.clip-open: Row { inset: Kbd.symbols ? 0px : 16px; keys: Kbd.symbols ? (Kbd.sym2 ? ["<",">","[","]","{","}","¢","§","©","¶"] : ["@","#","€","_","&","-","+","(",")","/"]) : ["a","s","d","f","g","h","j","k","l"]; }
-        if !Kbd.clip-open: HorizontalLayout {
+        // The emoji in place of the keys: one group at a time, the groups
+        // along the bottom
+        if Kbd.emoji-open && !Kbd.clip-open: Rectangle {
+            height: 4 * root.key-h + 3 * root.gap;
+            property <length> cell: (self.width) / 8;
+            property <[string]> list: Emoji.page(Kbd.emoji-page);
+            Flickable {
+                y: 0; height: parent.height - root.key-h - root.gap;
+                viewport-height: ceil(parent.list.length / 8) * parent.cell;
+                for e[i] in parent.list: Rectangle {
+                    x: mod(i, 8) * parent.parent.cell; y: floor(i / 8) * parent.parent.cell;
+                    width: parent.parent.cell; height: parent.parent.cell; border-radius: 10px;
+                    background: et.pressed ? Theme.primary-container : transparent;
+                    Text { text: e; font-size: 26px; horizontal-alignment: center; vertical-alignment: center; }
+                    et := TouchArea {
+                        pointer-event(ev) => { if (ev.kind == PointerEventKind.down) { Kbd.click(); } }
+                        clicked => { Kbd.key(e); }
+                    }
+                }
+            }
+            HorizontalLayout {
+                y: parent.height - root.key-h; height: root.key-h;
+                spacing: 5px;
+                KeyCap { horizontal-stretch: 1.5; label: Kbd.lang == "ar" ? "أبج" : "ABC"; accent: true; tap => { Kbd.emoji-open = false; } }
+                for g[i] in Emoji.names: KeyCap { horizontal-stretch: 1; label: g; active: Kbd.emoji-page == i; tap => { Kbd.emoji-page = i; } }
+                KeyCap { horizontal-stretch: 1.5; icon: Icons.backspace; accent: true; repeat: true; tap => { Kbd.key(Key.Backspace); } }
+            }
+        }
+
+        if !Kbd.clip-open && !Kbd.emoji-open && Kbd.lang == "ar" && !Kbd.symbols: Row { keys: ["ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج"]; }
+        if !Kbd.clip-open && !Kbd.emoji-open && Kbd.lang == "ar" && !Kbd.symbols: Row { keys: ["ش","س","ي","ب","ل","ا","ت","ن","م","ك","ط"]; }
+        if !Kbd.clip-open && !Kbd.emoji-open && Kbd.lang == "ar" && !Kbd.symbols: HorizontalLayout {
+            spacing: 5px;
+            Row { horizontal-stretch: 10; keys: ["ذ","ء","ؤ","ر","ى","ة","و","ز","ظ","د"]; }
+            KeyCap { horizontal-stretch: 1.5; icon: Icons.backspace; accent: true; repeat: true; tap => { Kbd.key(Key.Backspace); Kbd.selecting = false; } }
+        }
+        if !Kbd.clip-open && !Kbd.emoji-open && !(Kbd.lang == "ar" && !Kbd.symbols): Row { keys: Kbd.symbols ? (Kbd.sym2 ? ["~","`","|","\\","^","%","$","£","¥","°"] : (Kbd.lang == "ar" ? ["١","٢","٣","٤","٥","٦","٧","٨","٩","٠"] : ["1","2","3","4","5","6","7","8","9","0"])) : ["q","w","e","r","t","y","u","i","o","p"]; }
+        if !Kbd.clip-open && !Kbd.emoji-open && !(Kbd.lang == "ar" && !Kbd.symbols): Row { inset: Kbd.symbols ? 0px : 16px; keys: Kbd.symbols ? (Kbd.sym2 ? ["<",">","[","]","{","}","¢","§","©","¶"] : ["@","#","€","_","&","-","+","(",")","/"]) : ["a","s","d","f","g","h","j","k","l"]; }
+        if !Kbd.clip-open && !Kbd.emoji-open && !(Kbd.lang == "ar" && !Kbd.symbols): HorizontalLayout {
             spacing: 5px;
             KeyCap {
                 horizontal-stretch: 1.5;
@@ -254,14 +325,20 @@ export component Keyboard inherits Rectangle {
                     if (Kbd.symbols) { Kbd.sym2 = !Kbd.sym2; } else { Kbd.shift = !Kbd.shift; }
                 }
             }
-            Row { horizontal-stretch: 7; keys: Kbd.symbols ? (Kbd.sym2 ? ["=","÷","×","«","»","•","…"] : ["*","\"","'",":",";","!","?"]) : ["z","x","c","v","b","n","m"]; }
+            Row { horizontal-stretch: 7; keys: Kbd.symbols ? (Kbd.sym2 ? ["=","÷","×","«","»","•","…"] : (Kbd.lang == "ar" ? ["*","\"","'",":","؛","!","؟"] : ["*","\"","'",":",";","!","?"])) : ["z","x","c","v","b","n","m"]; }
             KeyCap { horizontal-stretch: 1.5; icon: Icons.backspace; accent: true; repeat: true; tap => { Kbd.key(Key.Backspace); Kbd.selecting = false; } }
         }
-        if !Kbd.clip-open: HorizontalLayout {
+        if !Kbd.clip-open && !Kbd.emoji-open: HorizontalLayout {
             spacing: 5px;
-            KeyCap { horizontal-stretch: 1.5; label: Kbd.symbols ? @tr("ABC") : "?123"; accent: true; tap => { Kbd.symbols = !Kbd.symbols; Kbd.sym2 = false; Kbd.shift = false; } }
-            KeyCap { horizontal-stretch: 1; label: ","; tap => { Kbd.key(","); } }
-            KeyCap { horizontal-stretch: 5; label: @tr("space"); tap => { Kbd.key(" "); } }
+            KeyCap { horizontal-stretch: 1.5; label: Kbd.symbols ? (Kbd.lang == "ar" ? "أبج" : @tr("ABC")) : (Kbd.lang == "ar" ? "؟١٢٣" : "?123"); accent: true; tap => { Kbd.symbols = !Kbd.symbols; Kbd.sym2 = false; Kbd.shift = false; } }
+            // the globe: the other language (only with both switched on)
+            if Kbd.langs == 1: KeyCap {
+                horizontal-stretch: 1; icon: Icons.globe; accent: true;
+                tap => { Kbd.lang = Kbd.lang == "ar" ? "en" : "ar"; Kbd.shift = false; Kbd.lang-changed(Kbd.lang); }
+            }
+            KeyCap { horizontal-stretch: 1; label: "😀"; accent: true; tap => { Kbd.emoji-open = true; Kbd.shift = false; } }
+            KeyCap { horizontal-stretch: 1; label: Kbd.lang == "ar" ? "،" : ","; alts: Alts.of(self.label); tap => { Kbd.key(self.label); } }
+            KeyCap { horizontal-stretch: 4; label: Kbd.lang == "ar" ? "العربية" : @tr("space"); tap => { Kbd.key(" "); } }
             KeyCap { horizontal-stretch: 1; label: "."; tap => { Kbd.key("."); } }
             KeyCap { horizontal-stretch: 1.5; icon: Icons.check; accent: true; tap => { Kbd.key(Key.Return); root.done(); } }
         }
