@@ -185,6 +185,11 @@ YT_PAGE = """<!doctype html><meta name=viewport content="width=device-width">
 # YouTube's own page (m.youtube.com), as tried on the Galaxy Tab A (13/12):
 # - it chose VP9, decoded on the CPU, and the player broke on a jump or in
 #   full screen: VP9 and AV1 are now "not supported", so it sends H.264;
+# - after a jump its streaming (MediaSource, fed by YouTube's own protocol)
+#   downloaded each part (20 answers, all 200) but the player never played
+#   them and spun for ever. Without MediaSource YouTube sends a plain file
+#   (360p) that WebKit's player jumps in by itself: a jump to 5:41 played
+#   at once, no frame dropped;
 # - it sized the video by screen.width, which WebKit gives as 360x640 in a
 #   623x389 window: the video stayed 360 wide in the middle of the screen.
 #   screen now gives the window's size, and in full screen the video is
@@ -193,7 +198,7 @@ YT_PAGE = """<!doctype html><meta name=viewport content="width=device-width">
 #   YouTube allows it, or plays without sound. Never moved to its end: a
 #   jump in an ad with no picture yet broke WebKit's H.264 decoder
 #   (get_buffer failed) and the player spun for ever
-YT_REAL_START_JS = r"""(function(){var bad=/vp0?9|av01|av1/i;var MS=window.MediaSource;
+YT_REAL_START_JS = r"""(function(){try{Object.defineProperty(window,'MediaSource',{value:undefined,configurable:true});Object.defineProperty(window,'ManagedMediaSource',{value:undefined,configurable:true});Object.defineProperty(window,'WebKitMediaSource',{value:undefined,configurable:true})}catch(e){}var bad=/vp0?9|av01|av1/i;var MS=window.MediaSource;
 if(MS){var its=MS.isTypeSupported.bind(MS);MS.isTypeSupported=function(t){return bad.test(t)?false:its(t)}}
 var cpt=HTMLMediaElement.prototype.canPlayType;HTMLMediaElement.prototype.canPlayType=function(t){return bad.test(t)?'':cpt.call(this,t)};
 ['width','availWidth'].forEach(function(k){try{Object.defineProperty(screen,k,{get:function(){return innerWidth},configurable:true})}catch(e){}});
