@@ -47,3 +47,8 @@ Results on 13/12:
    running) and the tablet froze at once (screen frozen, no upload mode).
    Hiding the CP area from the linear map changed nothing. Next: CPU deep
    idle states off first (stock Samsung checks the CP before deep idle).
+6. CPU deep idle off (cpuidle state1 "cpu-sleep" disabled on all CPUs, only
+   WFI left): the same freeze within 50 ms of cp2ap_active 1. Not idle.
+   Left: the CP touching an AP-side block whose clock or power Linux has
+   turned off at runtime (clk_ignore_unused and pd_ignore_unused only
+   cover boot).
