@@ -5,7 +5,10 @@
  * RAM-only test module. stage=0 claims the CP memory and reports;
  * stage=1 also copies BOOT/MAIN (from modem.bin, the RADIO partition)
  * and NV (nv_data.bin) into it and asks the secure world to check and
- * lock it (SMC 0x82000700 mode 0). It never powers the modem on.
+ * lock it (SMC 0x82000700 mode 0). stage=2 then starts the modem the
+ * way ss310ap_on() does (mailbox values, the DRAM parameters, CP_CTRL
+ * PWRON and START through the secure world), logs what it says on the
+ * mailbox for run_secs seconds and powers it down again.
  */
 #include <linux/module.h>
 #include <linux/platform_device.h>
@@ -14,6 +17,9 @@
 #include <linux/firmware.h>
 #include <linux/arm-smccc.h>
 #include <linux/io.h>
+#include <linux/interrupt.h>
+#include <linux/delay.h>
+#include <linux/workqueue.h>
 
 #define CP_SMC		0x82000700
 #define CP_SMC_CLK	0x82001011
@@ -21,12 +27,46 @@
 #define CP_SIZE		0x7800000UL
 #define CP_VADDR	0x40000000UL	/* where the CP sees CP_BASE */
 
+#define READ_CTRL	3
+#define WRITE_CTRL	4
+#define CP_CTRL_S	0
+#define CP_CTRL_NS	1
+#define CP_PWRON	BIT(1)
+#define CP_START	BIT(3)
+#define IPC_OFF		0x7400000UL	/* shmem,ipc_offset */
+#define SYSRAM_PA	0xaffff000UL	/* deliver_cp */
+
+/* mailbox (mcu_ipc) and its slots, from modem-ss315ap-pdata.dtsi */
+#define MB_INTCR0	0x0c
+#define MB_INTMR0	0x10
+#define MB_INTSR0	0x14
+#define MB_INTGR1	0x1c
+#define MB_ISSR(n)	(0x80 + 4 * (n))
+#define MBX_AP2CP_MSG	0
+#define MBX_CP2AP_MSG	1
+#define MBX_CP2AP_STATUS 5
+#define MBX_AP2CP_ACTIVE 6
+#define MBX_CP2AP_ACTIVE 9
+#define MBX_INFO	33
+
 static int stage;
 module_param(stage, int, 0444);
+static int run_secs = 20;
+module_param(run_secs, int, 0444);
+static int sys_rev;
+module_param(sys_rev, int, 0444);
 
 struct toc { char name[12]; u32 off, load, size, crc, id; };
 
-struct cheip_cp { void *va; dma_addr_t pa; };
+struct cheip_cp {
+	void *va;
+	dma_addr_t pa;
+	struct device *dev;
+	void __iomem *mbox;
+	int irq;
+	bool on;
+	struct delayed_work off;
+};
 
 static long smc(unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3)
 {
@@ -34,6 +74,103 @@ static long smc(unsigned long a0, unsigned long a1, unsigned long a2, unsigned l
 
 	arm_smccc_smc(a0, a1, a2, a3, 0, 0, 0, 0, &r);
 	return (long)r.a0;
+}
+
+/* CP_CTRL through the secure world: the value, or -1 */
+static long ctrl_read(int reg)
+{
+	long r = smc(CP_SMC, READ_CTRL, 0, reg);
+
+	return (r & 0xffff) ? -1 : (r >> 16) & 0xffff;
+}
+
+static long ctrl_write(int reg, unsigned long v)
+{
+	return smc(CP_SMC, WRITE_CTRL, v, reg);
+}
+
+static irqreturn_t mbox_irq(int irq, void *data)
+{
+	struct cheip_cp *cp = data;
+	u32 st = readl(cp->mbox + MB_INTSR0) & 0xffff0000;
+
+	writel(st, cp->mbox + MB_INTCR0);
+	dev_info(cp->dev, "mailbox 0x%08x: msg 0x%04x status %u active %u\n", st,
+		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_MSG)),
+		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)),
+		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_ACTIVE)));
+	return IRQ_HANDLED;
+}
+
+static void cp_power_off(struct cheip_cp *cp)
+{
+	long ns = ctrl_read(CP_CTRL_NS);
+
+	if (!cp->on)
+		return;
+	cp->on = false;
+	if (ns >= 0)
+		ctrl_write(CP_CTRL_NS, ns & ~CP_PWRON);
+	dev_info(cp->dev, "modem off: S 0x%lx NS 0x%lx\n", ctrl_read(CP_CTRL_S), ctrl_read(CP_CTRL_NS));
+}
+
+static void off_work(struct work_struct *w)
+{
+	cp_power_off(container_of(w, struct cheip_cp, off.work));
+}
+
+/* ss310ap_on() and ss310ap_boot_on() of Samsung's modem_v1 */
+static int cp_start(struct platform_device *pdev, struct cheip_cp *cp)
+{
+	struct device *dev = &pdev->dev;
+	void *sysram;
+	long ns, s;
+	int i, ret;
+
+	cp->mbox = devm_platform_ioremap_resource_byname(pdev, "mailbox");
+	if (IS_ERR(cp->mbox))
+		return PTR_ERR(cp->mbox);
+	cp->irq = platform_get_irq(pdev, 0);
+	if (cp->irq < 0)
+		return cp->irq;
+	writel(0xffff, cp->mbox + MB_INTCR0 + 0x14);	/* INTCR1: clear */
+	ret = devm_request_irq(dev, cp->irq, mbox_irq, 0, "cheip-cp", cp);
+	if (ret)
+		return ret;
+
+	for (i = 0; i < 64; i++)
+		writel(0, cp->mbox + MB_ISSR(i));
+	/* system revision, single SIM (ds_det 0) */
+	writel(sys_rev & 0xff, cp->mbox + MB_ISSR(MBX_INFO));
+
+	sysram = memremap(SYSRAM_PA, 0x1000, MEMREMAP_WB);
+	if (!sysram)
+		return -ENOMEM;
+	memcpy(cp->va + IPC_OFF + 0x1000, sysram, 0x800);
+	memunmap(sysram);
+
+	writel(1, cp->mbox + MB_ISSR(MBX_AP2CP_ACTIVE));
+
+	ns = ctrl_read(CP_CTRL_NS);
+	s = ctrl_read(CP_CTRL_S);
+	if (ns < 0 || s < 0)
+		return -EIO;
+	cp->on = true;
+	INIT_DELAYED_WORK(&cp->off, off_work);
+	if (!(ns & CP_PWRON))
+		dev_info(dev, "power on: %ld\n", ctrl_write(CP_CTRL_NS, ns | CP_PWRON));
+	dev_info(dev, "start: %ld\n", ctrl_write(CP_CTRL_S, ctrl_read(CP_CTRL_S) | CP_START));
+	dev_info(dev, "CP_CTRL now: S 0x%lx NS 0x%lx\n", ctrl_read(CP_CTRL_S), ctrl_read(CP_CTRL_NS));
+	schedule_delayed_work(&cp->off, run_secs * HZ);
+
+	msleep(300);
+	for (i = 0; i < 100 && !readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)); i++)
+		usleep_range(10000, 20000);
+	dev_info(dev, "cp_status %u after %d tries, cp2ap msg 0x%04x active %u\n",
+		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_STATUS)), i,
+		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_MSG)),
+		 readl(cp->mbox + MB_ISSR(MBX_CP2AP_ACTIVE)));
+	return 0;
 }
 
 static const struct toc *find(const struct firmware *fw, const char *n)
@@ -73,6 +210,7 @@ static int cp_probe(struct platform_device *pdev)
 	if (!cp)
 		return -ENOMEM;
 	platform_set_drvdata(pdev, cp);
+	cp->dev = dev;
 
 	ret = of_reserved_mem_device_init(dev);
 	if (ret)
@@ -118,6 +256,12 @@ static int cp_probe(struct platform_device *pdev)
 	/* Once locked, the CP memory is the secure world's: keep it claimed. */
 	release_firmware(nv);
 	release_firmware(fw);
+	if (stage >= 2 && ret == 0) {
+		int e = cp_start(pdev, cp);
+
+		if (e)
+			dev_err(dev, "modem start failed: %d\n", e);
+	}
 	return 0;
 rel:
 	release_firmware(nv);
@@ -133,6 +277,11 @@ free:
 static void cp_remove(struct platform_device *pdev)
 {
 	struct cheip_cp *cp = platform_get_drvdata(pdev);
+
+	if (cp->on) {
+		cancel_delayed_work_sync(&cp->off);
+		cp_power_off(cp);
+	}
 
 	/* After a secure check the memory may be locked: never give it back. */
 	if (cp->va && stage < 1) {
