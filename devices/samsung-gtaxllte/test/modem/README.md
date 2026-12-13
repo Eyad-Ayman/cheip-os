@@ -72,3 +72,6 @@ Results on 13/12:
    block). Mainline i2c-exynos5 has no batcher, so Linux drives the bus
    while the CP's MAIN uses it (CPU voltage writes through buck1). Test:
    cpufreq and devfreq pinned to performance, so Linux stays off the bus.
+10. cpufreq and devfreq pinned: the same freeze. Next: the bit stock
+    i2c-exynos5 sets without the batcher (mailbox+0x1c0 bit 3), module
+    param hsi2c_ap=1.

@@ -70,6 +70,8 @@
 
 static int stage;
 module_param(stage, int, 0444);
+static int hsi2c_ap;
+module_param(hsi2c_ap, int, 0444);
 static int unmap = 1;
 module_param(unmap, int, 0444);
 static int run_secs = 20;
@@ -263,6 +265,16 @@ static int cp_start(struct platform_device *pdev, struct cheip_cp *cp)
 	ret = devm_request_irq(dev, cp->irq, mbox_irq, 0, "cheip-cp", cp);
 	if (ret)
 		return ret;
+
+	/* stock i2c-exynos5 without the batcher sets this bit for HSI2C_MIF_AP */
+	{
+		u32 v = readl(cp->mbox + 0x1c0);
+
+		if (hsi2c_ap)
+			writel(v | BIT(3), cp->mbox + 0x1c0);
+		dev_info(dev, "mailbox+0x1c0: 0x%08x -> 0x%08x\n", v,
+			 readl(cp->mbox + 0x1c0));
+	}
 
 	for (i = 0; i < 64; i++)
 		writel(0, cp->mbox + MB_ISSR(i));
